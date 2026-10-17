@@ -7,6 +7,16 @@ export async function apiFetch(
   const token =
     localStorage.getItem("sentrix_token");
 
+  // No token — session already cleared; stop before making a protected request
+  if (!token) {
+    window.dispatchEvent(
+      new CustomEvent("sentrix:session-expired"),
+    );
+    throw new Error(
+      "A sessão expirou. Por favor, inicie sessão novamente.",
+    );
+  }
+
   const headers =
     new Headers(options.headers);
 
@@ -15,12 +25,10 @@ export async function apiFetch(
     "application/json",
   );
 
-  if (token) {
-    headers.set(
-      "Authorization",
-      `Bearer ${token}`,
-    );
-  }
+  headers.set(
+    "Authorization",
+    `Bearer ${token}`,
+  );
 
   const response = await fetch(
     `${API_URL}${endpoint}`,
@@ -31,6 +39,16 @@ export async function apiFetch(
   );
 
   const data = await response.json();
+
+  if (response.status === 401) {
+    localStorage.removeItem("sentrix_token");
+    window.dispatchEvent(
+      new CustomEvent("sentrix:session-expired"),
+    );
+    throw new Error(
+      "A sessão expirou. Por favor, inicie sessão novamente.",
+    );
+  }
 
   if (!response.ok) {
     throw new Error(

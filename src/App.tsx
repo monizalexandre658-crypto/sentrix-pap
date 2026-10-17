@@ -41,6 +41,24 @@ function App() {
     setCheckingSession(false);
   }, []);
 
+  useEffect(() => {
+    function handleSessionExpired() {
+      setAuthenticated(false);
+    }
+
+    window.addEventListener(
+      "sentrix:session-expired",
+      handleSessionExpired,
+    );
+
+    return () => {
+      window.removeEventListener(
+        "sentrix:session-expired",
+        handleSessionExpired,
+      );
+    };
+  }, []);
+
   function toggleTheme() {
     setTheme((current) =>
       current === "dark" ? "light" : "dark",
