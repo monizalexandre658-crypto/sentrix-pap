@@ -1,6 +1,7 @@
 ﻿import { useState } from "react";
 import type { FormEvent } from "react";
 import "./Login.css";
+import { API_URL } from "../services/api";
 
 type LoginResponse = {
   token?: string;
@@ -23,7 +24,7 @@ function Login() {
 
     try {
       const response = await fetch(
-        "http://localhost:3000/api/auth/login",
+        `${API_URL}/api/auth/login`,
         {
           method: "POST",
           headers: {
