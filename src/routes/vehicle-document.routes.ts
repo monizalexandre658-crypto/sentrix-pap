@@ -6,6 +6,7 @@ import {
   validateUploadedPdf,
 } from "../config/multer";
 import { authMiddleware } from "../middlewares/auth.middleware";
+import { ocrRateLimit } from "../middlewares/ocr-rate-limit.middleware";
 
 const router = Router();
 
@@ -74,6 +75,7 @@ router.get(
 router.post(
   "/vehicles/:id/documents/:documentId/verify",
   authMiddleware,
+  ocrRateLimit,
   vehicleDocumentController.verify.bind(
     vehicleDocumentController,
   ),
