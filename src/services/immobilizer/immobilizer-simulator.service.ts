@@ -1,11 +1,7 @@
 
-export type ImmobilizerState =
-  | "UNLOCKED"
-  | "LOCK_PENDING"
-  | "LOCKED"
-  | "UNLOCK_PENDING"
-  | "OFFLINE"
-  | "FAULT";
+import type { ImmobilizerState } from "../../generated/prisma/enums";
+
+export type { ImmobilizerState };
 
 type OnlineState =
   | "UNLOCKED"

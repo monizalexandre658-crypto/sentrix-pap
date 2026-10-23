@@ -1,49 +1,20 @@
 ﻿import { prisma } from "../../lib/prisma";
+import type {
+  VehicleEventType,
+  EventSource,
+  TrustState,
+} from "../../generated/prisma/enums";
 
 export interface CreateVehicleEventData {
   vehicleId: number;
-
-  type:
-    | "GNSS_LOST"
-    | "GNSS_RECOVERED"
-    | "MOVEMENT_DETECTED"
-    | "IGNITION_ON"
-    | "IGNITION_OFF"
-    | "GEOFENCE_EXIT"
-    | "GEOFENCE_ENTRY"
-    | "OWNER_AUTHORIZED"
-    | "OWNER_NOT_AUTHORIZED"
-    | "TAMPER_DETECTED"
-    | "POWER_LOST"
-    | "POWER_RECOVERED"
-    | "COMMUNICATION_LOST"
-    | "COMMUNICATION_RECOVERED"
-    | "BACKUP_ACTIVE";
-
-  source:
-    | "DEVICE"
-    | "SERVER"
-    | "USER"
-    | "SYSTEM";
-
+  type: VehicleEventType;
+  source: EventSource;
   occurredAt?: Date;
-
   latitude?: number;
   longitude?: number;
   speed?: number;
-
-  previousTrustState?:
-    | "NORMAL"
-    | "SUSPEITO"
-    | "CRITICO"
-    | "ROUBO_PROVAVEL";
-
-  newTrustState?:
-    | "NORMAL"
-    | "SUSPEITO"
-    | "CRITICO"
-    | "ROUBO_PROVAVEL";
-
+  previousTrustState?: TrustState;
+  newTrustState?: TrustState;
   metadata?: object;
 }
 

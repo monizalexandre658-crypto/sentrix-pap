@@ -1,12 +1,9 @@
 import {
   VehicleEventService,
 } from "../events/vehicle-event.service";
+import type { TrustState } from "../../generated/prisma/enums";
 
-export type TrustState =
-  | "NORMAL"
-  | "SUSPEITO"
-  | "CRITICO"
-  | "ROUBO_PROVAVEL";
+export type { TrustState };
 
 export type TrustSignal =
   | "MOVEMENT_DETECTED"

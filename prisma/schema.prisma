@@ -35,6 +35,16 @@ enum VehicleEventType {
   COMMUNICATION_LOST
   COMMUNICATION_RECOVERED
   BACKUP_ACTIVE
+  THEFT_BUTTON
+}
+
+enum ImmobilizerState {
+  UNLOCKED
+  LOCK_PENDING
+  LOCKED
+  UNLOCK_PENDING
+  OFFLINE
+  FAULT
 }
 
 enum EventSource {
@@ -75,6 +85,9 @@ model Vehicle {
   verificationStatus VerificationStatus @default(PENDING)
   verificationDate   DateTime?
   verificationNotes  String?
+
+  trustState       TrustState       @default(NORMAL)
+  immobilizerState ImmobilizerState @default(OFFLINE)
 
   userId Int
   user   User @relation(fields: [userId], references: [id])
