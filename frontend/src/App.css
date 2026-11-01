@@ -1,0 +1,51 @@
+#root {
+  width: 100%;
+}
+
+.sentrix-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.sentrix-card {
+  width: 100%;
+  max-width: 700px;
+  text-align: center;
+}
+
+.sentrix-logo {
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: 5px;
+  margin-bottom: 48px;
+}
+
+.sentrix-card h1 {
+  font-size: 48px;
+  line-height: 1.15;
+  margin: 0;
+  font-weight: 700;
+}
+
+.sentrix-card p {
+  margin-top: 24px;
+  font-size: 18px;
+  opacity: 0.7;
+}
+
+.login-button {
+  margin-top: 36px;
+  padding: 14px 42px;
+  border: none;
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.login-button:hover {
+  transform: translateY(-1px);
+}
