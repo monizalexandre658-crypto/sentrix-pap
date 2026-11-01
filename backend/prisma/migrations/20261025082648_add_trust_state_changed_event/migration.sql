@@ -1,0 +1,2 @@
+-- AlterEnum
+ALTER TYPE "VehicleEventType" ADD VALUE 'TRUST_STATE_CHANGED';

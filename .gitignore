@@ -1,49 +1,34 @@
-# Dependências
-node_modules/
+# ── SENTRIX monorepo — .gitignore da raiz ──────────────────────────────────
+# Regras da raiz do repositório. Cada subprojecto tem o seu .gitignore próprio.
 
-# Variáveis de ambiente e informações sensíveis
-.env
-.env.*
-!.env.example
+# Backups de BD (dumps PostgreSQL — NUNCA versionar)
+/backups/
+*.dump
 
-# Prisma Client gerado automaticamente
-/src/generated/prisma/
+# Directório temporário da migração (guarda o .git do frontend)
+/FRONTEND_GIT_TEMP/
 
-# Build
-dist/
-build/
+# Variáveis de ambiente na raiz
+/.env
+/.env.*
+!/.env.example
+
+# Dependências na raiz (cobre package.json de raiz, se existir)
+/node_modules/
+
+# Artefactos de compilação na raiz
+/dist/
+/build/
 
 # Logs
 *.log
 npm-debug.log*
-yarn-debug.log*
-pnpm-debug.log*
-
-# Cobertura de testes
-coverage/
-
-# Ficheiros temporários
-*.tmp
-*.temp
 
 # Sistema operativo
 .DS_Store
 Thumbs.db
 
-# Ferramentas auxiliares de desenvolvimento
+# Ferramentas de desenvolvimento
 .agents/
 .claude/
 .windsurf/
-
-# Documentos privados submetidos por utilizadores
-# Esta pasta contém ficheiros enviados através da aplicação (PDFs, imagens de veículos).
-# São dados pessoais — nunca devem ser versionados nem publicados.
-uploads/
-
-# Modelo de língua portuguesa para OCR (Tesseract)
-# Ficheiro binário de 2.4 MB necessário para o reconhecimento óptico de caracteres em documentos PT.
-# Não é versionado por ser um artefacto regenerável e de grande dimensão.
-# Para reconstruir esta funcionalidade, transfere o modelo de:
-# https://github.com/tesseract-ocr/tessdata/raw/main/por.traineddata
-# e coloca-o na raiz do backend: backend/por.traineddata
-por.traineddata

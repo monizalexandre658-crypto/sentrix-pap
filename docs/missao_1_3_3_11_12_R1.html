@@ -1,0 +1,511 @@
+<title>Missão 1.3.3.11/12-R1 — Auditoria GNSS SentriX</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root {
+  --bg:#f7f8fc;--surface:#fff;--surface2:#f1f3f9;--border:#dde1eb;
+  --fg:#131520;--fg-muted:#5a6480;
+  --accent:#1d4ed8;--accent-dim:#dbeafe;
+  --ok:#15803d;--ok-bg:#f0fdf4;--ok-border:#86efac;
+  --warn:#b45309;--warn-bg:#fffbeb;--warn-border:#fcd34d;
+  --crit:#b91c1c;--crit-bg:#fff1f2;--crit-border:#fca5a5;
+  --info:#0e7490;--info-bg:#ecfeff;--info-border:#67e8f9;
+  --blk:#6d28d9;--blk-bg:#f5f3ff;--blk-border:#c4b5fd;
+  --code-bg:#eef0f7;--mono:'JetBrains Mono','Consolas',monospace;
+  color-scheme:light;
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0c1018;--surface:#161c2a;--surface2:#1d2438;--border:#252e46;
+  --fg:#e2e6f5;--fg-muted:#7a86a8;
+  --accent:#60a5fa;--accent-dim:#1e3460;
+  --ok:#4ade80;--ok-bg:#091a0f;--ok-border:#166534;
+  --warn:#fbbf24;--warn-bg:#1c1600;--warn-border:#78350f;
+  --crit:#f87171;--crit-bg:#200c0c;--crit-border:#7f1d1d;
+  --info:#22d3ee;--info-bg:#071822;--info-border:#0e7490;
+  --blk:#a78bfa;--blk-bg:#170f2e;--blk-border:#5b21b6;
+  --code-bg:#10141e;color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0c1018;--surface:#161c2a;--surface2:#1d2438;--border:#252e46;
+  --fg:#e2e6f5;--fg-muted:#7a86a8;
+  --accent:#60a5fa;--accent-dim:#1e3460;
+  --ok:#4ade80;--ok-bg:#091a0f;--ok-border:#166534;
+  --warn:#fbbf24;--warn-bg:#1c1600;--warn-border:#78350f;
+  --crit:#f87171;--crit-bg:#200c0c;--crit-border:#7f1d1d;
+  --info:#22d3ee;--info-bg:#071822;--info-border:#0e7490;
+  --blk:#a78bfa;--blk-bg:#170f2e;--blk-border:#5b21b6;
+  --code-bg:#10141e;color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:var(--bg);color:var(--fg);
+  font-family:'Inter','Segoe UI',system-ui,sans-serif;font-size:14px;line-height:1.65;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:24px;
+}
+.page{max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:32px}
+/* --- Header --- */
+.mission-header{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:28px 32px}
+.mission-id{font-family:var(--mono);font-size:11px;font-weight:600;color:var(--accent);letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+.mission-title{font-size:22px;font-weight:700;line-height:1.25;margin-bottom:10px}
+.mission-meta{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--fg-muted)}
+.meta-chip{background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:3px 10px}
+.verdict{margin-top:16px;border-radius:8px;padding:14px 18px;border:1px solid;font-size:13px;font-weight:600}
+.verdict.bloqueios{background:var(--warn-bg);border-color:var(--warn-border);color:var(--warn)}
+/* --- Section --- */
+h2{font-size:16px;font-weight:700;padding:18px 0 10px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.num{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-size:11px;font-weight:700;flex-shrink:0}
+h3{font-size:13px;font-weight:700;margin:14px 0 6px;color:var(--fg)}
+/* --- Cards --- */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:18px 22px;display:flex;flex-direction:column;gap:10px}
+.card p{font-size:13px;line-height:1.6}
+/* --- Badges --- */
+.badge{display:inline-block;font-family:var(--mono);font-size:10px;font-weight:600;padding:2px 7px;border-radius:4px;border:1px solid;white-space:nowrap}
+.badge-ok{background:var(--ok-bg);border-color:var(--ok-border);color:var(--ok)}
+.badge-warn{background:var(--warn-bg);border-color:var(--warn-border);color:var(--warn)}
+.badge-crit{background:var(--crit-bg);border-color:var(--crit-border);color:var(--crit)}
+.badge-info{background:var(--info-bg);border-color:var(--info-border);color:var(--info)}
+.badge-blk{background:var(--blk-bg);border-color:var(--blk-border);color:var(--blk)}
+.badge-neutral{background:var(--surface2);border-color:var(--border);color:var(--fg-muted)}
+/* --- Tables --- */
+table{width:100%;border-collapse:collapse;font-size:12px;min-width:0}
+th{background:var(--surface2);font-weight:600;text-align:left;padding:7px 10px;border-bottom:2px solid var(--border)}
+td{padding:7px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:last-child td{border-bottom:none}
+.tbl-wrap{overflow-x:auto}
+/* --- Alert boxes --- */
+.alert{border-radius:7px;padding:12px 16px;border:1px solid;font-size:12.5px;line-height:1.55}
+.alert-crit{background:var(--crit-bg);border-color:var(--crit-border);color:var(--crit)}
+.alert-warn{background:var(--warn-bg);border-color:var(--warn-border);color:var(--warn)}
+.alert-ok{background:var(--ok-bg);border-color:var(--ok-border);color:var(--ok)}
+.alert-blk{background:var(--blk-bg);border-color:var(--blk-border);color:var(--blk)}
+/* --- Code --- */
+pre,code{font-family:var(--mono);font-size:11.5px}
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:6px;padding:12px 14px;overflow-x:auto;line-height:1.5}
+code{background:var(--code-bg);padding:1px 5px;border-radius:3px}
+/* --- Evidence labels --- */
+.ev{font-size:10px;font-family:var(--mono);font-weight:600;padding:1px 6px;border-radius:3px;border:1px solid}
+.ev-doc{background:#eff6ff;border-color:#bfdbfe;color:#1d4ed8}
+.ev-cod{background:#f0fdf4;border-color:#86efac;color:#15803d}
+.ev-test{background:#fdf4ff;border-color:#e9d5ff;color:#7c3aed}
+.ev-infer{background:#fef9ee;border-color:#fde68a;color:#b45309}
+.ev-prop{background:#f0f9ff;border-color:#bae6fd;color:#0369a1}
+.ev-blk{background:var(--blk-bg);border-color:var(--blk-border);color:var(--blk)}
+@media(prefers-color-scheme:dark){
+  .ev-doc{background:#1e3460;border-color:#1d4ed8;color:#93c5fd}
+  .ev-cod{background:#091a0f;border-color:#166534;color:#4ade80}
+  .ev-test{background:#1a0f2e;border-color:#6b21a8;color:#c4b5fd}
+  .ev-infer{background:#1c1600;border-color:#78350f;color:#fbbf24}
+  .ev-prop{background:#071d28;border-color:#0c4a6e;color:#7dd3fc}
+  .ev-blk{background:#170f2e;border-color:#5b21b6;color:#a78bfa}
+}
+/* --- FSM diagram --- */
+.fsm{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:10px 0}
+.fsm-state{border-radius:8px;padding:10px 14px;border:1.5px solid;text-align:center;min-width:110px}
+.fsm-s0{background:var(--surface2);border-color:var(--border)}
+.fsm-s1{background:var(--info-bg);border-color:var(--info-border)}
+.fsm-s2{background:var(--ok-bg);border-color:var(--ok-border)}
+.fsm-s3{background:var(--warn-bg);border-color:var(--warn-border)}
+.fsm-s4{background:var(--crit-bg);border-color:var(--crit-border)}
+.fsm-s5{background:var(--blk-bg);border-color:var(--blk-border)}
+.fsm-name{font-family:var(--mono);font-size:11px;font-weight:700}
+.fsm-desc{font-size:10px;color:var(--fg-muted);margin-top:3px}
+/* --- Responsive --- */
+@media(max-width:600px){
+  .mission-header{padding:18px}
+  .card{padding:14px}
+  h2{font-size:14px}
+}
+</style>
+
+<div class="page">
+
+<!-- ═══ CABEÇALHO DA MISSÃO ═══ -->
+<div class="mission-header">
+  <div class="mission-id">Missão 1.3.3.11/12-R1 &mdash; SentriX Black Box</div>
+  <div class="mission-title">Auditoria de Resiliência GNSS — Design Completo</div>
+  <div class="mission-meta">
+    <span class="meta-chip">Data: 2026-10-31</span>
+    <span class="meta-chip">Hardware: LILYGO T-SIM7600G-H R2</span>
+    <span class="meta-chip">MCU: ESP32-WROVER-B (16MB / 8MB PSRAM)</span>
+    <span class="meta-chip">Modem: SIM7600G-H</span>
+    <span class="meta-chip">Fase: A–J concluídas (auditoria e design)</span>
+  </div>
+  <div class="verdict bloqueios">
+    ⚠️ PRONTO COM BLOQUEIOS EXPLÍCITOS — implementação condicionada à resolução dos 9 bloqueios documentados neste relatório
+  </div>
+</div>
+
+<!-- ═══ ÍNDICE DE ENTREGÁVEIS ═══ -->
+<div class="card">
+  <h3>Entregáveis desta Missão</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>ID</th><th>Entregável</th><th>Secção</th><th>Estado</th></tr>
+    <tr><td><strong>E1</strong></td><td>Relatório de auditoria firmware + backend</td><td>§2</td><td><span class="badge badge-ok">COMPLETO</span></td></tr>
+    <tr><td><strong>E2</strong></td><td>Validação documentação GNSS (AT Manual + App Note)</td><td>§3</td><td><span class="badge badge-warn">PARCIAL — PDF bloqueado</span></td></tr>
+    <tr><td><strong>E3</strong></td><td>Máquina de estados GNSS (FSM)</td><td>§4</td><td><span class="badge badge-ok">COMPLETO</span></td></tr>
+    <tr><td><strong>E4</strong></td><td>Estratégia de resiliência em 5 camadas</td><td>§5</td><td><span class="badge badge-ok">COMPLETO</span></td></tr>
+    <tr><td><strong>E5</strong></td><td>Arbitragem UART/modem</td><td>§6</td><td><span class="badge badge-ok">COMPLETO</span></td></tr>
+    <tr><td><strong>E6</strong></td><td>Contrato de eventos e compatibilidade backend</td><td>§7</td><td><span class="badge badge-ok">COMPLETO</span></td></tr>
+    <tr><td><strong>E7</strong></td><td>Proposta de arquitectura de software</td><td>§8</td><td><span class="badge badge-ok">COMPLETO</span></td></tr>
+    <tr><td><strong>E8</strong></td><td>Plano de testes SW-35+</td><td>§9</td><td><span class="badge badge-ok">COMPLETO</span></td></tr>
+    <tr><td><strong>E9</strong></td><td>Matriz de riscos de engenharia</td><td>§10</td><td><span class="badge badge-ok">COMPLETO</span></td></tr>
+    <tr><td><strong>E10</strong></td><td>Relatório PAP (documento presente)</td><td>§11</td><td><span class="badge badge-ok">COMPLETO</span></td></tr>
+  </table></div>
+</div>
+
+<!-- ═══ §2 AUDITORIA FIRMWARE + BACKEND ═══ -->
+<h2><span class="num">2</span> E1 — Auditoria Firmware + Backend <span class="badge badge-ok" style="font-size:10px;margin-left:auto">Fase A</span></h2>
+
+<div class="card">
+  <h3>2.1 Firmware — Estado Actual</h3>
+  <p>Todos os ficheiros‑fonte relevantes foram inspeccionados. Nenhum ficheiro de firmware foi modificado.</p>
+  <div class="tbl-wrap"><table>
+    <tr><th>Ficheiro</th><th>Conteúdo relevante</th><th>Evidência</th></tr>
+    <tr><td><code>platformio.ini</code></td><td>ESP32-WROVER-B, Arduino, ArduinoJson 7.2.0, env:native (Unity). Bloqueadores H-1/H-2/H-3 documentados.</td><td><span class="ev ev-cod">Confirmado no código</span></td></tr>
+    <tr><td><code>config.h</code></td><td>LFS_FORMAT_ON_FAIL=false. EVENT_SCAN_MAX=4096. SYNC_BATCH_SIZE=20. BACKEND_BASE_URL=192.168.1.100:3000 (PoC WiFi).</td><td><span class="ev ev-cod">Confirmado no código</span></td></tr>
+    <tr><td><code>event.h</code></td><td>17 EventType. 7 críticos via isCriticalEventType(). Sem tipos GNSS de resiliência.</td><td><span class="ev ev-cod">Confirmado no código</span></td></tr>
+    <tr><td><code>identity.h</code></td><td>DeviceIdentity{serial[64], bootCounter, globalSeq}. identity_init() retorna false em falha NVS. ID: {serial}-{boot:08X}-{seq:08X}.</td><td><span class="ev ev-cod">Confirmado no código</span></td></tr>
+    <tr><td><code>persistence.h</code></td><td>NvsPersistence: begin() verificado em todos os métodos (fix P1-A). MockPersistence com injecção de falhas.</td><td><span class="ev ev-cod">Confirmado no código</span></td></tr>
+    <tr><td><code>storage.h</code></td><td>storage_count_events() declarado (fix P0-A). storage_write_event_atomic() para writes power-safe.</td><td><span class="ev ev-cod">Confirmado no código</span></td></tr>
+    <tr><td><code>event_store.cpp</code></td><td>P0-A: LOG_E quando scan atinge cap. event_store_recover_syncing() chama storage_count_events(). JSON power-safe via write-then-rename.</td><td><span class="ev ev-cod">Confirmado no código</span></td></tr>
+    <tr><td><code>overflow.cpp</code></td><td>P0-3: QUARANTINE crítico NUNCA apagado. P1-B: LOG_W antes de apagar CORRUPT. P0-B: overflow_is_full() verificado após critical cleanup.</td><td><span class="ev ev-cod">Confirmado no código</span></td></tr>
+    <tr><td><code>sync.cpp</code></td><td>WiFi-only (PoC). sync_has_connectivity() = WiFi.status()==WL_CONNECTED. Parsing 207 completo: inserted/duplicate→CONFIRMED, too_old/invalid→QUARANTINE.</td><td><span class="ev ev-cod">Confirmado no código</span></td></tr>
+    <tr><td><code>main.cpp</code></td><td>WiFi PoC comentado. Sem código AT modem. Sem código GNSS. Fix P0-B confirmado.</td><td><span class="ev ev-cod">Confirmado no código</span></td></tr>
+    <tr><td><code>test_blackbox.cpp</code></td><td>34 testes SW-01–SW-34. Header: "ALL TESTS A REALIZAR (not yet executed — no toolchain installed)".</td><td><span class="ev ev-cod">Confirmado no código</span></td></tr>
+  </table></div>
+</div>
+
+<div class="card">
+  <div class="alert alert-crit">
+    <strong>🚨 GAP CRÍTICO:</strong> Não existe qualquer ficheiro gnss.h, gnss.cpp, modem.h ou abstracção de comandos AT no firmware. A camada GNSS/modem tem de ser desenhada e implementada de raiz. <span class="ev ev-cod">Confirmado no código</span>
+  </div>
+  <div class="alert alert-crit" style="margin-top:8px">
+    <strong>🚨 BUG CRÍTICO DE UNIDADES (Speed Mismatch):</strong> O modem SIM7600G-H devolve velocidade em <strong>nós</strong> (knots). O backend <code>telemetry-validation.ts</code> valida velocidade como km/h (0–300). Converter: <code>speed_kmh = speed_knots × 1.852</code>. Sem conversão, um veículo a 162 nós ≈ 300 km/h passaria numericamente, mas o valor seria errado. <span class="ev ev-cod">Confirmado no código</span>
+  </div>
+</div>
+
+<div class="card">
+  <h3>2.2 Backend — Estado Actual</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>Ficheiro</th><th>Conteúdo relevante</th><th>Evidência</th></tr>
+    <tr><td><code>telemetry-validation.ts</code></td><td>VALID_VEHICLE_EVENT_TYPES: 17 strings (match exato firmware). Velocidade validada 0–300 <em>km/h</em>. SYNC_EVENTS_MAX_PAST_MS=90 dias. EVENT_ID_PATTERN=/^[^\s]{1,128}$/.</td><td><span class="ev ev-cod">Confirmado no código</span></td></tr>
+    <tr><td><code>telemetry.controller.ts</code></td><td>POST /api/telemetry/sync-events → 207 multi-status. lastConfirmedSequence na resposta. Insert idempotente.</td><td><span class="ev ev-cod">Confirmado no código</span></td></tr>
+    <tr><td><code>telemetry.routes.ts</code></td><td>deviceAuthMiddleware → rate limit → syncEvents. Body limit 200kb.</td><td><span class="ev ev-cod">Confirmado no código</span></td></tr>
+    <tr><td><code>enums.ts</code> (Prisma)</td><td>VehicleEventType: 17 valores. Sem tipos de resiliência GNSS.</td><td><span class="ev ev-cod">Confirmado no código</span></td></tr>
+  </table></div>
+</div>
+
+<!-- ═══ §3 VALIDAÇÃO DOCUMENTAÇÃO GNSS ═══ -->
+<h2><span class="num">3</span> E2 — Validação Documentação GNSS <span class="badge badge-warn" style="font-size:10px;margin-left:auto">Fase B — Parcial</span></h2>
+
+<div class="card">
+  <div class="alert alert-blk">
+    <strong>BLOQUEIO B-1:</strong> PDFs ilegíveis neste ambiente — <code>poppler-utils</code> não instalado no Windows. AT Command Manual V1.12 e GNSS Application Note V3.00 não puderam ser lidos directamente. <span class="ev ev-blk">Bloqueado</span>
+  </div>
+  <h3>Factos GNSS conhecidos (AT Manual V1.07 — sessão anterior)</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>Facto</th><th>Evidência</th></tr>
+    <tr><td><code>AT+CGNSSINFO</code>: mode=2 → fix 2D; mode=3 → fix 3D; sem fix → campos vazios (NÃO mode=0)</td><td><span class="ev ev-doc">Confirmado documentalmente</span></td></tr>
+    <tr><td>Velocidade em nós. Converter: × 1.852 para km/h</td><td><span class="ev ev-doc">Confirmado documentalmente</span></td></tr>
+    <tr><td>Coordenadas: ddmm.mmmmmm — parsear: deg=trunc(raw/100); min=fmod(raw,100); dec=deg+min/60.0</td><td><span class="ev ev-doc">Confirmado documentalmente</span></td></tr>
+    <tr><td><code>AT+CGPSNMEA=&lt;nmea&gt;</code>: bitmask NMEA. Requer restart. Inválido com motor GNSS activo.</td><td><span class="ev ev-doc">Confirmado documentalmente</span></td></tr>
+    <tr><td><code>AT+CGNSSMODE</code>: bitmask de constelações (GPS/GLONASS/BeiDou/Galileo/QZSS)</td><td><span class="ev ev-doc">Confirmado documentalmente</span></td></tr>
+    <tr><td>Sem URC para perda de fix — polling obrigatório</td><td><span class="ev ev-doc">Confirmado documentalmente</span></td></tr>
+    <tr><td>Sem indicador nativo de jamming/interferência — inferência via SNR/satélites</td><td><span class="ev ev-doc">Confirmado documentalmente</span></td></tr>
+    <tr><td>Sem dead-reckoning (PROPAGATED não suportado no SIM7600G-H)</td><td><span class="ev ev-doc">Confirmado documentalmente</span></td></tr>
+  </table></div>
+  <p style="font-size:12px;color:var(--fg-muted);margin-top:6px">⚠️ Validação contra V1.12 e App Note V3.00 pendente após remoção do bloqueio B-1.</p>
+</div>
+
+<!-- ═══ §4 FSM GNSS ═══ -->
+<h2><span class="num">4</span> E3 — Máquina de Estados GNSS <span class="badge badge-ok" style="font-size:10px;margin-left:auto">Fase C</span></h2>
+
+<div class="card">
+  <h3>Estados da FSM — 8 estados, sem PROPAGATED</h3>
+  <div class="fsm">
+    <div class="fsm-state fsm-s0"><div class="fsm-name">OFF</div><div class="fsm-desc">Motor GNSS desligado</div></div>
+    <div class="fsm-state fsm-s1"><div class="fsm-name">STARTING</div><div class="fsm-desc">AT+CGNSSPWR=1 enviado</div></div>
+    <div class="fsm-state fsm-s1"><div class="fsm-name">ACQUIRING</div><div class="fsm-desc">Motor activo, sem fix</div></div>
+    <div class="fsm-state fsm-s2"><div class="fsm-name">FIX_2D</div><div class="fsm-desc">mode=2 confirmado</div></div>
+    <div class="fsm-state fsm-s2"><div class="fsm-name">FIX_3D</div><div class="fsm-desc">mode=3 confirmado</div></div>
+    <div class="fsm-state fsm-s3"><div class="fsm-name">DEGRADED</div><div class="fsm-desc">Fix presente, SNR baixo</div></div>
+    <div class="fsm-state fsm-s4"><div class="fsm-name">LOST</div><div class="fsm-desc">Fix perdido após tê-lo tido</div></div>
+    <div class="fsm-state fsm-s5"><div class="fsm-name">COMM_ERROR</div><div class="fsm-desc">AT+CGNSSINFO sem resposta</div></div>
+  </div>
+  <div class="tbl-wrap"><table>
+    <tr><th>Transição</th><th>Condição (polling a cada 5s)</th></tr>
+    <tr><td>OFF → STARTING</td><td>Firmware envia AT+CGNSSPWR=1; aguarda OK</td></tr>
+    <tr><td>STARTING → ACQUIRING</td><td>Resposta OK recebida</td></tr>
+    <tr><td>STARTING → COMM_ERROR</td><td>Timeout ou erro AT após 30s</td></tr>
+    <tr><td>ACQUIRING → FIX_2D</td><td>mode=2 em AT+CGNSSINFO</td></tr>
+    <tr><td>ACQUIRING → FIX_3D</td><td>mode=3 em AT+CGNSSINFO</td></tr>
+    <tr><td>FIX_2D / FIX_3D → DEGRADED</td><td>SNR médio &lt; 25 dBHz OU sats_used &lt; 4</td></tr>
+    <tr><td>FIX_2D / FIX_3D / DEGRADED → LOST</td><td>Campos vazios em AT+CGNSSINFO (modo=0 ou ausente)</td></tr>
+    <tr><td>LOST → ACQUIRING</td><td>mode=2 ou mode=3 detectado novamente</td></tr>
+    <tr><td>DEGRADED → FIX_3D</td><td>SNR médio ≥ 25 dBHz E sats_used ≥ 4</td></tr>
+    <tr><td>COMM_ERROR → STARTING</td><td>Retry após backoff exponencial (30s, 60s, 120s)</td></tr>
+    <tr><td>qualquer → OFF</td><td>Firmware envia AT+CGNSSPWR=0</td></tr>
+  </table></div>
+  <div class="alert alert-warn" style="margin-top:6px">
+    <strong>Nota (D1):</strong> Limiar SNR 25 dBHz (DEGRADED) e 15 dBHz (jamming suspeito) baseados em literatura genérica L1. Requerem calibração em hardware real. <span class="ev ev-prop">Proposto</span>
+  </div>
+</div>
+
+<!-- ═══ §5 ESTRATÉGIA DE RESILIÊNCIA ═══ -->
+<h2><span class="num">5</span> E4 — Estratégia de Resiliência em 5 Camadas <span class="badge badge-ok" style="font-size:10px;margin-left:auto">Fase D</span></h2>
+
+<div class="card">
+  <div class="tbl-wrap"><table>
+    <tr><th>Camada</th><th>Mecanismo</th><th>Responsável</th></tr>
+    <tr><td><strong>L1 — Polling robusto</strong></td><td>AT+CGNSSINFO a cada 5s. Timeout 2s por comando. Retry × 3 antes de entrar COMM_ERROR.</td><td>gnss.cpp (a criar)</td></tr>
+    <tr><td><strong>L2 — Detecção de degradação</strong></td><td>Monitorizar SNR médio e n.º satélites. Transição DEGRADED quando SNR&lt;25 dBHz ou sats&lt;4. Janela deslizante de 3 amostras para evitar flicker.</td><td>gnss.cpp</td></tr>
+    <tr><td><strong>L3 — Detecção de jamming</strong></td><td>Inferência: sats_visible&gt;0 mas SNR de todos &lt; 15 dBHz → JAMMING_SUSPECTED. Emitir evento GNSS_JAMMING_SUSPECTED. Sem URC nativo disponível.</td><td>gnss.cpp + event_mapper</td></tr>
+    <tr><td><strong>L4 — Recuperação automática</strong></td><td>Retry AT+CGNSSPWR com backoff exponencial (30s/60s/120s). Power-cycle modem se COMM_ERROR persistir &gt; 10 min. Registo de cada tentativa em NVS.</td><td>gnss.cpp + modem_at.cpp</td></tr>
+    <tr><td><strong>L5 — Persistência de eventos</strong></td><td>Todos os eventos GNSS escritos em LittleFS com write-atomic. Overflow protege críticos. Sync pendente após recuperação de conectividade.</td><td>event_store.cpp (existente)</td></tr>
+  </table></div>
+</div>
+
+<!-- ═══ §6 ARBITRAGEM UART ═══ -->
+<h2><span class="num">6</span> E5 — Arbitragem UART/Modem <span class="badge badge-ok" style="font-size:10px;margin-left:auto">Fase E</span></h2>
+
+<div class="card">
+  <h3>Problema</h3>
+  <p>Os comandos AT GNSS (<code>AT+CGNSSINFO</code>, <code>AT+CGNSSPWR</code>) e os dados LTE (HTTP sync) partilham a mesma UART do SIM7600G-H. Acesso concorrente produz respostas corrompidas.</p>
+  <h3>Proposta de arbitragem</h3>
+  <pre>// modem_at.h (proposto)
+// Mutex SemaphoreHandle_t protege UART
+bool modem_at_lock(TickType_t timeout_ticks);
+void modem_at_unlock();
+// GNSS e sync adquirem mutex antes de qualquer comando AT</pre>
+  <h3>Política de prioridades</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>Operação</th><th>Prioridade</th><th>Timeout de aquisição do mutex</th></tr>
+    <tr><td>Sync HTTP (PENDING events)</td><td>Normal</td><td>500ms — falha silenciosa, retry no próximo ciclo</td></tr>
+    <tr><td>Polling GNSS (5s)</td><td>Normal</td><td>200ms — falha → incrementa miss_count; 3 misses → COMM_ERROR</td></tr>
+    <tr><td>Power-cycle modem (recuperação)</td><td>Alta</td><td>Spin até 10s — operação crítica</td></tr>
+  </table></div>
+  <div class="alert alert-warn" style="margin-top:8px">
+    <strong>Decisão aberta D3:</strong> Política definitiva de acesso à UART a validar em 1.3.3.12 com testes de carga. <span class="ev ev-prop">Proposto</span>
+  </div>
+</div>
+
+<!-- ═══ §7 CONTRATO DE EVENTOS ═══ -->
+<h2><span class="num">7</span> E6 — Contrato de Eventos e Compatibilidade Backend <span class="badge badge-ok" style="font-size:10px;margin-left:auto">Fase F</span></h2>
+
+<div class="card">
+  <h3>7.1 Eventos GNSS existentes (17 tipos actuais)</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>EventType</th><th>Uso GNSS</th><th>Crítico?</th></tr>
+    <tr><td>GNSS_LOST (=0)</td><td>Transição FIX_* → LOST</td><td>Não</td></tr>
+    <tr><td>GNSS_RECOVERED (=1)</td><td>Transição LOST/ACQUIRING → FIX_*</td><td>Não</td></tr>
+    <tr><td>GEOFENCE_EXIT</td><td>Calculado a partir de posição GNSS</td><td>Sim</td></tr>
+    <tr><td>MOVEMENT_DETECTED</td><td>Velocidade GNSS &gt; limiar</td><td>Não</td></tr>
+  </table></div>
+  <h3>7.2 Novos tipos de evento GNSS propostos</h3>
+  <div class="alert alert-crit" style="margin-bottom:8px">
+    <strong>Bloqueio B-2:</strong> Estes 5 novos EventType requerem coordenação com o backend (Prisma enum + validação) ANTES de serem sincronizados. Firmware pode criar localmente mas sync falhará com 400/422 até o backend os aceitar.
+  </div>
+  <div class="tbl-wrap"><table>
+    <tr><th>Novo EventType</th><th>Trigger</th><th>Crítico?</th><th>Metadata proposta</th></tr>
+    <tr><td><code>GNSS_DEGRADED</code></td><td>FIX_* → DEGRADED</td><td>Não</td><td>snr_avg, sats_used, sats_visible</td></tr>
+    <tr><td><code>GNSS_JAMMING_SUSPECTED</code></td><td>sats_visible&gt;0, SNR todos &lt;15dBHz</td><td>Sim</td><td>snr_avg, sats_visible, duration_s</td></tr>
+    <tr><td><code>GNSS_FIX_ACQUIRED</code></td><td>ACQUIRING → FIX_2D/3D</td><td>Não</td><td>fix_type(2|3), ttff_s, sats_used</td></tr>
+    <tr><td><code>GNSS_COMM_ERROR</code></td><td>STARTING/qualquer → COMM_ERROR</td><td>Sim</td><td>at_cmd, error_code, retry_count</td></tr>
+    <tr><td><code>GNSS_RECOVERED_FULL</code></td><td>DEGRADED/LOST → FIX_3D</td><td>Não</td><td>downtime_s, fix_type</td></tr>
+  </table></div>
+  <h3>7.3 Bug crítico de unidades — conversão obrigatória</h3>
+  <pre>// Em gnss.cpp, antes de EventCreateParams:
+float speed_knots = parse_cgnssinfo_speed(raw_field);
+float speed_kmh   = speed_knots * 1.852f;   // OBRIGATÓRIO
+metadata["speed_kmh"] = speed_kmh;
+// Backend valida speed 0–300 km/h — knots passariam numericamente mas errado</pre>
+</div>
+
+<!-- ═══ §8 ARQUITECTURA DE SOFTWARE ═══ -->
+<h2><span class="num">8</span> E7 — Proposta de Arquitectura de Software <span class="badge badge-ok" style="font-size:10px;margin-left:auto">Fase G</span></h2>
+
+<div class="card">
+  <h3>Ficheiros novos propostos</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>Ficheiro</th><th>Responsabilidade</th><th>Testável com mock?</th></tr>
+    <tr><td><code>src/blackbox/gnss.h</code></td><td>Interface IGnssReader + GnssState FSM. Struct GnssReading{lat, lon, speed_kmh, course, fix_type, sats_used, sats_visible, snr_avg, timestamp_ms}.</td><td>Sim</td></tr>
+    <tr><td><code>src/blackbox/gnss.cpp</code></td><td>Implementação real: AT+CGNSSINFO via modem_at. Parsing ddmm.mmmmmm → decimal. Conversão nós→km/h. FSM. Detecção jamming.</td><td>N/A (hardware)</td></tr>
+    <tr><td><code>src/blackbox/modem_at.h</code></td><td>Abstracção UART: modem_at_send(), modem_at_lock/unlock(). Mutex FreeRTOS.</td><td>Sim (mock UART)</td></tr>
+    <tr><td><code>src/blackbox/gnss_mock.h</code></td><td>MockGnssReader: injecção de GnssReading para testes unitários (env:native).</td><td>Sim</td></tr>
+    <tr><td><code>src/blackbox/event_mapper.cpp</code></td><td>gnss_state_to_events(): recebe GnssState anterior + actual, emite EventCreateParams para event_store_create().</td><td>Sim</td></tr>
+  </table></div>
+  <h3>Sequência de implementação (1.3.3.12)</h3>
+  <pre>1. modem_at.h / modem_at.cpp  → abstracção UART sem lógica GNSS
+2. gnss.h (IGnssReader + GnssState) + gnss_mock.h
+3. gnss.cpp (implementação real AT+CGNSSINFO)
+4. event_mapper.cpp (FSM → eventos)
+5. Testes SW-35 a SW-44 em env:native
+6. Coordenação backend: 5 novos EventType
+7. Integração em main.cpp (substituir WiFi PoC por modem)</pre>
+  <div class="alert alert-warn" style="margin-top:6px">
+    <strong>Nota:</strong> Passo 7 requer remoção do WiFi PoC. Não executar sem autorização explícita. <span class="ev ev-prop">Proposto</span>
+  </div>
+</div>
+
+<!-- ═══ §9 PLANO DE TESTES ═══ -->
+<h2><span class="num">9</span> E8 — Plano de Testes SW-35+ <span class="badge badge-ok" style="font-size:10px;margin-left:auto">Fase H</span></h2>
+
+<div class="card">
+  <div class="alert alert-blk" style="margin-bottom:10px">
+    <strong>BLOQUEIO B-3:</strong> Toolchain PlatformIO não instalado. Nenhum teste executado (SW-01–SW-34 e SW-35–SW-44 todos por realizar). Sem ferramentas de compilação disponíveis neste ambiente. <span class="ev ev-blk">Bloqueado</span>
+  </div>
+  <div class="tbl-wrap"><table>
+    <tr><th>ID</th><th>Nome</th><th>Tipo</th><th>Precondição</th></tr>
+    <tr><td>SW-35</td><td>parse_cgnssinfo_no_fix</td><td>Unitário</td><td>MockGnssReader disponível</td></tr>
+    <tr><td>SW-36</td><td>parse_cgnssinfo_fix2d</td><td>Unitário</td><td>MockGnssReader</td></tr>
+    <tr><td>SW-37</td><td>parse_cgnssinfo_fix3d</td><td>Unitário</td><td>MockGnssReader</td></tr>
+    <tr><td>SW-38</td><td>speed_knots_to_kmh_conversion</td><td>Unitário</td><td>Nenhuma</td></tr>
+    <tr><td>SW-39</td><td>ddmm_to_decimal_degrees</td><td>Unitário</td><td>Nenhuma</td></tr>
+    <tr><td>SW-40</td><td>fsm_acquiring_to_fix3d</td><td>Integração (mock)</td><td>MockGnssReader</td></tr>
+    <tr><td>SW-41</td><td>fsm_fix3d_to_degraded_low_snr</td><td>Integração (mock)</td><td>MockGnssReader</td></tr>
+    <tr><td>SW-42</td><td>fsm_degraded_to_lost</td><td>Integração (mock)</td><td>MockGnssReader</td></tr>
+    <tr><td>SW-43</td><td>fsm_jamming_suspected_event_emitted</td><td>Integração (mock)</td><td>MockGnssReader + MockPersistence</td></tr>
+    <tr><td>SW-44</td><td>fsm_comm_error_backoff_retry</td><td>Integração (mock)</td><td>MockGnssReader (simula timeout AT)</td></tr>
+  </table></div>
+</div>
+
+<!-- ═══ §10 MATRIZ DE RISCOS ═══ -->
+<h2><span class="num">10</span> E9 — Matriz de Riscos de Engenharia <span class="badge badge-ok" style="font-size:10px;margin-left:auto">Fase I</span></h2>
+
+<div class="card">
+  <div class="tbl-wrap"><table>
+    <tr><th>ID</th><th>Risco</th><th>Prob.</th><th>Impacto</th><th>Mitigação</th><th>Estado</th></tr>
+    <tr>
+      <td><strong>R-01</strong></td>
+      <td><strong>Speed unit mismatch</strong> — Firmware envia knots, backend valida km/h</td>
+      <td><span class="badge badge-crit">Alta</span></td>
+      <td><span class="badge badge-crit">Crítico</span></td>
+      <td>Conversão × 1.852 obrigatória em gnss.cpp antes de EventCreateParams</td>
+      <td><span class="badge badge-warn">Por corrigir</span></td>
+    </tr>
+    <tr>
+      <td><strong>R-02</strong></td>
+      <td><strong>Sem código GNSS/modem</strong> — Camada inteira inexistente</td>
+      <td><span class="badge badge-crit">Certa</span></td>
+      <td><span class="badge badge-crit">Crítico</span></td>
+      <td>Implementar em 1.3.3.12 seguindo arquitectura §8</td>
+      <td><span class="badge badge-blk">Bloqueio B-4</span></td>
+    </tr>
+    <tr>
+      <td><strong>R-03</strong></td>
+      <td><strong>Falsos positivos jamming</strong> — Túneis indistinguíveis de jammer</td>
+      <td><span class="badge badge-warn">Média</span></td>
+      <td><span class="badge badge-warn">Moderado</span></td>
+      <td>Emitir GNSS_LOST (não JAMMING) quando sats_visible=0. Inferir jamming só com sats_visible&gt;0 + SNR baixo</td>
+      <td><span class="badge badge-ok">Mitigado no design</span></td>
+    </tr>
+    <tr>
+      <td><strong>R-04</strong></td>
+      <td><strong>UART contention</strong> — Polling GNSS + sync HTTP na mesma UART</td>
+      <td><span class="badge badge-warn">Média</span></td>
+      <td><span class="badge badge-warn">Moderado</span></td>
+      <td>Mutex FreeRTOS em modem_at.h</td>
+      <td><span class="badge badge-warn">Por implementar (D3)</span></td>
+    </tr>
+    <tr>
+      <td><strong>R-05</strong></td>
+      <td><strong>5 novos EventType sem suporte backend</strong></td>
+      <td><span class="badge badge-warn">Média</span></td>
+      <td><span class="badge badge-warn">Moderado</span></td>
+      <td>Coordenar adição ao backend antes de activar no firmware</td>
+      <td><span class="badge badge-warn">Por coordenar (D5)</span></td>
+    </tr>
+    <tr>
+      <td><strong>R-06</strong></td>
+      <td><strong>H-1: IC carregador não identificado</strong> — VBAT sem medição</td>
+      <td><span class="badge badge-warn">Alta</span></td>
+      <td><span class="badge badge-warn">Moderado</span></td>
+      <td>Documentado em platformio.ini. Não alimentar a placa. Resolução fora de âmbito desta missão.</td>
+      <td><span class="badge badge-blk">Bloqueio H-1</span></td>
+    </tr>
+    <tr>
+      <td><strong>R-07</strong></td>
+      <td><strong>34 testes SW-01–SW-34 por executar</strong></td>
+      <td><span class="badge badge-crit">Certa</span></td>
+      <td><span class="badge badge-crit">Crítico</span></td>
+      <td>Instalar PlatformIO e executar env:native como primeiro passo em 1.3.3.12</td>
+      <td><span class="badge badge-blk">Bloqueio B-3</span></td>
+    </tr>
+    <tr>
+      <td><strong>R-08</strong></td>
+      <td><strong>Limiar SNR não calibrado</strong> — 25 dBHz baseado em literatura genérica</td>
+      <td><span class="badge badge-warn">Média</span></td>
+      <td><span class="badge badge-info">Baixo</span></td>
+      <td>Calibrar com hardware real antes de activar detecção de degradação em produção</td>
+      <td><span class="badge badge-warn">Por validar (D1)</span></td>
+    </tr>
+    <tr>
+      <td><strong>R-09</strong></td>
+      <td><strong>Documentação V1.12 não validada</strong> — PDFs ilegíveis neste ambiente</td>
+      <td><span class="badge badge-warn">Média</span></td>
+      <td><span class="badge badge-info">Baixo</span></td>
+      <td>Ler PDFs com leitor compatível; comparar factos V1.07 com V1.12</td>
+      <td><span class="badge badge-blk">Bloqueio B-1</span></td>
+    </tr>
+  </table></div>
+</div>
+
+<!-- ═══ §11 PAP ═══ -->
+<h2><span class="num">11</span> E10 — Relatório PAP <span class="badge badge-ok" style="font-size:10px;margin-left:auto">Fase J</span></h2>
+
+<div class="card">
+  <h3>Bloqueios Activos</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>ID</th><th>Tipo</th><th>Descrição</th><th>Resolução</th></tr>
+    <tr><td><strong>B-1</strong></td><td><span class="badge badge-blk">Ferramentas</span></td><td>poppler-utils não instalado — PDFs AT Manual V1.12 e GNSS App Note V3.00 ilegíveis</td><td>Instalar poppler-utils ou usar leitor PDF externo</td></tr>
+    <tr><td><strong>B-2</strong></td><td><span class="badge badge-blk">Coordenação</span></td><td>5 novos EventType requerem adição ao backend antes do sync</td><td>Coordenar com equipa backend; adicionar a Prisma enum + validação</td></tr>
+    <tr><td><strong>B-3</strong></td><td><span class="badge badge-blk">Toolchain</span></td><td>PlatformIO não instalado — 34 + 10 testes por executar</td><td>Instalar PlatformIO; executar env:native</td></tr>
+    <tr><td><strong>B-4</strong></td><td><span class="badge badge-blk">Implementação</span></td><td>gnss.h, gnss.cpp, modem_at.h inexistentes — camada GNSS/modem por criar</td><td>Implementar em 1.3.3.12 seguindo §8</td></tr>
+    <tr><td><strong>H-1</strong></td><td><span class="badge badge-blk">Hardware</span></td><td>IC carregador não identificado — VBAT sem medição de tensão</td><td>Identificação de componente pendente</td></tr>
+    <tr><td><strong>H-2</strong></td><td><span class="badge badge-blk">Hardware</span></td><td>Tensão VBAT não medida no firmware</td><td>Ligado a H-1</td></tr>
+    <tr><td><strong>H-3</strong></td><td><span class="badge badge-blk">Hardware</span></td><td>Tensão de corte não medida</td><td>Ligado a H-1</td></tr>
+  </table></div>
+
+  <h3 style="margin-top:14px">Regras absolutas cumpridas</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>Regra</th><th>Estado</th></tr>
+    <tr><td>Nenhum ficheiro de firmware modificado</td><td><span class="badge badge-ok">✅ Cumprida</span></td></tr>
+    <tr><td>Nenhum commit nem push executado</td><td><span class="badge badge-ok">✅ Cumprida</span></td></tr>
+    <tr><td>LittleFS não formatado</td><td><span class="badge badge-ok">✅ Cumprida</span></td></tr>
+    <tr><td>Nenhuma dependência instalada</td><td><span class="badge badge-ok">✅ Cumprida</span></td></tr>
+    <tr><td>Hardware não alimentado</td><td><span class="badge badge-ok">✅ Cumprida</span></td></tr>
+    <tr><td>Base de dados não alterada</td><td><span class="badge badge-ok">✅ Cumprida</span></td></tr>
+    <tr><td>Nenhum resultado inventado — tudo etiquetado por evidência</td><td><span class="badge badge-ok">✅ Cumprida</span></td></tr>
+    <tr><td>Todas as correcções apresentadas como propostas, não executadas</td><td><span class="badge badge-ok">✅ Cumprida</span></td></tr>
+  </table></div>
+
+  <h3 style="margin-top:14px">Decisões abertas (D1–D5)</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>ID</th><th>Decisão</th><th>Para missão</th></tr>
+    <tr><td>D1</td><td>Calibração dos limiares SNR (25 dBHz / 15 dBHz) com hardware real</td><td>1.3.3.13+</td></tr>
+    <tr><td>D2</td><td>Distinguir túneis de jamming (requer IMU ou CAN)</td><td>Futuro</td></tr>
+    <tr><td>D3</td><td>Política definitiva de acesso UART: prioridades mutex em carga</td><td>1.3.3.12</td></tr>
+    <tr><td>D4</td><td>NMEA streaming em DEGRADED/LOST vs polling-only</td><td>1.3.3.12</td></tr>
+    <tr><td>D5</td><td>Coordenação adição de 5 EventType ao backend</td><td>1.3.3.12 (pré-requisito)</td></tr>
+  </table></div>
+</div>
+
+<!-- ═══ VEREDICTO FINAL ═══ -->
+<div class="card" style="border-color:var(--warn-border);background:var(--warn-bg)">
+  <div style="font-family:var(--mono);font-size:13px;font-weight:700;color:var(--warn);margin-bottom:8px">
+    ⚠️ PRONTO COM BLOQUEIOS EXPLÍCITOS
+  </div>
+  <p style="font-size:13px">O design GNSS de resiliência está completo (FSM, estratégia 5 camadas, arbitragem UART, contrato de eventos, arquitectura de software, 10 testes especificados). A implementação está <strong>condicionada</strong> à resolução dos seguintes bloqueios antes de proceder a 1.3.3.12:</p>
+  <ol style="font-size:12.5px;padding-left:18px;margin-top:8px;display:flex;flex-direction:column;gap:4px">
+    <li><strong>B-4 (crítico):</strong> Implementar gnss.h, gnss.cpp, modem_at.h de raiz</li>
+    <li><strong>R-01 (crítico):</strong> Corrigir conversão knots→km/h antes de qualquer sync com o backend</li>
+    <li><strong>B-3 (crítico):</strong> Instalar PlatformIO e executar os 44 testes</li>
+    <li><strong>D5 (pré-requisito sync):</strong> Adicionar 5 novos EventType ao backend antes de os enviar</li>
+    <li><strong>B-1 (informação):</strong> Validar AT Manual V1.12 e GNSS App Note V3.00 via leitor PDF externo</li>
+    <li><strong>H-1/H-2/H-3 (hardware):</strong> Identificar IC carregador e medir VBAT antes de qualquer ensaio físico</li>
+  </ol>
+</div>
+
+</div><!-- .page -->

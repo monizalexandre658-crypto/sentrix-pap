@@ -1,0 +1,1488 @@
+﻿<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SentriX — Especificação Técnica Consolidada 1.3.4.3</title>
+<style>
+:root {
+  --bg:#0d1117;--bg2:#161b22;--bg3:#21262d;--border:#30363d;
+  --fg:#e6edf3;--fg2:#8b949e;--fg3:#6e7681;
+  --accent:#58a6ff;--green:#3fb950;--yellow:#d29922;
+  --red:#f85149;--orange:#e3864a;--purple:#bc8cff;--teal:#39d353;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;font-size:14px;line-height:1.6;padding:24px max(16px,env(safe-area-inset-right,0px)) 60px max(16px,env(safe-area-inset-left,0px))}
+.container{max-width:1140px;margin:0 auto}
+h1{font-size:1.8em;font-weight:700;margin-bottom:6px;text-wrap:balance}
+h2{font-size:1.18em;font-weight:600;color:var(--accent);margin:32px 0 10px;border-bottom:1px solid var(--border);padding-bottom:6px;text-wrap:balance}
+h3{font-size:1em;font-weight:600;margin:18px 0 7px}
+h4{font-size:.9em;font-weight:600;color:var(--fg2);margin:12px 0 5px}
+p{margin-bottom:9px}
+code{font-family:'Cascadia Code','SF Mono',Consolas,monospace;font-size:.83em;background:var(--bg3);padding:1px 5px;border-radius:3px;color:#79c0ff}
+pre{background:var(--bg3);border:1px solid var(--border);border-radius:7px;padding:12px 15px;overflow-x:auto;margin:10px 0}
+pre code{background:none;padding:0;font-size:.8em;color:#e6edf3}
+.meta{color:var(--fg2);font-size:.82em;margin-bottom:20px}
+.badge{display:inline-block;padding:2px 9px;border-radius:11px;font-size:.72em;font-weight:700;margin-right:5px;letter-spacing:.02em}
+.badge.v{background:#1a3b2a;color:var(--green)}
+.badge.r{background:#3b2a18;color:var(--orange)}
+.toc{background:var(--bg2);border:1px solid var(--border);border-radius:9px;padding:16px 20px;margin:18px 0 28px}
+.toc h3{margin-top:0;color:var(--fg2);font-size:.8em;text-transform:uppercase;letter-spacing:.05em}
+.toc ol{padding-left:18px;columns:2;column-gap:28px}
+.toc li{margin-bottom:3px;font-size:.85em}
+.toc a{color:var(--accent);text-decoration:none}
+.section{background:var(--bg2);border:1px solid var(--border);border-radius:9px;padding:18px 22px;margin-bottom:18px}
+.tag{display:inline-block;padding:1px 6px;border-radius:9px;font-size:.7em;font-weight:700;margin:0 2px;vertical-align:middle}
+.tag.ok{background:#1a3b2a;color:var(--green);border:1px solid #3fb95026}
+.tag.inf{background:#2a2318;color:var(--yellow);border:1px solid #d2992226}
+.tag.prop{background:#1a2a3b;color:var(--accent);border:1px solid #58a6ff26}
+.tag.rej{background:#3b1a1a;color:var(--red);border:1px solid #f8514926}
+.tag.pend{background:#2a1a3b;color:var(--purple);border:1px solid #bc8cff26}
+.tag.test{background:#1a2a1a;color:var(--teal);border:1px solid #39d35326}
+.tag.blk{background:#2a2a2a;color:var(--fg2);border:1px solid #30363d}
+table{width:100%;border-collapse:collapse;font-size:.81em;margin:10px 0}
+th{background:var(--bg3);color:var(--fg2);font-weight:600;padding:7px 9px;text-align:left;border:1px solid var(--border);font-size:.78em;letter-spacing:.03em}
+td{padding:6px 9px;border:1px solid var(--border);vertical-align:top}
+tr:nth-child(even) td{background:rgba(255,255,255,.02)}
+.alert{border-left:3px solid;padding:9px 13px;border-radius:0 6px 6px 0;margin:10px 0;font-size:.85em}
+.alert.warn{border-color:var(--yellow);background:rgba(210,153,34,.07)}
+.alert.err{border-color:var(--red);background:rgba(248,81,73,.07)}
+.alert.info{border-color:var(--accent);background:rgba(88,166,255,.07)}
+.alert.ok{border-color:var(--green);background:rgba(63,185,80,.07)}
+.formula{background:var(--bg3);border:1px solid var(--border);border-left:3px solid var(--purple);padding:9px 14px;border-radius:0 7px 7px 0;margin:9px 0;font-family:monospace;font-size:.82em;white-space:pre-wrap}
+.dec-ok{background:rgba(63,185,80,.06)}
+.dec-pend{background:rgba(188,140,255,.06)}
+.dec-rej{background:rgba(248,81,73,.06)}
+td.ok{color:var(--green);font-weight:700;font-size:.8em}
+td.pend{color:var(--purple);font-weight:700;font-size:.8em}
+td.rej{color:var(--red);font-weight:700;font-size:.8em}
+td.inf{color:var(--yellow);font-weight:700;font-size:.8em}
+.budget-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin:14px 0}
+.bcard{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:13px}
+.bcard.min{border-top:2px solid var(--green)}
+.bcard.rec{border-top:2px solid var(--accent)}
+.bcard.adv{border-top:2px solid var(--orange)}
+.btot{font-size:1.35em;font-weight:700;margin:7px 0 3px}
+.fr-label{display:inline-block;background:var(--bg3);border:1px solid var(--border);border-radius:5px;padding:1px 8px;font-size:.72em;font-weight:700;color:var(--accent);margin-right:7px;font-family:monospace}
+ul.evid li{margin-bottom:4px;font-size:.85em}
+@media(max-width:700px){.toc ol,.budget-grid{columns:1;grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="container">
+
+<span class="badge v">VERSÃO 1.3.4.3</span>
+<span class="badge r">ESPECIFICAÇÃO CONSOLIDADA</span>
+<h1>SentriX — Especificação Técnica Consolidada</h1>
+<div class="meta">
+  31/10/2026 &nbsp;|&nbsp; Consolida R2.1 + R2.2 &nbsp;|&nbsp;
+  Análise baseada em inspeção directa do repositório &nbsp;|&nbsp;
+  Prazo frontend: 03/11/2026
+</div>
+
+<div class="alert info">
+  <strong>Metodologia:</strong> Cada afirmação é classificada por evidência: <span class="tag ok">CONFIRMADO NO CÓDIGO</span> <span class="tag ok">CONFIRMADO DOC.</span> <span class="tag test">TESTADO</span> <span class="tag inf">INFERIDO</span> <span class="tag prop">PROPOSTO</span> <span class="tag pend">PENDENTE</span> <span class="tag rej">REJEITADO</span> <span class="tag blk">BLOQUEADO</span>.
+  Nenhum resultado de teste é inventado. Nenhuma funcionalidade é assumida por existir num plano.
+</div>
+
+<div class="toc">
+  <h3>Índice</h3>
+  <ol>
+    <li><a href="#exec">Resumo Executivo</a></li>
+    <li><a href="#estado">Estado Real do Projecto</a></li>
+    <li><a href="#fa">A — SIM7600G-H: GNSS e LTE</a></li>
+    <li><a href="#fb">B — Alimentação e Protecção</a></li>
+    <li><a href="#fc">C — CAN Bus</a></li>
+    <li><a href="#fd">D — Detecção de Jamming (L1–L6)</a></li>
+    <li><a href="#fe">E — Detecção de Spoofing (D1–D8)</a></li>
+    <li><a href="#ff">F — FSM GNSS</a></li>
+    <li><a href="#fg">G — TinyML</a></li>
+    <li><a href="#fh">H — Black Box e Firmware</a></li>
+    <li><a href="#fi">I — Contrato Backend/Frontend</a></li>
+    <li><a href="#fj">J — Componentes e Orçamento</a></li>
+    <li><a href="#fk">K — Arquitectura Final</a></li>
+    <li><a href="#fl">L — Decisão Final e Plano</a></li>
+    <li><a href="#riscos">Riscos e Bloqueadores</a></li>
+    <li><a href="#fontes">Fontes Técnicas</a></li>
+    <li><a href="#glossario">Glossário PAP</a></li>
+  </ol>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<h2 id="exec">Resumo Executivo</h2>
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<div class="section">
+<p>O SentriX é um sistema de rastreamento e detecção de anomalias para veículos ligeiros e pesados. O seu diferencial é a capacidade de <strong>manter uma avaliação de segurança mesmo quando o sinal GNSS está degradado, bloqueado, perdido ou falsificado</strong>. Isso é conseguido através de uma arquitectura determinística que combina o ESP32 (processamento), o SIM7600G-H (comunicação LTE e GNSS), uma máquina de estados (FSM), detectores de jamming/spoofing, e uma Black Box local resistente a falhas de energia.</p>
+
+<p>Esta especificação consolida as decisões técnicas das versões R2.1 e R2.2 numa única referência coerente, baseada na inspeção directa do código-fonte e da documentação disponível. Não é uma auditoria de intenções — é uma descrição rigorosa do que <em>existe</em>, do que está <em>planeado</em> e do que está <em>bloqueado</em>.</p>
+
+<h3>Decisões principais consolidadas</h3>
+<ul>
+  <li><strong>AT+CGPS=1</strong> é o comando correcto para activar o GNSS no SIM7600G-H (AT+CGNSSPWR=1 é SIM808 — REJEITADO).</li>
+  <li><strong>Velocidade em nós</strong> vinda de AT+CGNSSINFO deve ser sempre convertida: <code>speed_kmh = speed_knots × 1.852</code>.</li>
+  <li><strong>D5 original rejeitado</strong>: AT+CGNSSINFO devolve uma única posição fundida; não existem posições separadas por constelação.</li>
+  <li><strong>Score de spoofing</strong>: base máx. 8.5 pontos; com multiplicador D8 (×1.2 quando persistente), máx. 10.2. Threshold de suspeita: ≥ 3.0. Sem "spoofing confirmado" sem evidência independente.</li>
+  <li><strong>Score de jamming</strong>: máx. 7 pontos (L1 e L1b mutuamente exclusivos). Threshold GNSS_DEGRADED: ≥ 2; JAMMING_SUSPECTED: ≥ 4.</li>
+  <li><strong>CN3165 Vin máx. 6 V</strong>: step-down 12V→5V obrigatório para instalação veicular.</li>
+  <li><strong>CAN Controller</strong>: MCP2515 (SPI). Transceiver: SN65HVD230 (3.3V directo) ou TJA1050T (5V). MCP2551 rejeitado (obsoleto).</li>
+  <li><strong>Sincronização actual</strong>: WiFi PoC — não LTE. A transição para AT+HTTP* (SIM7600G-H) é Fase 5.</li>
+  <li><strong>17 EventTypes</strong> confirmados no código e no Prisma. 6 novos tipos GNSS propostos ainda não implementados (Bloqueador B-2).</li>
+  <li><strong>GET /api/devices/:id/gnss-state</strong> não existe — confirmado por grep ao repositório.</li>
+  <li><strong>Frontend pode iniciar em 03/11/2026</strong> com os 17 EventTypes existentes e dados de localização actuais.</li>
+  <li><strong>0 testes executados</strong> de 34 escritos — PlatformIO não instalado (Bloqueador B-4).</li>
+</ul>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<h2 id="estado">Estado Real do Projecto</h2>
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<div class="section">
+<table>
+<tr><th>Módulo</th><th>Ficheiros</th><th>Estado</th><th>Observação</th></tr>
+<tr class="dec-ok"><td>Black Box — event_store</td><td>event_store.cpp/.h</td><td class="ok">IMPLEMENTADO</td><td>Escrita atómica, recuperação de SYNCING, contagem por estado. Não testado com toolchain.</td></tr>
+<tr class="dec-ok"><td>Black Box — storage</td><td>storage.cpp/.h</td><td class="ok">IMPLEMENTADO</td><td>MAGIC+CRC32+JSON, degraded mode, recover_tmp. LittleFS. Não testado.</td></tr>
+<tr class="dec-ok"><td>Black Box — identity</td><td>identity.cpp/.h</td><td class="ok">IMPLEMENTADO</td><td>Boot counter, global_seq, MAC fallback, evento ID monotónico.</td></tr>
+<tr class="dec-ok"><td>Black Box — overflow</td><td>overflow.cpp/.h</td><td class="ok">IMPLEMENTADO</td><td>4 níveis (70/80/90/100%), QUARANTINE crítico nunca auto-eliminado.</td></tr>
+<tr class="dec-ok"><td>Black Box — sync</td><td>sync.cpp/.h</td><td class="ok">IMPLEMENTADO (WiFi PoC)</td><td>Usa WiFi.status(). 207 parsing completo. Token Bearer. NÃO usa modem.</td></tr>
+<tr class="dec-ok"><td>Backend — telemetria</td><td>telemetry.controller.ts, routes.ts</td><td class="ok">IMPLEMENTADO</td><td>POST /heartbeat, /location, /sync, /sync-events. Auth por device token.</td></tr>
+<tr class="dec-ok"><td>Backend — Prisma enums</td><td>generated/prisma/enums.ts</td><td class="ok">CONFIRMADO</td><td>17 VehicleEventType, TrustState (4), ImmobilizerState (6).</td></tr>
+<tr class="dec-pend"><td>Testes SW-01…SW-34</td><td>test/test_blackbox.cpp</td><td class="pend">ESCRITOS / NÃO EXECUTADOS</td><td>PlatformIO não instalado (B-4). Nenhum resultado disponível.</td></tr>
+<tr class="dec-pend"><td>Firmware GNSS (AT+CGPS)</td><td>NÃO EXISTE</td><td class="pend">PROPOSTO</td><td>Nenhum ficheiro gnss.h/gnss.cpp/modem_at.h encontrado no repositório.</td></tr>
+<tr class="dec-pend"><td>Firmware LTE (AT+HTTP)</td><td>NÃO EXISTE</td><td class="pend">PROPOSTO</td><td>sync.cpp usa HTTPClient (WiFi). Transição para AT+HTTP* é Fase 5.</td></tr>
+<tr class="dec-pend"><td>Detectores L1–L6 / D1–D8</td><td>NÃO EXISTE</td><td class="pend">PROPOSTO</td><td>Arquitectura definida neste documento; implementação é Fase 3.</td></tr>
+<tr class="dec-pend"><td>FSM GNSS</td><td>NÃO EXISTE</td><td class="pend">PROPOSTO</td><td>Definida neste documento; implementação é Fase 4.</td></tr>
+<tr class="dec-pend"><td>GET /gnss-state</td><td>NÃO EXISTE</td><td class="pend">PROPOSTO</td><td>Grep ao backend confirmou ausência. Contrato definido na Frente I.</td></tr>
+<tr class="dec-pend"><td>TinyML</td><td>NÃO EXISTE</td><td class="pend">ROADMAP</td><td>Sem dados de treino. Runtime viável (LiteRT Micro + PSRAM). Fase 7.</td></tr>
+<tr class="dec-pend"><td>CAN Bus</td><td>NÃO EXISTE</td><td class="pend">ROADMAP</td><td>Componentes não adquiridos. Fase 6 ou posterior.</td></tr>
+</table>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<h2 id="fa"><span class="fr-label">A</span>SIM7600G-H: GNSS e Sincronização LTE</h2>
+<!-- ══════════════════════════════════════════════════════════════════ -->
+
+<div class="section" id="fa1">
+<h3>A.1 — Comandos GNSS</h3>
+<div class="alert info">Todos os comandos abaixo referem-se exclusivamente ao SIM7600G-H. Comandos de outros modems (SIM808, SIM7020) são rejeitados sem teste específico.</div>
+
+<table>
+<tr><th>Comando</th><th>Função</th><th>Parâmetros confirmados</th><th>Estado</th><th>Condição</th></tr>
+<tr>
+  <td><code>AT+CGPS=1</code></td>
+  <td>Activar GNSS</td>
+  <td><code>AT+CGPS=&lt;mode&gt;[,&lt;portmode&gt;]</code><br>mode=1: start; mode=0: stop</td>
+  <td><span class="tag ok">CONFIRMADO DOC.</span></td>
+  <td>Manual SIMCom SIM7600 Series AT V1.07 §14. Resposta: OK ou +CME ERROR.</td>
+</tr>
+<tr>
+  <td><code>AT+CGNSSINFO</code></td>
+  <td>Ler posição, velocidade, altitude, satélites, HDOP</td>
+  <td>Sem parâmetros. Resposta: <code>+CGNSSINFO: [mode],[GPS_SVs],[GLO_SVs],[BDS_SVs],[lat],[N/S],[lon],[E/W],[date],[UTC],[alt],[speed],[course],[PDOP],[HDOP],[VDOP]</code></td>
+  <td><span class="tag ok">CONFIRMADO DOC.</span></td>
+  <td>Requer GNSS activo (AT+CGPS=1). Uma única posição fundida — <strong>não existem posições por constelação.</strong></td>
+</tr>
+<tr>
+  <td><code>AT+CGNSSMODE</code></td>
+  <td>Seleccionar constelações activas</td>
+  <td><code>AT+CGNSSMODE=&lt;mode&gt;</code><br>mode=1: GPS+GLONASS; mode=3: GPS+BDS; mode=7: GPS+GLONASS+BDS</td>
+  <td><span class="tag ok">CONFIRMADO DOC.</span></td>
+  <td>Configuração por defeito depende do firmware do modem. Aplicar antes de AT+CGPS=1.</td>
+</tr>
+<tr>
+  <td><code>AT+CVAUXV=3050</code></td>
+  <td>Tensão auxiliar para antena activa (3.05 V)</td>
+  <td>Valor em mV × 10 (3050 = 3.05V). Faixa típica: 2700–3300.</td>
+  <td><span class="tag ok">CONFIRMADO DOC.</span></td>
+  <td>Necessário para antenas GNSS activas. Verificar polaridade do conector da placa.</td>
+</tr>
+<tr>
+  <td><code>AT+CVAUXS=1</code></td>
+  <td>Activar alimentação da antena activa</td>
+  <td>1=enable, 0=disable</td>
+  <td><span class="tag ok">CONFIRMADO DOC.</span></td>
+  <td>Aplicar após AT+CVAUXV. Antena passiva: não usar.</td>
+</tr>
+<tr>
+  <td><code>AT+CGPS=1,1</code></td>
+  <td>Activar GNSS + saída NMEA na porta virtual</td>
+  <td>portmode=1: NMEA stream na porta serial virtual do modem</td>
+  <td><span class="tag pend">PENDENTE — B-3</span></td>
+  <td>Documentado no manual. Confirmação de funcionamento na LILYGO T-SIM7600G-H R2 em atraso (B-3). D6 (SNR por satélite) depende deste modo.</td>
+</tr>
+<tr>
+  <td><code>AT+CGPSNMEA</code></td>
+  <td>Seleccionar sentenças NMEA a enviar</td>
+  <td>Bitmask: bit0=GGA, bit1=GSA, bit2=GSV, bit3=RMC, bit4=VTG, bit5=GLL</td>
+  <td><span class="tag ok">CONFIRMADO DOC.</span></td>
+  <td>Relevante se NMEA virtual activo (B-3). GSV (bit2) necessário para D6 (SNR por SV).</td>
+</tr>
+<tr>
+  <td><code>AT+CGPSDEL</code></td>
+  <td>Apagar dados de assistência GNSS (cold start forçado)</td>
+  <td>Sem parâmetros. Elimina AGPS cache, almanac, ephemeris.</td>
+  <td><span class="tag ok">CONFIRMADO DOC.</span></td>
+  <td><strong>NÃO usar como recuperação automática de spoofing.</strong> Em spoofing activo, cold start re-adquire o sinal falsificado. Usar apenas por comando manual/operador.</td>
+</tr>
+</table>
+
+<div class="alert warn">
+<strong>AT+CGNSSPWR=1 — REJEITADO.</strong> Este comando pertence à família SIM808 (módulo GNSS integrado separado). No SIM7600G-H o GNSS está integrado no modem; o comando correcto é AT+CGPS=1. Qualquer documento anterior que use AT+CGNSSPWR=1 contém um erro.
+</div>
+
+<h4>Estrutura detalhada de AT+CGNSSINFO</h4>
+<div class="formula">+CGNSSINFO: [mode],[GPS_SVs],[GLO_SVs],[BDS_SVs],[lat],[N/S],[lon],[E/W],[date],[UTC],[alt],[speed],[course],[PDOP],[HDOP],[VDOP]
+
+Exemplo com fix 3D:
++CGNSSINFO: 3,8,5,0,38.7169,N,009.1399,W,311026,143022.0,+065.3,012.4,285.2,1.2,0.9,1.5
+
+Campos:
+  mode    : 2=2D fix, 3=3D fix, "empty"=sem fix
+  GPS_SVs : satélites GPS em uso (inteiro)
+  GLO_SVs : satélites GLONASS em uso
+  BDS_SVs : satélites BeiDou em uso
+  lat/lon : graus decimais com 4 casas
+  date    : DDMMYY
+  UTC     : HHMMSS.s
+  alt     : metros (float, sinal + ou -)
+  speed   : NÓOS (knots) — CONVERTER SEMPRE
+  course  : graus (0–360)
+  PDOP/HDOP/VDOP : dilution of precision (float)
+
+CONVERSÃO OBRIGATÓRIA:
+  speed_kmh = speed_knots × 1.852
+
+Sem fix: todos os campos são vazios exceto mode.
+Distinguir sem fix (mode vazio) de erro de comunicação (ausência de resposta AT).
+</div>
+
+<div class="alert err">
+<strong>Risco crítico — velocidade em nós:</strong> O backend valida <code>speed: 0–300 km/h</code> (confirmado em telemetry-validation.ts linha 134). Se a velocidade for enviada em nós sem conversão, 162 nós ≈ 300 km/h será o limite real; qualquer valor acima é rejeitado. A 180 nós (333 km/h) o evento é recusado pelo backend. A conversão <code>× 1.852</code> é obrigatória no firmware antes de qualquer envio.
+</div>
+</div>
+
+<div class="section" id="fa2">
+<h3>A.2 — Sincronização LTE por HTTP (SIM7600G-H)</h3>
+<div class="alert info">O firmware actual usa WiFi + HTTPClient (Arduino). A transição para AT+HTTP* do modem SIM7600G-H é Fase 5. Esta secção define o contrato correcto para essa implementação futura.</div>
+
+<table>
+<tr><th>Passo</th><th>Comando</th><th>Parâmetros</th><th>Estado</th><th>Observação</th></tr>
+<tr><td>1 — Verificar registo</td><td><code>AT+CGREG?</code></td><td>Resposta: <code>+CGREG: 0,1</code> (registado) ou <code>0,5</code> (roaming)</td><td><span class="tag ok">CONFIRMADO DOC.</span></td><td>stat=1 ou stat=5 para proceder. stat=0,2,3,4 = não registado.</td></tr>
+<tr><td>2 — Configurar APN</td><td><code>AT+CGDCONT=1,"IP","&lt;apn&gt;"</code></td><td>cid=1, pdp_type="IP", apn depende do operador IoT/M2M</td><td><span class="tag ok">CONFIRMADO DOC.</span></td><td>APN típicos: "iot.1nce.net" (1NCE), "m2m.vodafone.pt" (Vodafone PT). Confirmar com SIM.</td></tr>
+<tr><td>3 — Activar contexto PDP</td><td><code>AT+CGACT=1,1</code></td><td>activate=1, cid=1</td><td><span class="tag ok">CONFIRMADO DOC.</span></td><td>Verificar com AT+CGACT? antes. Resposta: OK.</td></tr>
+<tr><td>4 — Init HTTP</td><td><code>AT+HTTPINIT</code></td><td>Sem parâmetros</td><td><span class="tag ok">CONFIRMADO DOC.</span></td><td>Inicializar sempre antes de AT+HTTPPARA. Resposta: OK.</td></tr>
+<tr><td>5 — URL</td><td><code>AT+HTTPPARA="URL","&lt;url&gt;"</code></td><td>URL completo, máx. 1024 chars</td><td><span class="tag ok">CONFIRMADO DOC.</span></td><td>Dev: http://192.168.1.100:3000/api/telemetry/sync-events. Prod: HTTPS.</td></tr>
+<tr><td>6 — Content-Type</td><td><code>AT+HTTPPARA="CONTENT","application/json"</code></td><td>-</td><td><span class="tag ok">CONFIRMADO DOC.</span></td><td>Necessário para o backend aceitar o body JSON.</td></tr>
+<tr><td>7 — Auth token</td><td><code>AT+HTTPPARA="USERDATA","Authorization: Bearer &lt;token&gt;\r\n"</code></td><td>Header personalizado</td><td><span class="tag ok">CONFIRMADO DOC.</span></td><td>USERDATA permite headers HTTP personalizados no SIM7600G-H.</td></tr>
+<tr><td>8 — Enviar body</td><td><code>AT+HTTPDATA=&lt;len&gt;,10000</code></td><td>len=tamanho do JSON em bytes; timeout=10000ms para inserção do body</td><td><span class="tag ok">CONFIRMADO DOC.</span></td><td>Modem responde DOWNLOAD; enviar JSON imediatamente; aguardar OK.</td></tr>
+<tr><td>9 — Executar POST</td><td><code>AT+HTTPACTION=1</code></td><td>method=1 (POST)</td><td><span class="tag ok">CONFIRMADO DOC.</span></td><td>Resposta assíncrona: <code>+HTTPACTION: 1,207,&lt;len&gt;</code>. Aguardar URC (até BACKEND_TIMEOUT_MS).</td></tr>
+<tr><td>10 — Ler resposta</td><td><code>AT+HTTPREAD=0,&lt;len&gt;</code></td><td>start=0, len da resposta (do URC)</td><td><span class="tag ok">CONFIRMADO DOC.</span></td><td>Body JSON com array results[]. Parser 207 já implementado no sync.cpp.</td></tr>
+<tr><td>11 — Terminar</td><td><code>AT+HTTPTERM</code></td><td>Sem parâmetros</td><td><span class="tag ok">CONFIRMADO DOC.</span></td><td>Libertar recursos HTTP. Sempre chamar, mesmo em caso de erro.</td></tr>
+</table>
+
+<div class="alert err">
+<strong>AT+SAPBR — REJEITADO.</strong> Pertence ao SIM800/SIM900. Não usar no SIM7600G-H. A documentação SIMCom para o SIM7600G-H usa AT+HTTPINIT/HTTPPARA/HTTPACTION para HTTP e AT+CHTTPS* para HTTPS.
+</div>
+
+<h4>Limitações e condições</h4>
+<table>
+<tr><th>Aspecto</th><th>Limitação / Condição</th><th>Impacto</th></tr>
+<tr><td>Tamanho do payload</td><td>AT+HTTPDATA aceita máx. variável (firmware-dependente, tipicamente ≤ 10 KB garantido). SYNC_BATCH_SIZE=20 × EVENT_MAX_JSON_SIZE=2048 = máx. ~40 KB teórico + envelope. Reduzir batch se necessário.</td><td>Médio — testar com batch real</td></tr>
+<tr><td>Endereço IP local</td><td>http://192.168.1.100 na config.h não é acessível por LTE. Produção requer servidor público ou VPN.</td><td>Crítico para Fase 5</td></tr>
+<tr><td>HTTPS em produção</td><td>Requer AT+CHTTPS* (não AT+HTTP*) + certificado CA carregado via AT+CSSLCFG ou hard-coded. Certificado raiz do servidor necessário.</td><td>Alto — não implementar HTTP em produção</td></tr>
+<tr><td>Timeout URC HTTPACTION</td><td>O modem pode demorar até 30–60s a responder dependendo da cobertura. BACKEND_TIMEOUT_MS=15000 pode ser insuficiente. Rever.</td><td>Médio</td></tr>
+<tr><td>Retry seguro</td><td>Idempotência garantida pelo eventId único. Reenvio de um mesmo batch é seguro — o backend retorna "duplicate" para eventos já inseridos.</td><td>Baixo (tratado)</td></tr>
+</table>
+
+<div class="formula">Sequência completa para POST /api/telemetry/sync-events via modem:
+
+AT+CGREG?              → +CGREG: 0,1  (registado)
+AT+CGDCONT=1,"IP","apn" → OK
+AT+CGACT=1,1           → OK
+AT+HTTPINIT            → OK
+AT+HTTPPARA="URL","http://backend:3000/api/telemetry/sync-events"  → OK
+AT+HTTPPARA="CONTENT","application/json"  → OK
+AT+HTTPPARA="USERDATA","Authorization: Bearer TOKEN\r\n"  → OK
+AT+HTTPDATA=1024,10000 → DOWNLOAD  [enviar JSON aqui]  → OK
+AT+HTTPACTION=1        → OK
+                       (aguardar URC: +HTTPACTION: 1,207,NNN)
+AT+HTTPREAD=0,NNN      → +HTTPREAD: NNN\r\n{...JSON...}\r\nOK
+AT+HTTPTERM            → OK
+</div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<h2 id="fb"><span class="fr-label">B</span>Alimentação, Bateria e Protecção Eléctrica</h2>
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<div class="section">
+<h3>B.1 — Componentes de alimentação da LILYGO T-SIM7600G-H R2</h3>
+
+<table>
+<tr><th>Componente</th><th>Função</th><th>Parâmetros-chave</th><th>Estado evidência</th></tr>
+<tr><td>CN3165</td><td>Carregador LiPo solar/USB</td><td>Vin: 4.4–6.0 V máx.; Vout: 4.2 V (LiPo); Icharge: máx. 1 A (ajustável por resistor externo)</td><td><span class="tag ok">CONFIRMADO DOC.</span> (LCSC datasheet)</td></tr>
+<tr><td>Samsung INR18650-30Q</td><td>Célula 18650 LiPo</td><td>3000 mAh, descarga contínua 15 A, descarga de pico ~20 A, Vnom=3.6 V, Vmax=4.2 V, Vcutoff=2.5 V</td><td><span class="tag ok">CONFIRMADO DOC.</span> (Samsung SDI datasheet)</td></tr>
+<tr><td>ESP32-WROVER-B</td><td>MCU principal</td><td>Corrente típica activa: 80–240 mA; peak (WiFi TX): ~360 mA</td><td><span class="tag ok">CONFIRMADO DOC.</span></td></tr>
+<tr><td>SIM7600G-H</td><td>Modem LTE + GNSS</td><td>Corrente em transmissão LTE: 2 A (pico); corrente idle: ~10 mA; GNSS adicionado: +30–50 mA</td><td><span class="tag ok">CONFIRMADO DOC.</span> (SIMCom hardware design guide)</td></tr>
+</table>
+
+<h3>B.2 — Percursos de alimentação</h3>
+<div class="formula">PERCURSO 1 — Alimentação USB-C (bancada/desenvolvimento):
+  USB 5V ──→ CN3165 (Vin 4.4–6V ✓) ──→ Bateria 18650 (carga) + Reguladores internos ──→ ESP32 + SIM7600G-H
+  Corrente máxima do CN3165: 1 A (suficiente para carga; SIM7600G-H já alimentado pela bateria)
+  NOTA: durante transmissão LTE (pico 2A), o modem consome mais do que o carregador fornece.
+        O pico é coberto pela bateria. A bateria pode descarregar ligeiramente durante TX intensa.
+
+PERCURSO 2 — Alimentação por bateria (sem USB):
+  INR18650-30Q (3.6–4.2V) ──→ Reguladores internos da placa ──→ ESP32 + SIM7600G-H
+  Capacidade: 3000 mAh. Consumo médio estimado (sem carga solar): 250–400 mA → 7–12h autonomia.
+  NOTA: valores de autonomia são INFERIDOS. Medição real é necessária (H-2, H-3).
+
+PERCURSO 3 — Alimentação veicular 12 V (protótipo com step-down):
+  12V veículo ──→ MP1584 (step-down 12V→5V, 3A) ──→ CN3165 (Vin 5V ✓) ──→ bateria + placa
+  OBRIGATÓRIO: CN3165 Vin máx. 6V. Ligação directa a 12V DESTRÓI o CN3165.
+
+PERCURSO 4 — Alimentação veicular 24 V (camiões):
+  24V veículo ──→ step-down 24V→5V (MP1584 suporta, Vin máx. 28V ✓) ──→ CN3165 ──→ bateria + placa
+  MESMO PERCURSO que 12V, o MP1584 genérico suporta 24V.
+</div>
+
+<h3>B.3 — Riscos eléctricos veiculares e avaliação</h3>
+<table>
+<tr><th>Risco</th><th>Descrição</th><th>MP1584 (genérico) cobre?</th><th>Recomendação</th></tr>
+<tr><td>Transientes (ISO 7637-2)</td><td>Picos de tensão até +100V (Pulse 1) na linha de alimentação veicular</td><td class="rej">NÃO</td><td>Adicionar TVS diode (P6KE16A ou similar) + condensador bulk 100µF antes do step-down</td></tr>
+<tr><td>Load dump</td><td>Pico até +87V quando a bateria do veículo se desliga durante carga do alternador</td><td class="rej">NÃO</td><td>TVS diode obrigatória para instalação permanente</td></tr>
+<tr><td>Inversão de polaridade</td><td>Ligação invertida (+/−)</td><td class="rej">NÃO</td><td>Diodo série Schottky (SS34) ou MOSFET P-channel de protecção</td></tr>
+<tr><td>Interferência electromagnética</td><td>Condução pelo cabo de alimentação</td><td class="inf">PARCIALMENTE</td><td>Ferrite bead na entrada + condensadores de bypass 100nF</td></tr>
+<tr><td>Sobreaquecimento MP1584</td><td>Sem disipador, limite ~2A contínuo no pacote SO-8</td><td class="inf">ACEITÁVEL para protótipo</td><td>Para instalação permanente: LM2596 ou módulo com disipador</td></tr>
+<tr><td>Reinicialização do modem por pico de corrente</td><td>SIM7600G-H pico 2A; condensador bulk na linha VBAT necessário</td><td class="pend">NÃO AVALIADO</td><td>Condensador 220µF/10V na entrada do modem (prática recomendada SIMCom)</td></tr>
+</table>
+
+<div class="alert warn">
+<strong>O MP1584 genérico é adequado APENAS para protótipo em laboratório ou bancada.</strong> Para instalação permanente num veículo, é necessário um módulo de proteção completo: TVS + diodo anti-inversão + filtro EMI + step-down robusto (ex.: LM2596T com dissipador, ou módulo certificado automóvel).
+</div>
+
+<h3>B.4 — Diagrama textual de alimentação</h3>
+<div class="formula">┌──────────────────────────────────────────────────────────┐
+│                 ARQUITECTURA ELÉCTRICA                    │
+│                                                          │
+│  [USB 5V] ──────────────────────────┐                   │
+│                                     ↓                   │
+│  [12V/24V veiculo] → [TVS+diodo] → [MP1584 step-down]  │
+│                                     ↓ 5V                │
+│                               [CN3165 charger]          │
+│                               Vin: 4.4–6V               │
+│                               Iout: 4.2V / 1A máx.      │
+│                                     ↓                   │
+│                               [INR18650-30Q]            │
+│                               3000mAh / 15A disc.        │
+│                                     ↓                   │
+│              ┌──────────────────────┤                   │
+│              ↓                      ↓                   │
+│        [ESP32-WROVER-B]     [SIM7600G-H]                │
+│        16MB Flash           2A peak LTE                  │
+│        8MB PSRAM ext.       GNSS integrado               │
+│        ~240mA activo        [220µF bulk cap VBAT]        │
+└──────────────────────────────────────────────────────────┘
+
+PROTÓTIPO MÍNIMO (bancada/USB): sem MP1584, sem TVS — USB directo ao CN3165.
+PROTÓTIPO VEICULAR: MP1584 obrigatório; TVS recomendado.
+PRODUÇÃO: módulo protecção completo + certificação automóvel.
+</div>
+
+<h3>B.5 — Medições pendentes</h3>
+<ul class="evid">
+  <li><span class="tag blk">H-2</span> Medir VBAT sob carga (ESP32 activo + SIM7600G-H TX). Confirmar queda de tensão durante pico 2A.</li>
+  <li><span class="tag blk">H-3</span> Medir tensão de corte da bateria. Confirmar que o sistema detecta bateria fraca antes de desligar.</li>
+  <li><span class="tag blk">H-4 (novo)</span> Medir autonomia real com bateria 3000mAh em ciclo típico (GNSS activo, LTE sync a cada 30s).</li>
+  <li><span class="tag blk">H-5 (novo)</span> Confirmar que o CN3165 na revisão exacta R2 tem Vin máx. 6V (possível variante de placa).</li>
+</ul>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<h2 id="fc"><span class="fr-label">C</span>CAN Bus e Integração com Veículos</h2>
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<div class="section">
+<div class="alert info">O CAN permanece no roadmap (Fase 6 ou posterior). Nenhuma implementação CAN existe no firmware actual. Esta secção define a arquitectura recomendada para quando esta fase for iniciada.</div>
+
+<h3>C.1 — Arquitectura recomendada</h3>
+<p>O ESP32 não tem controlador CAN nativo acessível em SPI para este caso. A cadeia correcta é:</p>
+<div class="formula">ESP32 (SPI Master) ──[SPI]──→ MCP2515 (CAN Controller) ──[CANH/CANL]──→ CAN Transceiver ──→ Bus CAN veículo
+
+Duas opções de transceiver:
+  OPÇÃO A (recomendada): SN65HVD230
+    - Alimentação: 3.3V (mesma tensão do ESP32 — sem level shifter)
+    - Velocidade: até 1 Mbit/s
+    - Protecção ESD integrada
+    - Não requer conversão de nível lógico
+
+  OPÇÃO B (alternativa): TJA1050T
+    - Alimentação: 5V (requer level shifter 3.3V↔5V para RX/TX com MCP2515)
+    - Robusto, muito usado em ambiente automóvel
+    - Produção: preferir MCP2562 (versão de 3.3V-compatível do TJA1050)
+</div>
+
+<table>
+<tr><th>Componente</th><th>Função</th><th>Interface com ESP32</th><th>Tensão</th><th>Estado</th></tr>
+<tr><td>MCP2515</td><td>CAN Controller (SPI)</td><td>SPI (MOSI, MISO, SCK, CS)</td><td>3.3–5V (VCCIO aceita 3.3V)</td><td><span class="tag prop">PROPOSTO</span></td></tr>
+<tr><td>SN65HVD230</td><td>CAN Transceiver 3.3V</td><td>RX/TX directos (3.3V)</td><td>3.3V</td><td><span class="tag prop">PROPOSTO (preferido)</span></td></tr>
+<tr><td>TJA1050T</td><td>CAN Transceiver 5V</td><td>Level shifter necessário</td><td>5V</td><td><span class="tag prop">ALTERNATIVA</span></td></tr>
+<tr><td>MCP2551</td><td>CAN Transceiver obsoleto</td><td>DIP package, obsoleto</td><td>5V</td><td><span class="tag rej">REJEITADO</span></td></tr>
+<tr><td>Resistor terminação 120Ω</td><td>Terminação de bus CAN</td><td>Entre CANH e CANL</td><td>-</td><td><span class="tag prop">NECESSÁRIO</span></td></tr>
+<tr><td>Conector OBD-II</td><td>Acesso ao bus CAN do veículo</td><td>Pinos 6 (CAN-H) e 14 (CAN-L)</td><td>-</td><td><span class="tag prop">ROADMAP</span></td></tr>
+</table>
+
+<h3>C.2 — Riscos CAN</h3>
+<ul class="evid">
+  <li><strong>Diferenças entre fabricantes:</strong> A maioria dos veículos modernos tem múltiplos barramentos CAN (powertrain, chassis, comfort, diagnostic). O OBD-II expõe tipicamente o barramento de diagnóstico. Acesso a PIDs de velocidade e RPM requer conhecimento do protocolo específico do fabricante.</li>
+  <li><strong>Veículos 12V vs 24V:</strong> A tensão de barramento CAN é independente da tensão do veículo (diferencial ±2V). O transceiver funciona igual em ambos, mas a protecção da linha de alimentação difere.</li>
+  <li><strong>Isolamento:</strong> Para instalações permanentes, considerar isolamento galvânico (ISO7741 ou similar) entre o barramento CAN do veículo e o ESP32, para protecção contra falhas no barramento.</li>
+  <li><strong>Legalidade:</strong> Em alguns veículos, a leitura de dados CAN pode interferir com a homologação ou garantia. Consultar o utilizador/proprietário antes da instalação.</li>
+</ul>
+
+<div class="alert ok">
+<strong>Decisão:</strong> CAN é Fase 6 (Roadmap). Não é necessário para o protótipo mínimo. Arquitectura aprovada: MCP2515 + SN65HVD230 + terminação 120Ω. Implementação aguarda aquisição de componentes e início da Fase 6.
+</div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<h2 id="fd"><span class="fr-label">D</span>Detecção de Jamming — Indicadores L1–L6</h2>
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<div class="section">
+<div class="alert info">Jamming é a perturbação intencional (ou acidental) do sinal GNSS por radiofrequência. Os indicadores abaixo detectam degradação de sinal, não confirmam a origem. Um score elevado indica suspeita, não facto.</div>
+
+<h3>D.1 — Tabela definitiva L1–L6</h3>
+<table>
+<tr><th>ID</th><th>Nome</th><th>Dados necessários</th><th>Fórmula / Condição</th><th>Peso</th><th>Dependências</th><th>Riscos FP</th><th>Estado</th></tr>
+<tr>
+  <td><strong>L1</strong></td>
+  <td>SNR global muito baixo</td>
+  <td>SNR/C/N0 por satélite (NMEA GSV via porta virtual)</td>
+  <td>Média SNR de todos os SVs tracked ≤ 20 dBHz</td>
+  <td><strong>+2</strong></td>
+  <td>Porta NMEA virtual (B-3)</td>
+  <td>Antena danificada, obstrução física severa, veículo em contentor metálico</td>
+  <td><span class="tag pend">PENDENTE B-3</span></td>
+</tr>
+<tr>
+  <td><strong>L1b</strong></td>
+  <td>SNR parcialmente degradado</td>
+  <td>SNR/C/N0 por satélite (NMEA GSV)</td>
+  <td>Média SNR: 20–30 dBHz <strong>E</strong> L1 não activo</td>
+  <td><strong>+1</strong></td>
+  <td>Porta NMEA virtual (B-3). <strong>Mutuamente exclusivo com L1.</strong></td>
+  <td>Urbano denso, chuva forte, fim do dia (elevação baixa de satélites)</td>
+  <td><span class="tag pend">PENDENTE B-3</span></td>
+</tr>
+<tr>
+  <td><strong>L2</strong></td>
+  <td>Perda de fix após fix confirmado</td>
+  <td>Estado FSM, histórico de fix</td>
+  <td>FSM transita FIX_3D ou FIX_2D → GNSS_LOST (após ≥ 3 fixes válidos)</td>
+  <td><strong>+2</strong></td>
+  <td>FSM activa. <strong>Não contar se nunca houve fix anterior.</strong></td>
+  <td>Túnel, parque subterrâneo, viaduto, obstrução temporária</td>
+  <td><span class="tag prop">PROPOSTO</span></td>
+</tr>
+<tr>
+  <td><strong>L3</strong></td>
+  <td>Queda súbita de satélites</td>
+  <td>GPS_SVs + GLO_SVs + BDS_SVs (AT+CGNSSINFO)</td>
+  <td>Queda de ≥ 50% dos SVs usados em ≤ 10s</td>
+  <td><strong>+1</strong></td>
+  <td>AT+CGNSSINFO disponível</td>
+  <td>Orla de edifício, viagem sob ponte, zona de shadow urbano</td>
+  <td><span class="tag prop">PROPOSTO</span></td>
+</tr>
+<tr>
+  <td><strong>L4</strong></td>
+  <td>HDOP degradado com poucos satélites</td>
+  <td>HDOP, contagem de SVs (AT+CGNSSINFO)</td>
+  <td>HDOP &gt; 5.0 <strong>E</strong> total_SVs ≤ 4</td>
+  <td><strong>+1</strong></td>
+  <td>Fix activo (HDOP indefinido sem fix)</td>
+  <td>Geometria desfavorável de satélites (natural), zona de sombra urbana</td>
+  <td><span class="tag prop">PROPOSTO</span></td>
+</tr>
+<tr>
+  <td><strong>L5 (rev.)</strong></td>
+  <td>Veículo parado com GNSS perdido e HDOP elevado</td>
+  <td>Ignição, velocidade, estado FSM, HDOP</td>
+  <td>ignição=ON <strong>E</strong> speed_kmh=0 <strong>E</strong> FSM=GNSS_LOST <strong>E</strong> HDOP&gt;10 (quando disponível)</td>
+  <td><strong>+1</strong></td>
+  <td>Sinal de ignição disponível (digital); FSM activa</td>
+  <td>Parque coberto com motor a trabalhar, espera em rampa metálica</td>
+  <td><span class="tag prop">PROPOSTO</span></td>
+</tr>
+<tr>
+  <td><strong>L5 original</strong></td>
+  <td>"Ignição ON + speed&lt;1 por 120s"</td>
+  <td>-</td>
+  <td>-</td>
+  <td>-</td>
+  <td>-</td>
+  <td><strong>Descreve qualquer veículo parado em semáforo ou parque.</strong></td>
+  <td><span class="tag rej">REJEITADO</span></td>
+</tr>
+<tr>
+  <td><strong>L6</strong></td>
+  <td>Inconsistência IMU vs GNSS</td>
+  <td>Acelerómetro + giroscópio (MPU-6050 ou similar)</td>
+  <td>Movimento detectado pelo IMU sem corroboração GNSS</td>
+  <td><strong>+2</strong></td>
+  <td>IMU (Grupo 3 — não adquirido)</td>
+  <td>Vibração veicular, estradas más</td>
+  <td><span class="tag blk">ROADMAP (IMU)</span></td>
+</tr>
+</table>
+
+<h3>D.2 — Score de jamming: modelo matemático</h3>
+<div class="formula">Score_jamming = L1_ou_L1b + L2 + L3 + L4 + L5_rev (+ L6 futuramente)
+
+L1 e L1b são MUTUAMENTE EXCLUSIVOS:
+  Se SNR_media ≤ 20: L1=+2, L1b=0
+  Se 20 < SNR_media ≤ 30: L1=0, L1b=+1
+  Se SNR_media > 30: L1=0, L1b=0
+
+Máx. score actual (sem IMU): 2 + 2 + 1 + 1 + 1 = 7
+  (L1=2, L2=2, L3=1, L4=1, L5rev=1)
+  Com L1b em vez de L1: máx. = 1+2+1+1+1 = 6
+
+Máx. futuro (com IMU/L6): 7 + 2 = 9
+
+THRESHOLDS:
+  score ≥ 1:  GNSS_DEGRADED (monitorizar)
+  score ≥ 2:  GNSS_DEGRADED (alerta, sync acelerado)
+  score ≥ 4:  JAMMING_SUSPECTED (FSM transition, evento GNSS_JAMMING_SUSPECTED)
+  score ≥ 6:  JAMMING_HIGH_CONFIDENCE (mesma FSM state, nível de evidência máximo disponível)
+
+NOTA: "jamming confirmado" não existe nesta arquitectura sem evidência independente.
+      O score é probabilístico, não determinístico.
+</div>
+
+<h3>D.3 — Tratamento de dados ausentes</h3>
+<table>
+<tr><th>Dado ausente</th><th>Comportamento</th></tr>
+<tr><td>SNR (porta NMEA não activa)</td><td>L1 e L1b = 0 (não contar). Documentar como B-3.</td></tr>
+<tr><td>HDOP ausente (sem fix)</td><td>L4 = 0 (HDOP só válido com fix activo).</td></tr>
+<tr><td>Sinal de ignição indisponível</td><td>L5 = 0 (ignorar este indicador).</td></tr>
+<tr><td>FSM não iniciada</td><td>L2 = 0 (nunca contar perda de fix se nunca houve fix).</td></tr>
+</table>
+
+<h3>D.4 — Recuperação após JAMMING_SUSPECTED</h3>
+<div class="formula">Condições de recuperação (AND):
+  1. score_jamming &lt; 2 por ≥ 5 amostras consecutivas (25s a 5s/amostra)
+  2. SNR_media &gt; 30 dBHz (quando disponível)
+  3. total_SVs ≥ 4
+  4. HDOP &lt; 3.0
+  5. Fix 3D confirmado
+
+Transição: JAMMING_SUSPECTED → ACQUIRING (não directamente para FIX_3D)
+O sistema deve re-confirmar o fix após suspeita antes de voltar ao estado normal.
+</div>
+</div>
+
+
+<!-- PARTE 2: Frentes E, F, G, H -->
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<!-- FRENTE E — DETECÇÃO DE SPOOFING D1–D8 -->
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<h2 id="fe"><span class="fr-label">E</span>Detecção de Spoofing — Indicadores D1–D8</h2>
+
+<div class="section">
+<div class="alert info">Spoofing é a transmissão de sinais GNSS falsos que levam o receptor a calcular uma posição incorrecta. Os indicadores D1–D8 detectam inconsistências que sugerem dados falsificados. Um score elevado indica suspeita, não prova.</div>
+
+<h3>E.1 — Tabela definitiva D1–D8</h3>
+<table>
+<tr><th>ID</th><th>Nome</th><th>Dados necessários</th><th>Fórmula / Condição</th><th>Peso</th><th>Notas / Riscos FP</th><th>Estado</th></tr>
+<tr>
+  <td><strong>D1</strong></td>
+  <td>Velocidade vs deslocamento</td>
+  <td>speed_kmh actual, posição anterior, Δt</td>
+  <td>dist_calculada = |pos_t1 − pos_t0| (Haversine, metros)<br>dist_esperada = speed_kmh/3.6 × Δt_s<br>Trigger: dist_calculada &gt; 2.5 × dist_esperada <strong>E</strong> dist_esperada &gt; 50m</td>
+  <td><strong>+1</strong></td>
+  <td>Fraco sozinho: D1 e D2 usam a mesma fonte GNSS. Spoofing coordenado falsifica ambos. Útil para confirmar D2.</td>
+  <td><span class="tag prop">PROPOSTO</span></td>
+</tr>
+<tr>
+  <td><strong>D2</strong></td>
+  <td>Salto de posição implausível</td>
+  <td>lat/lon actual e anterior, Δt (segundos)</td>
+  <td>d_max = 1.1 × 83.33 × Δt_s (metros)<br>Trigger: |pos_t1 − pos_t0| &gt; d_max</td>
+  <td><strong>+2</strong></td>
+  <td>83.33 m/s = 300 km/h (velocidade máxima plausível). Falso positivo possível se Δt muito curto (&lt;2s). Usar Δt mínimo de 3s.</td>
+  <td><span class="tag prop">PROPOSTO</span></td>
+</tr>
+<tr>
+  <td><strong>D3</strong></td>
+  <td>Variação de curso implausível</td>
+  <td>course_t0, course_t1, Δt, speed_kmh</td>
+  <td>|Δcourse|/Δt_s &gt; 90 °/s <strong>E</strong> speed_kmh &gt; 30</td>
+  <td><strong>+1</strong></td>
+  <td>Sem condição de velocidade: falsos positivos em manobras de estacionamento (veículo lento com mudanças bruscas de heading). Condição speed&gt;30 obrigatória.</td>
+  <td><span class="tag prop">PROPOSTO</span></td>
+</tr>
+<tr>
+  <td><strong>D4</strong></td>
+  <td>Inconsistência temporal UTC</td>
+  <td>UTC do GNSS (AT+CGNSSINFO campo UTC), RTC interno</td>
+  <td>|UTC_gnss − RTC_local| &gt; 60s <strong>OU</strong> UTC_gnss &lt; UTC_gnss_anterior (regressão &gt; 5s)</td>
+  <td><strong>+1</strong></td>
+  <td>RTC precisa de estar sincronizado. Se RTC nunca foi sincronizado, D4 pode produzir falsos positivos. Condição de validade: RTC sincronizado há &lt; 24h.</td>
+  <td><span class="tag prop">PROPOSTO</span></td>
+</tr>
+<tr>
+  <td><strong>D5 original</strong></td>
+  <td>Diferença de posição entre constelações</td>
+  <td>Posição GPS separada, posição GLONASS separada</td>
+  <td>|pos_GPS − pos_GLONASS| &gt; 100m</td>
+  <td>-</td>
+  <td>AT+CGNSSINFO devolve UMA ÚNICA posição fundida. Dados per-constelação não existem nesta API.</td>
+  <td><span class="tag rej">REJEITADO</span></td>
+</tr>
+<tr>
+  <td><strong>D5 (rev.)</strong></td>
+  <td>Dependência de constelação única</td>
+  <td>GPS_SVs, GLO_SVs, BDS_SVs (AT+CGNSSINFO)</td>
+  <td>GPS_SVs=0 <strong>E</strong> GLO_SVs=0 <strong>E</strong> BDS_SVs&gt;0 (BeiDou exclusivo, atípico na Europa)</td>
+  <td><strong>+0.5</strong></td>
+  <td>Indicador fraco. Em Portugal, GPS+GLONASS são as constelações dominantes. BeiDou isolado é incomum e merece atenção, mas não é prova de spoofing.</td>
+  <td><span class="tag prop">PROPOSTO (peso reduzido)</span></td>
+</tr>
+<tr>
+  <td><strong>D6</strong></td>
+  <td>SNR uniforme suspeito</td>
+  <td>SNR/C/N0 por SV (NMEA GSV via porta virtual)</td>
+  <td>Desvio padrão do SNR de todos os SVs tracked &lt; 3 dBHz <strong>E</strong> total_SVs &gt; 6</td>
+  <td><strong>+1</strong></td>
+  <td>Um sinal de spoofing tende a ter a mesma amplitude em todos os SVs. Sinal natural tem variação de ±5–15 dBHz por geometria. Depende de B-3 (porta NMEA virtual).</td>
+  <td><span class="tag pend">PENDENTE B-3</span></td>
+</tr>
+<tr>
+  <td><strong>D7</strong></td>
+  <td>Velocidade GNSS com ignição desligada</td>
+  <td>Sinal de ignição, speed_kmh</td>
+  <td>ignição=OFF <strong>E</strong> speed_kmh &gt; 5</td>
+  <td><strong>+2</strong></td>
+  <td>Veículo parado reporta velocidade: fortemente suspeito. FP possível se sinal de ignição for lido incorrectamente (fio errado, derivação eléctrica). Confirmar ligação da ignição antes de usar.</td>
+  <td><span class="tag prop">PROPOSTO</span></td>
+</tr>
+<tr>
+  <td><strong>D8</strong></td>
+  <td>Persistência temporal</td>
+  <td>Score_base das últimas N amostras</td>
+  <td>Se score_base &gt; 0 por ≥ 3 amostras consecutivas: multiplicar score_base × 1.2</td>
+  <td><strong>×1.2</strong></td>
+  <td>Reforça score quando anomalia persiste. Aplicar APENAS ao score_base final, não recursivamente. Máx. multiplicador: 1.2 (fixo).</td>
+  <td><span class="tag prop">PROPOSTO</span></td>
+</tr>
+</table>
+
+<h3>E.2 — Modelo matemático do score (CORRIGIDO)</h3>
+<div class="formula">Score_base = D1 + D2 + D3 + D4 + D5_rev + D6 + D7
+
+Pesos individuais:
+  D1: +1.0   D2: +2.0   D3: +1.0   D4: +1.0
+  D5: +0.5   D6: +1.0   D7: +2.0
+
+Máximo score_base = 1.0 + 2.0 + 1.0 + 1.0 + 0.5 + 1.0 + 2.0 = 8.5
+
+D8 (persistência): se score_base > 0 por ≥ 3 amostras consecutivas → Score_final = score_base × 1.2
+Máximo score_final = 8.5 × 1.2 = 10.2
+
+THRESHOLDS:
+  score_final < 2.0 : NORMAL
+  2.0 ≤ score_final < 4.0 : SPOOFING_ALERT (monitorizar, não mudar FSM)
+  score_final ≥ 4.0 : SPOOFING_SUSPECTED (FSM transition, evento registado)
+  score_final ≥ 7.0 : SPOOFING_HIGH_CONFIDENCE (mesma FSM state, evidência forte)
+
+"SPOOFING_CONFIRMADO" não existe: requer evidência independente (IMU, CAN, segunda fonte GNSS).
+
+TRATAMENTO DE DADOS AUSENTES:
+  D1, D2, D3: se Δt > 30s (gap de dados), ignorar (não contar como suspeito).
+  D4: ignorar se RTC não sincronizado nas últimas 24h.
+  D5: ignorar se total_SVs = 0 (sem fix).
+  D6: ignorar se porta NMEA não activa (B-3).
+  D7: ignorar se sinal de ignição não configurado.
+</div>
+
+<div class="alert warn">
+<strong>Inconsistência anterior corrigida:</strong> O R2.2 indicava "máximo 11 pontos, resultado 13.2 após multiplicador 1.2". A inconsistência vinha de D5 com peso 1.0 no numerador mas rejeição no denominador. Com D5_rev a 0.5, o máximo base é 8.5 e com D8 é 10.2. Os thresholds (suspeita ≥ 4.0, alta confiança ≥ 7.0) são coerentes com este máximo.
+</div>
+
+<h3>E.3 — Fórmula D2 detalhada</h3>
+<div class="formula">d_max = 1.1 × 83.33 × Δt_s  (em metros)
+  83.33 m/s = 300 km/h (velocidade máxima razoável para veículo ligeiro/pesado)
+  1.1 = margem de tolerância de 10%
+
+Exemplos:
+  Δt=5s → d_max = 1.1 × 83.33 × 5 = 458.3 m
+    "10 km em 5s" → 10000m >> 458m → score +2 ✓
+    "200m em 5s"  → 200m < 458m   → score 0  ✓
+    "500m em 5s"  → 500m > 458m   → score +2 (é borderline → válido)
+
+  Δt=1s → d_max = 91.7 m (usar Δt mínimo 3s para evitar ruído GPS ~10m)
+  Δt=30s → d_max = 2750 m (permite velocidades altas sem FP)
+
+Verificação unidades:
+  d_max é em METROS.
+  Haversine devolve distância em METROS.
+  Unidades são consistentes. ✓
+</div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<h2 id="ff"><span class="fr-label">F</span>FSM GNSS — Máquina de Estados</h2>
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<div class="section">
+<div class="alert info">A FSM GNSS é separada do estado de segurança do veículo. Uma perda de GNSS não significa automaticamente roubo. A FSM descreve o estado da recepção GNSS; a avaliação de segurança usa os scores de jamming e spoofing em conjunto com outros indicadores.</div>
+
+<h3>F.1 — Estados definidos</h3>
+<table>
+<tr><th>Estado</th><th>Significado</th><th>Condições de entrada</th></tr>
+<tr><td><code>OFF</code></td><td>GNSS desligado ou sistema inactivo</td><td>Arranque sem alimentação GNSS; comando explícito de desligar.</td></tr>
+<tr><td><code>STARTING</code></td><td>AT+CGPS=1 enviado; aguardar confirmação</td><td>Transição de OFF por comando de activação. Timeout: 10s.</td></tr>
+<tr><td><code>ACQUIRING</code></td><td>GNSS activo; sem fix ainda</td><td>AT+CGPS=1 confirmado. AT+CGNSSINFO retorna mode vazio.</td></tr>
+<tr><td><code>NO_FIX_TIMEOUT</code></td><td>ACQUIRING excedeu o tempo máximo sem fix</td><td>ACQUIRING por > 5 minutos sem obter fix (configurável).</td></tr>
+<tr><td><code>FIX_2D</code></td><td>Fix 2D obtido (mode=2)</td><td>AT+CGNSSINFO retorna mode=2. Posição disponível, altitude não fiável.</td></tr>
+<tr><td><code>FIX_3D</code></td><td>Fix 3D obtido (mode=3)</td><td>AT+CGNSSINFO retorna mode=3. Posição + altitude fiáveis.</td></tr>
+<tr><td><code>DEGRADED</code></td><td>Fix activo mas qualidade reduzida (score jamming 2–3)</td><td>FIX_3D ou FIX_2D com score_jamming ≥ 2. Ou COMM_ERROR em recuperação.</td></tr>
+<tr><td><code>GNSS_LOST</code></td><td>Fix perdido após fix previamente válido</td><td>FIX_3D/FIX_2D → mode vazio por ≥ N amostras (N=3, Δt=5s → 15s).</td></tr>
+<tr><td><code>JAMMING_SUSPECTED</code></td><td>Score de jamming ≥ 4</td><td>DEGRADED ou GNSS_LOST com score_jamming ≥ 4.</td></tr>
+<tr><td><code>SPOOFING_SUSPECTED</code></td><td>Score de spoofing ≥ 4</td><td>Qualquer estado com fix com score_spoof ≥ 4 por ≥ 2 amostras consecutivas.</td></tr>
+<tr><td><code>COMM_ERROR</code></td><td>Falha de comunicação com o modem</td><td>AT+CGNSSINFO não responde após 3 tentativas com timeout de 5s cada.</td></tr>
+</table>
+
+<h3>F.2 — Tabela de transições</h3>
+<table>
+<tr><th>De</th><th>Para</th><th>Condição</th><th>Acção</th></tr>
+<tr><td>OFF</td><td>STARTING</td><td>Comando AT+CGPS=1 enviado</td><td>Registar timestamp de início</td></tr>
+<tr><td>STARTING</td><td>ACQUIRING</td><td>Modem responde OK</td><td>-</td></tr>
+<tr><td>STARTING</td><td>COMM_ERROR</td><td>Sem resposta após 10s / +CME ERROR</td><td>Log de erro AT</td></tr>
+<tr><td>ACQUIRING</td><td>FIX_2D</td><td>mode=2 confirmado</td><td>Emitir evento GNSS_FIX_ACQUIRED (proposto)</td></tr>
+<tr><td>ACQUIRING</td><td>FIX_3D</td><td>mode=3 confirmado</td><td>Emitir evento GNSS_FIX_ACQUIRED; sincronizar RTC com UTC GNSS</td></tr>
+<tr><td>ACQUIRING</td><td>NO_FIX_TIMEOUT</td><td>&gt; 5min sem fix</td><td>Log; manter GNSS activo; re-tentar ACQUIRING</td></tr>
+<tr><td>NO_FIX_TIMEOUT</td><td>ACQUIRING</td><td>Re-tentativa automática</td><td>Aguardar 60s; nova janela de aquisição</td></tr>
+<tr><td>FIX_3D</td><td>FIX_2D</td><td>mode muda de 3 para 2</td><td>-</td></tr>
+<tr><td>FIX_2D</td><td>FIX_3D</td><td>mode muda de 2 para 3</td><td>-</td></tr>
+<tr><td>FIX_3D ou FIX_2D</td><td>DEGRADED</td><td>score_jamming ≥ 2</td><td>Emitir evento GNSS_DEGRADED (proposto)</td></tr>
+<tr><td>FIX_3D ou FIX_2D</td><td>GNSS_LOST</td><td>mode vazio por ≥ 3 amostras consecutivas (15s)</td><td>Emitir evento GNSS_LOST (existente)</td></tr>
+<tr><td>FIX_3D ou FIX_2D</td><td>SPOOFING_SUSPECTED</td><td>score_spoof ≥ 4 por ≥ 2 amostras</td><td>Emitir evento GNSS_SPOOFING_SUSPECTED (proposto); preservar última posição válida em NVS</td></tr>
+<tr><td>DEGRADED</td><td>FIX_3D ou FIX_2D</td><td>score_jamming &lt; 2 por ≥ 5 amostras</td><td>-</td></tr>
+<tr><td>DEGRADED</td><td>JAMMING_SUSPECTED</td><td>score_jamming ≥ 4</td><td>Emitir evento GNSS_JAMMING_SUSPECTED (proposto)</td></tr>
+<tr><td>GNSS_LOST</td><td>ACQUIRING</td><td>Re-tentativa após 60s</td><td>-</td></tr>
+<tr><td>GNSS_LOST</td><td>JAMMING_SUSPECTED</td><td>score_jamming ≥ 4 enquanto LOST</td><td>Emitir evento GNSS_JAMMING_SUSPECTED</td></tr>
+<tr><td>JAMMING_SUSPECTED</td><td>ACQUIRING</td><td>score_jamming &lt; 2 por ≥ 5 amostras consecutivas</td><td>Emitir evento GNSS_RECOVERED</td></tr>
+<tr><td>SPOOFING_SUSPECTED</td><td>ACQUIRING</td><td>score_spoof &lt; 2 por ≥ 24 amostras (120s) <strong>E</strong> flag_manual_clear em NVS</td><td>Emitir evento GNSS_RECOVERED; limpar flag NVS</td></tr>
+<tr><td>COMM_ERROR</td><td>DEGRADED</td><td>Comunicação restaurada (AT responde OK)</td><td>Retry periódico a cada 30s</td></tr>
+<tr><td>COMM_ERROR</td><td>OFF</td><td>Comando explícito de desligar</td><td>Nunca automático</td></tr>
+<tr><td>Qualquer</td><td>COMM_ERROR</td><td>3 falhas de AT consecutivas sem resposta</td><td>Emitir evento GNSS_COMM_ERROR (proposto)</td></tr>
+</table>
+
+<h3>F.3 — Regras obrigatórias</h3>
+<ul class="evid">
+  <li><strong>Distinção fix nunca obtido vs fix perdido:</strong> L2 e GNSS_LOST só são contados/activos após ≥ 3 fixes válidos confirmados. ACQUIRING → GNSS_LOST não é uma transição directa.</li>
+  <li><strong>Sem cold start automático contra spoofing:</strong> AT+CGPSDEL não é chamado automaticamente. Em spoofing activo, o cold start re-adquire o sinal falsificado imediatamente.</li>
+  <li><strong>COMM_ERROR → DEGRADED (não OFF):</strong> Ir para OFF perde toda a capacidade de monitorização GNSS. Em caso de falha de comunicação, manter em DEGRADED com retry periódico.</li>
+  <li><strong>Histerese:</strong> Transições que requerem N amostras consecutivas evitam oscilações rápidas entre estados.</li>
+  <li><strong>Preservação de evidência:</strong> Antes de qualquer recuperação de SPOOFING_SUSPECTED, preservar: última posição válida, score de spoofing, timestamp de entrada no estado.</li>
+  <li><strong>Prevenção de eventos repetidos:</strong> Não emitir GNSS_JAMMING_SUSPECTED se já está em JAMMING_SUSPECTED. Apenas emitir na transição de estado.</li>
+</ul>
+
+<h3>F.4 — Diagrama Mermaid da FSM</h3>
+<pre class="mermaid">
+stateDiagram-v2
+    [*] --> OFF
+    OFF --> STARTING : AT+CGPS=1 enviado
+    STARTING --> ACQUIRING : OK recebido
+    STARTING --> COMM_ERROR : timeout / CME ERROR
+    ACQUIRING --> FIX_2D : mode=2 confirmado
+    ACQUIRING --> FIX_3D : mode=3 confirmado
+    ACQUIRING --> NO_FIX_TIMEOUT : >5min sem fix
+    NO_FIX_TIMEOUT --> ACQUIRING : retry após 60s
+    FIX_3D --> FIX_2D : modo degrada
+    FIX_2D --> FIX_3D : modo melhora
+    FIX_3D --> DEGRADED : score_jam≥2
+    FIX_2D --> DEGRADED : score_jam≥2
+    FIX_3D --> GNSS_LOST : mode vazio ≥3 amostras
+    FIX_2D --> GNSS_LOST : mode vazio ≥3 amostras
+    FIX_3D --> SPOOFING_SUSPECTED : score_spoof≥4 (2 amostras)
+    FIX_2D --> SPOOFING_SUSPECTED : score_spoof≥4 (2 amostras)
+    DEGRADED --> FIX_3D : score_jam<2 (5 amostras)
+    DEGRADED --> FIX_2D : score_jam<2 (5 amostras)
+    DEGRADED --> JAMMING_SUSPECTED : score_jam≥4
+    GNSS_LOST --> ACQUIRING : retry 60s
+    GNSS_LOST --> JAMMING_SUSPECTED : score_jam≥4
+    JAMMING_SUSPECTED --> ACQUIRING : score_jam<2 (5 amostras)
+    SPOOFING_SUSPECTED --> ACQUIRING : score_spoof<2 (120s) + flag_manual
+    COMM_ERROR --> DEGRADED : comunicação restaurada
+    COMM_ERROR --> OFF : comando explícito
+</pre>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<h2 id="fg"><span class="fr-label">G</span>TinyML — Estratégia e Posicionamento</h2>
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<div class="section">
+<div class="alert warn">
+<strong>Posição clara:</strong> TinyML é uma camada <em>futura</em> de reforço. A arquitectura determinística (L1–L6, D1–D8, FSM) deve funcionar sem qualquer modelo de ML. Não existem dados de treino, nenhum modelo treinado e zero benchmarks realizados.
+</div>
+
+<h3>G.1 — O que está e o que não está disponível</h3>
+<table>
+<tr><th>Item</th><th>Estado</th><th>Observação</th></tr>
+<tr><td>Runtime LiteRT Micro (TensorFlow Lite Micro)</td><td><span class="tag inf">INFERIDO como viável</span></td><td>Espressif mantém port oficial para ESP32. PSRAM (8MB) disponível para modelos maiores. Sem teste na placa.</td></tr>
+<tr><td>ESP32-WROVER-B — capacidade de inferência</td><td><span class="tag inf">INFERIDO</span></td><td>240 MHz Xtensa LX6, 520 KB SRAM + 8 MB PSRAM ext. MLP INT8 com 12 features: &lt;1ms inferência (benchmarks de comunidade, não testados nesta placa).</td></tr>
+<tr><td>Modelo treinado</td><td><span class="tag rej">NÃO EXISTE</span></td><td>Nenhum ficheiro .tflite, .h5, .pkl encontrado no repositório.</td></tr>
+<tr><td>Dados de treino</td><td><span class="tag rej">NÃO EXISTE</span></td><td>Zero amostras recolhidas. Etiquetagem não iniciada.</td></tr>
+<tr><td>Precisão do modelo</td><td><span class="tag rej">NÃO DISPONÍVEL</span></td><td>Nenhuma métrica pode ser declarada sem modelo e dados.</td></tr>
+<tr><td>Latência de inferência</td><td><span class="tag rej">NÃO DISPONÍVEL</span></td><td>Sem benchmark executado nesta placa.</td></tr>
+</table>
+
+<h3>G.2 — Arquitectura TinyML proposta (Fase 7)</h3>
+<table>
+<tr><th>Elemento</th><th>Proposta</th><th>Estado</th></tr>
+<tr><td>Tipo de modelo</td><td>MLP INT8 (Multi-Layer Perceptron com quantização INT8)</td><td><span class="tag prop">PROPOSTO</span></td></tr>
+<tr><td>Features de entrada</td><td>12: speed_kmh, hdop, total_svs, gps_svs, glo_svs, bds_svs, snr_avg, snr_std, score_jamming, score_spoofing, delta_pos_m, delta_t_s</td><td><span class="tag prop">PROPOSTO</span></td></tr>
+<tr><td>Classes de saída</td><td>7: NORMAL, SIGNAL_WEAK, TUNNEL, URBAN_CANYON, JAMMING_LOW, JAMMING_HIGH, SPOOFING_SUSPECTED</td><td><span class="tag prop">PROPOSTO</span></td></tr>
+<tr><td>Treino</td><td>Python + TensorFlow/Keras → conversão TFLite → quantização INT8</td><td><span class="tag prop">PROPOSTO</span></td></tr>
+<tr><td>Critério de aceitação</td><td>Accuracy ≥ 85% em conjunto de teste; falsos positivos de SPOOFING/JAMMING &lt; 5%; inferência &lt; 10ms na placa</td><td><span class="tag prop">PROPOSTO</span></td></tr>
+</table>
+
+<h3>G.3 — Recolha de dados (pré-requisito para Fase 7)</h3>
+<ol>
+  <li>Instalar firmware com GNSS activo (Fase 2)</li>
+  <li>Conduzir em cenários variados: normal, urbano denso, túnel, zona industrial (potencial interferência), parque subterrâneo</li>
+  <li>Registar todas as features + estado real (etiqueta manual)</li>
+  <li>Mínimo recomendado: 10.000 amostras por classe</li>
+  <li>Treino fora da placa (Python) → validação cruzada → conversão TFLite INT8</li>
+  <li>Carregar modelo na placa e medir accuracy + latência real</li>
+</ol>
+
+<div class="alert ok">
+<strong>Regra absoluta:</strong> O TinyML só substitui ou reforça a arquitectura determinística quando o modelo tiver accuracy documentada ≥ 85% com dados reais. Até lá, a FSM determinística é a única fonte de decisão de segurança.
+</div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<h2 id="fh"><span class="fr-label">H</span>Black Box e Estado do Firmware</h2>
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<div class="section">
+<h3>H.1 — Módulos implementados (confirmados no código)</h3>
+
+<table>
+<tr><th>Módulo</th><th>Ficheiro</th><th>Funcionalidade confirmada</th><th>Estado</th></tr>
+<tr>
+  <td>storage</td>
+  <td>storage.cpp/.h</td>
+  <td>Init LittleFS (nunca formata); modo DEGRADED (NVS-only) se mount falhar; write atómico via .tmp→rename; recover_tmp no boot; CRC32 em cada ficheiro; format MAGIC+LENGTH+CRC32+JSON+MAGIC_END</td>
+  <td><span class="tag ok">CONFIRMADO NO CÓDIGO</span></td>
+</tr>
+<tr>
+  <td>event_store</td>
+  <td>event_store.cpp/.h</td>
+  <td>Criação de eventos com ID único; recuperação de SYNCING→PENDING no boot; contagem por estado; colecção de PENDING para sync batch</td>
+  <td><span class="tag ok">CONFIRMADO NO CÓDIGO</span></td>
+</tr>
+<tr>
+  <td>identity</td>
+  <td>identity.cpp/.h</td>
+  <td>Boot counter NVS (monotónico); global_seq NVS (monotónico global, não por boot); MAC como fallback para serial; ID formato: {serial}-{bootCounter:08X}-{seq:08X}</td>
+  <td><span class="tag ok">CONFIRMADO NO CÓDIGO</span></td>
+</tr>
+<tr>
+  <td>overflow</td>
+  <td>overflow.cpp/.h</td>
+  <td>4 níveis (70/80/90/100%); QUARANTINE crítico nunca auto-eliminado; delete_by_state com ignoreCritical; discard log via NVS</td>
+  <td><span class="tag ok">CONFIRMADO NO CÓDIGO</span></td>
+</tr>
+<tr>
+  <td>sync</td>
+  <td>sync.cpp/.h</td>
+  <td>WiFi PoC; Bearer token; 207 parsing completo; rate limiting (429); timeout classificado; idempotência por eventId; PARTIAL quando eventos requeued</td>
+  <td><span class="tag ok">CONFIRMADO NO CÓDIGO (WiFi)</span></td>
+</tr>
+<tr>
+  <td>crc32</td>
+  <td>crc32.h</td>
+  <td>CRC32 por software; verificação de integridade em cada ficheiro lido</td>
+  <td><span class="tag ok">CONFIRMADO NO CÓDIGO</span></td>
+</tr>
+<tr>
+  <td>NVS</td>
+  <td>config.h, identity.cpp, storage.cpp</td>
+  <td>Namespaces: sys, cfg, storage; chaves: boot_cnt, global_seq, mount_fails, discard_cnt, corrupt_cnt, serial, token, wifi_ssid/pass, degraded</td>
+  <td><span class="tag ok">CONFIRMADO NO CÓDIGO</span></td>
+</tr>
+</table>
+
+<h3>H.2 — Estados de eventos</h3>
+<table>
+<tr><th>Estado</th><th>Significado</th><th>Confirmado</th></tr>
+<tr><td>PENDING (0)</td><td>Criado localmente, não enviado</td><td><span class="tag ok">event.h:53</span></td></tr>
+<tr><td>SYNCING (1)</td><td>Em curso de envio (in-flight)</td><td><span class="tag ok">event.h:54</span></td></tr>
+<tr><td>CONFIRMED (2)</td><td>Servidor confirmou (inserted ou duplicate)</td><td><span class="tag ok">event.h:55</span></td></tr>
+<tr><td>QUARANTINE (3)</td><td>Rejeitado pelo servidor (too_old ou invalid)</td><td><span class="tag ok">event.h:56</span></td></tr>
+<tr><td>CORRUPT (4)</td><td>CRC32 falhou na leitura</td><td><span class="tag ok">event.h:57</span></td></tr>
+</table>
+
+<h3>H.3 — 17 EventTypes confirmados</h3>
+<p>Confirmados em <code>firmware/src/blackbox/event.h</code> (linhas 7–26) e em <code>backend/src/generated/prisma/enums.ts</code> (linhas 31–48). São idênticos em ambos os lados:</p>
+<p><code>GNSS_LOST, GNSS_RECOVERED, MOVEMENT_DETECTED, IGNITION_ON, IGNITION_OFF, GEOFENCE_EXIT, GEOFENCE_ENTRY, OWNER_AUTHORIZED, OWNER_NOT_AUTHORIZED, TAMPER_DETECTED, POWER_LOST, POWER_RECOVERED, COMMUNICATION_LOST, COMMUNICATION_RECOVERED, BACKUP_ACTIVE, THEFT_BUTTON, TRUST_STATE_CHANGED</code></p>
+
+<h3>H.4 — Limites de armazenamento</h3>
+<div class="formula">Partição LittleFS "events": ~9 MB
+Tamanho médio de evento: ~400 bytes (JSON + overhead MAGIC+CRC)
+Máximo de eventos estimado: ~22.500 eventos
+EVENT_SCAN_MAX = 4096 (limite de scan por passagem — CONFIRMADO config.h:28)
+
+Observação: EVENT_SCAN_MAX limita a visibilidade num único scan.
+Se existirem mais de 4096 ficheiros, os restantes são processados em passagens posteriores.
+Isto é correcto mas representa uma limitação em cenários de acumulação extrema.
+
+SYNC_BATCH_SIZE = 20 eventos por pedido (config.h:60)
+SYNC_INTERVAL_MS = 30s normal, 10s quando storage > 70%
+</div>
+
+<h3>H.5 — Testes: estado actual</h3>
+<div class="alert err">
+<strong>0 testes executados de 34 escritos.</strong> Confirmado em test/test_blackbox.cpp linha 8: "ALL TESTS A REALIZAR (not yet executed — no toolchain installed)". Bloqueador B-4: PlatformIO não instalado.
+</div>
+<p>Os 34 testes (SW-01–SW-34) são testes de software nativos que não requerem hardware físico. Requerem apenas:</p>
+<ul class="evid">
+  <li>PlatformIO instalado (<code>pip install platformio</code>)</li>
+  <li>Comando: <code>pio run -e native -t test</code></li>
+  <li>Resultados esperados: cobertura de CRC32, identity, storage, event_store, overflow, sync mock</li>
+</ul>
+
+<h3>H.6 — O que a sincronização WiFi NÃO é</h3>
+<div class="alert warn">
+O firmware actual (sync.cpp) usa <code>WiFi.status() == WL_CONNECTED</code> como verificação de conectividade. A URL de backend é <code>http://192.168.1.100:3000</code> (rede local). <strong>Isto é uma PoC de desenvolvimento — não é sincronização LTE de produção.</strong> A transição para AT+HTTP* via SIM7600G-H é a Fase 5.
+</div>
+</div>
+
+<!-- PARTE 3: Frentes I, J, K, L + Riscos + Fontes + Glossário -->
+
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<h2 id="fi"><span class="fr-label">I</span>Contrato Backend / Frontend</h2>
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<div class="section">
+<h3>I.1 — Endpoints existentes (confirmados no código)</h3>
+<table>
+<tr><th>Método</th><th>Path</th><th>Autenticação</th><th>Estado</th><th>Confirmação</th></tr>
+<tr><td>POST</td><td>/api/telemetry/heartbeat</td><td>Bearer device token</td><td><span class="tag ok">EXISTE</span></td><td>telemetry.routes.ts:19–25</td></tr>
+<tr><td>POST</td><td>/api/telemetry/location</td><td>Bearer device token</td><td><span class="tag ok">EXISTE</span></td><td>telemetry.routes.ts:28–33</td></tr>
+<tr><td>POST</td><td>/api/telemetry/sync</td><td>Bearer device token</td><td><span class="tag ok">EXISTE</span></td><td>telemetry.routes.ts:42–48 (batch de posições)</td></tr>
+<tr><td>POST</td><td>/api/telemetry/sync-events</td><td>Bearer device token</td><td><span class="tag ok">EXISTE</span></td><td>telemetry.routes.ts:51–57</td></tr>
+<tr><td>GET</td><td>/api/devices/:deviceId/gnss-state</td><td>-</td><td><span class="tag rej">NÃO EXISTE</span></td><td>Grep ao repositório: zero resultados</td></tr>
+</table>
+
+<h3>I.2 — Contrato de POST /api/telemetry/sync-events</h3>
+<div class="formula">REQUEST (firmware → backend):
+{
+  "protocolVersion": "1.0",
+  "events": [
+    {
+      "eventId": "SX001-00000001-00000042",  // {serial}-{bootCnt:08X}-{seq:08X}
+      "type": "GNSS_LOST",                   // um dos 17 EventTypes confirmados
+      "deviceTimestamp": "2026-10-31T14:30:00.000Z",
+      "sequenceNumber": 66,
+      "metadata": { /* JSON livre */ }
+    }
+  ]
+}
+
+Limites (confirmados no código):
+  - events.length: 1–100 (telemetry.controller.ts:279–280)
+  - eventId: /^[^\s]{1,128}$/ (telemetry-validation.ts:171)
+  - deviceTimestamp: máx. 90 dias no passado (SYNC_EVENTS_MAX_PAST_MS)
+  - type: deve ser um dos 17 valores em VALID_VEHICLE_EVENT_TYPES
+  - speed em metadata: 0–300 km/h (não nós)
+
+RESPONSE 207 (backend → firmware):
+{
+  "success": true,
+  "serverTimestamp": "2026-10-31T14:30:01.123Z",
+  "processed": 2,
+  "inserted": 1,
+  "duplicate": 1,
+  "invalid": 0,
+  "too_old": 0,
+  "lastConfirmedSequence": 66,
+  "results": [
+    { "eventId": "...", "status": "inserted", "eventDbId": 42 },
+    { "eventId": "...", "status": "duplicate" }
+  ]
+}
+
+status possíveis: "inserted", "duplicate", "too_old", "error"
+  inserted   → firmware: set CONFIRMED
+  duplicate  → firmware: set CONFIRMED (já existe no servidor)
+  too_old    → firmware: set QUARANTINE
+  error      → firmware: set PENDING (retentar)
+</div>
+
+<h3>I.3 — 6 novos EventTypes GNSS (PROPOSTO — Bloqueador B-2)</h3>
+<p>Para suportar a FSM GNSS e os detectores, são necessários 6 novos tipos. <strong>Não implementados.</strong> Requerem alteração ao schema Prisma + migração + actualização de telemetry-validation.ts.</p>
+<table>
+<tr><th>EventType proposto</th><th>Disparado quando</th><th>Crítico?</th><th>Estado</th></tr>
+<tr><td>GNSS_DEGRADED</td><td>FSM entra em DEGRADED (score_jam ≥ 2)</td><td>Não</td><td><span class="tag pend">PENDENTE B-2</span></td></tr>
+<tr><td>GNSS_FIX_ACQUIRED</td><td>FSM entra em FIX_2D ou FIX_3D pela primeira vez</td><td>Não</td><td><span class="tag pend">PENDENTE B-2</span></td></tr>
+<tr><td>GNSS_JAMMING_SUSPECTED</td><td>FSM entra em JAMMING_SUSPECTED</td><td>Sim</td><td><span class="tag pend">PENDENTE B-2</span></td></tr>
+<tr><td>GNSS_SPOOFING_SUSPECTED</td><td>FSM entra em SPOOFING_SUSPECTED</td><td>Sim</td><td><span class="tag pend">PENDENTE B-2</span></td></tr>
+<tr><td>GNSS_COMM_ERROR</td><td>FSM entra em COMM_ERROR</td><td>Não</td><td><span class="tag pend">PENDENTE B-2</span></td></tr>
+<tr><td>TINYML_INFERENCE</td><td>Modelo TinyML produz resultado (futura Fase 7)</td><td>Não</td><td><span class="tag blk">ROADMAP</span></td></tr>
+</table>
+<div class="alert warn">O frontend pode iniciar em 03/11/2026 com os 17 EventTypes existentes. Os novos 6 tipos só são necessários quando o firmware GNSS for implementado (Fase 2+). A alteração Prisma deve ser feita antes da Fase 2 (deadline sugerido: 02/11/2026).</div>
+
+<h3>I.4 — Contrato proposto: GET /api/devices/:deviceId/gnss-state</h3>
+<div class="formula">// TypeScript — contrato do endpoint a criar
+interface GnssStateResponse {
+  deviceId:       string;        // UUID do dispositivo
+  lastUpdateMs:   number;        // epoch ms da última actualização
+  fsm_state:      GnssFsmState;  // estado actual da FSM
+
+  // Posição (null se sem fix)
+  lat:            number | null;
+  lon:            number | null;
+  alt_m:          number | null;
+  fix_type:       2 | 3 | null;  // 2D, 3D, ou sem fix
+  sats_used:      number | null;
+  hdop:           number | null;
+  speed_kmh:      number | null; // SEMPRE em km/h, nunca nós
+  course_deg:     number | null;
+
+  // Scores de ameaça (null se não calculados)
+  jam_score:      number | null; // 0–9
+  spoof_score:    number | null; // 0–10.2
+
+  // Nível de ameaça consolidado
+  threat_level:   'NORMAL' | 'DEGRADED' | 'ALERT' | 'SUSPECTED' | 'HIGH';
+
+  // Metadata da simulação (quando sem hardware real)
+  is_simulated:   boolean;
+}
+
+type GnssFsmState =
+  | 'OFF' | 'STARTING' | 'ACQUIRING' | 'NO_FIX_TIMEOUT'
+  | 'FIX_2D' | 'FIX_3D' | 'DEGRADED' | 'GNSS_LOST'
+  | 'JAMMING_SUSPECTED' | 'SPOOFING_SUSPECTED' | 'COMM_ERROR';
+
+// Campos obrigatórios: deviceId, lastUpdateMs, fsm_state, threat_level, is_simulated
+// Campos opcionais (null quando sem fix ou não calculados): todos os outros
+// Validação: speed_kmh ∈ [0, 300]; hdop > 0; lat ∈ [-90, 90]; lon ∈ [-180, 180]
+</div>
+
+<h3>I.5 — Protocolo recomendado: REST com polling vs WebSocket</h3>
+<table>
+<tr><th>Opção</th><th>Vantagem</th><th>Desvantagem</th><th>Decisão</th></tr>
+<tr><td>REST polling (GET a cada 5s)</td><td>Simples, sem estado no servidor, sem dependências adicionais</td><td>Latência de até 5s; overhead de pedidos</td><td><span class="tag ok">RECOMENDADO para fase inicial</span></td></tr>
+<tr><td>WebSocket</td><td>Latência mínima, push em tempo real</td><td>Mais complexo; estado de ligação a gerir no servidor</td><td><span class="tag prop">FASE POSTERIOR (quando tempo real for requisito)</span></td></tr>
+</table>
+<div class="alert ok"><strong>Decisão:</strong> Implementar REST polling (GET /gnss-state) na Fase 1 do frontend. WebSocket pode ser introduzido numa fase posterior sem alterar o contrato de dados.</div>
+
+<h3>I.6 — Regras para o frontend (03/11/2026)</h3>
+<ul class="evid">
+  <li><strong>Pode começar agora:</strong> Mapa com posições históricas (POST /sync via VehicleLocation), lista de eventos (POST /sync-events com os 17 tipos), alertas por TrustState.</li>
+  <li><strong>Dados simulados identificados:</strong> Quando gnss-state não existir, o frontend usa <code>is_simulated: true</code> num mock estático. Nunca apresentar dados simulados como ameaças reais.</li>
+  <li><strong>Contratos TypeScript próprios:</strong> O frontend não importa tipos gerados pelo Prisma directamente. Define contratos API próprios (como <code>GnssStateResponse</code> acima) e mapeia os dados do backend para esses contratos.</li>
+  <li><strong>Campos futuros:</strong> <code>jam_score</code>, <code>spoof_score</code>, <code>fsm_state</code> devem ser renderizados como "dados não disponíveis" se null, sem erros no UI.</li>
+  <li><strong>Speed:</strong> O backend armazena e devolve velocidade em km/h. O frontend nunca converte nós.</li>
+</ul>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<h2 id="fj"><span class="fr-label">J</span>Componentes e Orçamento</h2>
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<div class="section">
+<h3>J.1 — Lista de Materiais com Classificação</h3>
+<table>
+<tr><th>Componente</th><th>Função</th><th>Classificação</th><th>Preço estimado (EU)</th><th>Notas</th></tr>
+<tr class="dec-ok"><td>LILYGO T-SIM7600G-H R2</td><td>ESP32 + SIM7600G-H + conector 18650</td><td><strong>INDISPENSÁVEL</strong></td><td>€55–85 (AliExpress €35–45, 3–5 sem.)</td><td>Confirmado em hardware. Núcleo do sistema.</td></tr>
+<tr class="dec-ok"><td>Antena GNSS activa (SMA)</td><td>Recepção de sinal GPS/GLONASS/BDS</td><td><strong>INDISPENSÁVEL</strong></td><td>€8–20</td><td>Compatível com u-blox ou generic patch 28×28mm. Activa requer AT+CVAUXV+CVAUXS.</td></tr>
+<tr class="dec-ok"><td>Antena LTE (SMA)</td><td>Comunicação 4G/LTE</td><td><strong>INDISPENSÁVEL</strong></td><td>€5–15</td><td>Tipicamente incluída com a placa. Verificar.</td></tr>
+<tr class="dec-ok"><td>Samsung INR18650-30Q</td><td>Bateria 3000 mAh</td><td><strong>INDISPENSÁVEL</strong></td><td>€8–15</td><td>Confirmar autenticidade (mercado de contrafacção ativo).</td></tr>
+<tr class="dec-ok"><td>SIM IoT/M2M</td><td>Conectividade LTE para dados</td><td><strong>INDISPENSÁVEL</strong></td><td>€3–10/mês + €5–15 SIM</td><td>1NCE (€10 lifetime 500MB), Telna, Hologram. Verificar cobertura Portugal.</td></tr>
+<tr class="dec-ok"><td>Cabo USB-C</td><td>Alimentação e programação</td><td><strong>INDISPENSÁVEL</strong></td><td>€3–8</td><td>Para desenvolvimento. Dados USB para flash.</td></tr>
+<tr><td>MP1584 step-down (12/24V→5V)</td><td>Converter tensão veicular para 5V</td><td><em>OPCIONAL (obrigatório se instalação veicular)</em></td><td>€2–5</td><td>Adequado para protótipo. Vin máx. 28V (cobre 24V). Sem protecções automóvel.</td></tr>
+<tr><td>TVS diode (P6KE16A ou similar)</td><td>Protecção contra transientes veiculares</td><td><em>OPCIONAL (recomendado se veículo)</em></td><td>€1–3</td><td>Instalação permanente. Não necessário para bancada.</td></tr>
+<tr><td>RTC externo (DS3231 ou PCF8523)</td><td>Relógio de precisão independente</td><td><em>OPCIONAL</em></td><td>€3–8</td><td>Melhora D4 (referência temporal). ESP32 tem RTC básico. Para PAP pode dispensar.</td></tr>
+<tr><td>IMU (MPU-6050 ou LSM6DS3)</td><td>Acelerómetro + giroscópio</td><td><em>FUTURO (Fase 6)</em></td><td>€5–15</td><td>Necessário para L6 e sensor fusion. Comprar em Fase 6.</td></tr>
+<tr><td>MCP2515 + SN65HVD230</td><td>CAN Controller + Transceiver</td><td><em>FUTURO (Fase 6)</em></td><td>€5–15</td><td>Necessário para leitura de dados OBD-II/CAN.</td></tr>
+<tr><td>Conector OBD-II</td><td>Acesso ao bus CAN do veículo</td><td><em>FUTURO (Fase 6)</em></td><td>€3–8</td><td>Conector DB9 ou OBD-II fêmea.</td></tr>
+<tr><td>microSD (via adaptador SPI)</td><td>Armazenamento adicional</td><td><em>FUTURO (opcional)</em></td><td>€3–8</td><td>LittleFS 9MB pode ser suficiente para PAP.</td></tr>
+<tr><td>Invólucro (caixa ABS/IP65)</td><td>Protecção mecânica e ambiental</td><td><em>OPCIONAL</em></td><td>€8–20</td><td>Para demonstração ou instalação veicular.</td></tr>
+<tr class="dec-rej"><td>MCP2551</td><td>CAN Transceiver obsoleto</td><td><span class="tag rej">REJEITADO</span></td><td>-</td><td>Package DIP obsoleto. Substituído por SN65HVD230 (3.3V) ou TJA1050T (5V).</td></tr>
+</table>
+
+<h3>J.2 — Três orçamentos (corrigidos)</h3>
+<div class="budget-grid">
+<div class="bcard min">
+  <div><strong>Orçamento Mínimo</strong></div>
+  <div style="font-size:.78em;color:var(--fg2)">Protótipo bancada, demonstração PAP</div>
+  <div class="btot g">€68–100</div>
+  <ul style="font-size:.78em;margin-top:6px;padding-left:16px">
+    <li>LILYGO R2 (AliExpress): €35–45</li>
+    <li>Antena GNSS activa: €8–12</li>
+    <li>Antena LTE: incluída ou €5</li>
+    <li>Bateria 18650: €8–12</li>
+    <li>SIM IoT: €5–15 (1NCE)</li>
+    <li>Cabo USB-C: €3–5</li>
+    <li>Custos recorrentes: €0–1/mês (1NCE)</li>
+  </ul>
+  <div style="font-size:.75em;color:var(--fg3);margin-top:6px">Tempo de espera AliExpress: 3–5 semanas. Sem protecções veiculares.</div>
+</div>
+<div class="bcard rec">
+  <div><strong>Orçamento Recomendado</strong></div>
+  <div style="font-size:.78em;color:var(--fg2)">Protótipo funcional com instalação veicular básica</div>
+  <div class="btot b">€90–145</div>
+  <ul style="font-size:.78em;margin-top:6px;padding-left:16px">
+    <li>LILYGO R2 (EU): €55–75</li>
+    <li>Antena GNSS activa: €12–18</li>
+    <li>Antena LTE: €8–12</li>
+    <li>Bateria 18650: €10–15</li>
+    <li>SIM IoT: €5–15</li>
+    <li>MP1584 step-down: €3–5</li>
+    <li>RTC DS3231: €4–8</li>
+    <li>Caixa ABS: €8–15</li>
+    <li>Margem imprevistos: €10–15</li>
+  </ul>
+  <div style="font-size:.75em;color:var(--fg3);margin-top:6px">Entrega EU: 3–7 dias. Sem IMU, sem CAN.</div>
+</div>
+<div class="bcard adv">
+  <div><strong>Orçamento Avançado</strong></div>
+  <div style="font-size:.78em;color:var(--fg2)">Protótipo completo com sensores e protecções</div>
+  <div class="btot o">€120–200</div>
+  <ul style="font-size:.78em;margin-top:6px;padding-left:16px">
+    <li>LILYGO R2 (EU): €55–85</li>
+    <li>Antenas GNSS + LTE: €20–30</li>
+    <li>Bateria 18650: €10–15</li>
+    <li>SIM IoT: €5–15</li>
+    <li>MP1584 + TVS + diodo: €6–10</li>
+    <li>IMU MPU-6050: €5–10</li>
+    <li>RTC DS3231: €4–8</li>
+    <li>MCP2515 + SN65HVD230: €8–15</li>
+    <li>Caixa IP54+: €15–25</li>
+    <li>Margem imprevistos: €15–20</li>
+  </ul>
+  <div style="font-size:.75em;color:var(--fg3);margin-top:6px">Inclui CAN e IMU. Implementação CAN/IMU é Fase 6.</div>
+</div>
+</div>
+
+<div class="alert warn">
+<strong>Preços não verificados por compra real.</strong> Valores baseados em pesquisa de mercado (AliExpress, Mouser, Farnell, Mauser) em Outubro 2026. Verificar preços actuais antes de encomenda. LilyGO R2 de distribuidores EU (Mouser, TME, Reichelt): €55–85. AliExpress oficial LilyGO: €35–45 com 3–5 semanas de espera. Preços de SIM IoT variam significativamente com operador e plano.
+</div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<h2 id="fk"><span class="fr-label">K</span>Arquitectura Final do SentriX</h2>
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<div class="section">
+<h3>K.1 — Diagrama Mermaid da Arquitectura Completa</h3>
+<pre class="mermaid">
+graph TB
+    subgraph POWER ["⚡ Alimentação"]
+        USB["USB-C 5V"]
+        VEICULO["12V/24V Veículo"]
+        STEPDOWN["Step-down MP1584<br/>(PROPOSTO)"]
+        CN3165["CN3165 Charger"]
+        BAT["INR18650-30Q<br/>3000mAh"]
+        USB --> CN3165
+        VEICULO --> STEPDOWN --> CN3165
+        CN3165 --> BAT
+    end
+
+    subgraph HW ["🔧 Hardware (LILYGO T-SIM7600G-H R2)"]
+        ESP32["ESP32-WROVER-B<br/>16MB Flash / 8MB PSRAM"]
+        SIM["SIM7600G-H Modem<br/>LTE + GNSS integrado"]
+        BAT --> ESP32
+        BAT --> SIM
+        ESP32 <--> |"UART"| SIM
+    end
+
+    subgraph SENSORS ["📡 Sensores"]
+        GNSS_ANT["Antena GNSS activa<br/>(AT+CGPS=1)"]
+        LTE_ANT["Antena LTE"]
+        IMU["IMU MPU-6050<br/>(FUTURO — Fase 6)"]
+        IGN["Sinal de Ignição<br/>(GPIO digital)"]
+        SIM --> GNSS_ANT
+        SIM --> LTE_ANT
+        ESP32 -.->|"I2C (futuro)"| IMU
+        IGN --> ESP32
+    end
+
+    subgraph PROC ["🧠 Processamento (ESP32)"]
+        FSM["FSM GNSS<br/>(PROPOSTO — Fase 4)"]
+        JAM["Detectores Jamming<br/>L1-L5 (PROPOSTO — Fase 3)"]
+        SPF["Detectores Spoofing<br/>D1-D8 (PROPOSTO — Fase 3)"]
+        BB["Black Box<br/>(IMPLEMENTADO ✓)"]
+        ML["TinyML LiteRT<br/>(FUTURO — Fase 7)"]
+        SIM --> FSM
+        FSM --> JAM
+        FSM --> SPF
+        JAM --> BB
+        SPF --> BB
+        FSM --> BB
+        ML -.->|"reforço futuro"| JAM
+        ML -.->|"reforço futuro"| SPF
+    end
+
+    subgraph SYNC ["📶 Sincronização"]
+        WIFI["WiFi PoC<br/>(IMPLEMENTADO ✓)"]
+        LTE_SYNC["AT+HTTP SIM7600<br/>(PROPOSTO — Fase 5)"]
+        BB --> WIFI
+        BB -.->|"substituir em Fase 5"| LTE_SYNC
+    end
+
+    subgraph BACKEND ["☁️ Backend (Node.js + Prisma)"]
+        API["REST API"]
+        DB["PostgreSQL"]
+        WIFI --> API
+        LTE_SYNC -.-> API
+        API --> DB
+    end
+
+    subgraph FRONTEND ["📱 Frontend (03/11/2026)"]
+        MAP["Mapa / Localização"]
+        EVT["Histórico de Eventos"]
+        GNSS_UI["Estado GNSS<br/>(polling GET /gnss-state)"]
+        ALERT["Alertas / TrustState"]
+        API --> MAP
+        API --> EVT
+        API -.->|"endpoint a criar"| GNSS_UI
+        API --> ALERT
+    end
+
+    style WIFI fill:#1a3b2a,stroke:#3fb950
+    style BB fill:#1a3b2a,stroke:#3fb950
+    style ESP32 fill:#1a3b2a,stroke:#3fb950
+    style SIM fill:#1a3b2a,stroke:#3fb950
+    style API fill:#1a3b2a,stroke:#3fb950
+    style DB fill:#1a3b2a,stroke:#3fb950
+    style FSM fill:#2a2318,stroke:#d29922
+    style JAM fill:#2a2318,stroke:#d29922
+    style SPF fill:#2a2318,stroke:#d29922
+    style LTE_SYNC fill:#2a2318,stroke:#d29922
+    style GNSS_UI fill:#2a2318,stroke:#d29922
+    style ML fill:#2a1a3b,stroke:#bc8cff
+    style IMU fill:#2a1a3b,stroke:#bc8cff
+    style STEPDOWN fill:#2a2318,stroke:#d29922
+</pre>
+
+<p style="font-size:.8em;color:var(--fg2);margin-top:6px">Verde = implementado; Amarelo = proposto/pendente; Roxo = futuro/roadmap. Linhas tracejadas = não implementado.</p>
+
+<h3>K.2 — Exemplo concreto: camião perde sinal GNSS</h3>
+<div class="section" style="background:var(--bg3);border-left:3px solid var(--accent)">
+<p><strong>Cenário:</strong> Um camião circula numa autoestrada e entra numa zona com jammers activos próximos a um armazém.</p>
+
+<ol style="margin:10px 0 0 18px;line-height:2">
+  <li><strong>O modem detecta:</strong> AT+CGNSSINFO devolve campos vazios (mode vazio). SNR de todos os satélites cai abaixo de 20 dBHz (se porta NMEA activa). Contagem de satélites cai de 12 para 2 em 8 segundos.</li>
+  <li><strong>O ESP32 analisa:</strong> L2 activa (+2, fix perdido após fix válido). L3 activa (+1, queda &gt;50% de SVs em &lt;10s). L1 activa (+2, se SNR disponível). Score total: 5 → threshold JAMMING_SUSPECTED atingido (≥4).</li>
+  <li><strong>Os sensores confirmam</strong> <em>(se disponíveis)</em><strong>:</strong> IMU regista movimento normal do camião (vibração de motor, aceleração coerente). Ignição ON + velocidade GNSS zero (L5 rev.: +1). Score sobe para 6.</li>
+  <li><strong>FSM transita:</strong> FIX_3D → DEGRADED (score_jam ≥ 2) → JAMMING_SUSPECTED (score_jam ≥ 4). Evento GNSS_JAMMING_SUSPECTED criado.</li>
+  <li><strong>O evento é criado:</strong> event_store cria registo com eventId único, tipo GNSS_JAMMING_SUSPECTED (quando implementado — actualmente usa GNSS_LOST), metadata com score_jamming, sats_used, hdop, última posição válida conhecida, timestamp.</li>
+  <li><strong>Guardado na Black Box:</strong> storage escreve ficheiro atomicamente em LittleFS (/lfs/ev/XXXXXXXX.bin). CRC32 calculado. Estado: PENDING.</li>
+  <li><strong>Se LTE também falhar:</strong> sync.cpp detecta sem conectividade (WiFi → wifi_has_connectivity() = false; futuro LTE → modem sem registo). Evento fica PENDING. Ao longo do tempo, se storage &gt; 70%, sync_interval reduz para 10s. Eventos críticos NUNCA eliminados automaticamente.</li>
+  <li><strong>Quando comunicação regressa:</strong> sync_run() colecta os eventos PENDING, transita para SYNCING, envia batch POST /api/telemetry/sync-events. Backend responde 207. Eventos com status "inserted" → CONFIRMED.</li>
+  <li><strong>O que a aplicação mostra:</strong> Alerta de "Suspeita de Interferência GNSS" com timestamp, última posição conhecida, score de ameaça. Histórico do evento visível no painel. TrustState pode mudar para SUSPEITO ou CRITICO dependendo de outros indicadores.</li>
+  <li><strong>O que ainda NÃO é possível com a implementação actual:</strong> Não existe firmware GNSS (AT+CGPS). Não existem detectores L1–L6. A FSM não está implementada. O evento que seria gerado é GNSS_LOST (existente), não GNSS_JAMMING_SUSPECTED (proposto). A diferença entre "GNSS perdido" e "possível interferência" não existe ainda no sistema.</li>
+</ol>
+</div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<h2 id="fl"><span class="fr-label">L</span>Decisão Final e Plano de Implementação</h2>
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<div class="section">
+<h3>L.1 — Tabela de Decisões</h3>
+<table>
+<tr><th>Elemento</th><th>Decisão</th><th>Estado real</th><th>Dependência</th><th>Próxima acção</th></tr>
+<tr class="dec-ok"><td>Black Box (event_store, storage, identity, overflow)</td><td class="ok">APROVADO</td><td>Implementado</td><td>-</td><td>Executar testes SW-01–SW-34 (B-4)</td></tr>
+<tr class="dec-ok"><td>Sync WiFi PoC (17 EventTypes)</td><td class="ok">APROVADO (PoC)</td><td>Implementado</td><td>-</td><td>Validar com servidor real; planear Fase 5</td></tr>
+<tr class="dec-ok"><td>Backend POST /sync-events (207)</td><td class="ok">APROVADO</td><td>Implementado</td><td>-</td><td>-</td></tr>
+<tr class="dec-ok"><td>AT+CGPS=1 (vs AT+CGNSSPWR)</td><td class="ok">APROVADO</td><td>Confirmado doc.</td><td>-</td><td>Usar em implementação Fase 2</td></tr>
+<tr class="dec-ok"><td>AT+HTTPINIT…HTTPTERM (vs AT+SAPBR)</td><td class="ok">APROVADO</td><td>Confirmado doc.</td><td>-</td><td>Implementar em Fase 5</td></tr>
+<tr class="dec-ok"><td>speed_kmh = speed_knots × 1.852</td><td class="ok">APROVADO</td><td>Confirmado doc.</td><td>-</td><td>Obrigatório no firmware Fase 2</td></tr>
+<tr class="dec-ok"><td>CN3165 Vin máx. 6V; step-down obrigatório</td><td class="ok">APROVADO</td><td>Confirmado doc.</td><td>-</td><td>Incluir MP1584 no protótipo veicular</td></tr>
+<tr class="dec-ok"><td>MCP2515 + SN65HVD230 para CAN</td><td class="ok">APROVADO (Fase 6)</td><td>Proposto</td><td>IMU e CAN não adquiridos</td><td>Adquirir em Fase 6</td></tr>
+<tr class="dec-ok"><td>Score spoofing: base 8.5 + D8×1.2 = 10.2</td><td class="ok">APROVADO</td><td>Proposto</td><td>Implementação Fase 3</td><td>Implementar detectores D1–D8</td></tr>
+<tr class="dec-ok"><td>Score jamming: máx. 7; L1 e L1b exclusivos</td><td class="ok">APROVADO</td><td>Proposto</td><td>Implementação Fase 3</td><td>Implementar detectores L1–L5</td></tr>
+<tr class="dec-ok"><td>FSM com 11 estados (OFF→SPOOFING_SUSPECTED)</td><td class="ok">APROVADO</td><td>Proposto</td><td>Firmware GNSS (Fase 2)</td><td>Implementar Fase 4</td></tr>
+<tr class="dec-pend"><td>6 novos EventTypes GNSS</td><td class="pend">APROVADO COM COND.</td><td>Proposto</td><td>Alteração Prisma (B-2)</td><td>Migração antes de Fase 2 (deadline 02/11/2026)</td></tr>
+<tr class="dec-pend"><td>GET /api/devices/:id/gnss-state</td><td class="pend">APROVADO COM COND.</td><td>Não existe</td><td>Frontend pode usar polling mock</td><td>Implementar após Fase 2</td></tr>
+<tr class="dec-pend"><td>Testes SW-01–SW-34</td><td class="pend">PENDENTE</td><td>Escritos, 0 executados</td><td>PlatformIO (B-4)</td><td>Instalar PlatformIO; executar testes</td></tr>
+<tr class="dec-pend"><td>Medições eléctricas (VBAT, autonomia)</td><td class="pend">PENDENTE</td><td>H-2, H-3</td><td>Hardware físico</td><td>Medir após montagem básica</td></tr>
+<tr class="dec-pend"><td>Porta NMEA virtual (AT+CGPS=1,1)</td><td class="pend">PENDENTE</td><td>Não confirmado na placa</td><td>B-3 (LilyGO R2)</td><td>Testar quando hardware disponível</td></tr>
+<tr class="dec-rej"><td>AT+CGNSSPWR=1</td><td class="rej">REJEITADO</td><td>Comando SIM808</td><td>-</td><td>Usar AT+CGPS=1</td></tr>
+<tr class="dec-rej"><td>D5 original (posições por constelação)</td><td class="rej">REJEITADO</td><td>API não suporta</td><td>-</td><td>Usar D5 revisado (peso 0.5)</td></tr>
+<tr class="dec-rej"><td>L5 original (ignição+speed&lt;1 por 120s)</td><td class="rej">REJEITADO</td><td>FP em veículo normal</td><td>-</td><td>Usar L5 revisado</td></tr>
+<tr class="dec-rej"><td>L6 na arquitectura actual</td><td class="rej">ROADMAP (sem IMU)</td><td>IMU não adquirido</td><td>Fase 6</td><td>Adquirir IMU em Fase 6</td></tr>
+<tr class="dec-rej"><td>TinyML como decisor principal</td><td class="rej">REJEITADO</td><td>Sem dados, sem modelo</td><td>Fase 7</td><td>Recolher dados em Fase 2+</td></tr>
+<tr class="dec-rej"><td>AT+SAPBR para HTTP no SIM7600</td><td class="rej">REJEITADO</td><td>Comando SIM800</td><td>-</td><td>Usar AT+HTTPINIT…HTTPTERM</td></tr>
+<tr class="dec-rej"><td>MCP2551 como CAN transceiver</td><td class="rej">REJEITADO</td><td>Obsoleto (DIP)</td><td>-</td><td>Usar SN65HVD230</td></tr>
+<tr class="dec-rej"><td>Cold start automático em spoofing</td><td class="rej">REJEITADO</td><td>Re-adquire sinal falso</td><td>-</td><td>Requer flag manual</td></tr>
+<tr class="dec-rej"><td>COMM_ERROR → OFF automático</td><td class="rej">REJEITADO</td><td>Perde monitorização</td><td>-</td><td>COMM_ERROR → DEGRADED com retry</td></tr>
+</table>
+
+<h3>L.2 — Fases de Implementação</h3>
+
+<table>
+<tr><th>Fase</th><th>Objectivo</th><th>Tarefas</th><th>Pré-requisitos</th><th>Critérios de conclusão</th><th>Riscos</th></tr>
+<tr class="dec-ok">
+  <td><strong>Fase 0</strong><br/>Congelamento</td>
+  <td>Fechar decisões técnicas</td>
+  <td>Aprovar esta especificação; congelar contratos API; documentar bloqueadores</td>
+  <td>Este documento</td>
+  <td>Especificação aprovada; nenhuma decisão contraditória pendente</td>
+  <td>Decisões revertidas por falta de alinhamento</td>
+</tr>
+<tr style="background:rgba(63,185,80,.04)">
+  <td><strong>Fase 1</strong><br/>Frontend<br/><em>03/11/2026</em></td>
+  <td>Iniciar frontend com dados disponíveis</td>
+  <td>Mapa com VehicleLocation; histórico de eventos (17 tipos); alertas por TrustState; mock gnss-state com is_simulated=true; contratos TypeScript API</td>
+  <td>Backend existente; Fase 0 concluída</td>
+  <td>Mapa funcional; eventos visíveis; alertas a funcionar; campos GNSS futuros renderizados como "não disponível"</td>
+  <td>Dependência directa dos tipos Prisma (evitar)</td>
+</tr>
+<tr class="dec-pend">
+  <td><strong>Fase 1.5</strong><br/>Prisma GNSS</td>
+  <td>Preparar schema para os 6 novos EventTypes</td>
+  <td>Adicionar GNSS_DEGRADED, GNSS_FIX_ACQUIRED, GNSS_JAMMING_SUSPECTED, GNSS_SPOOFING_SUSPECTED, GNSS_COMM_ERROR ao enum VehicleEventType; migração Prisma; actualizar VALID_VEHICLE_EVENT_TYPES</td>
+  <td>Fase 0 concluída</td>
+  <td>Migração aplicada; backend aceita novos tipos sem erro; firmware existente não afectado</td>
+  <td>Migração em base de dados de produção; conflitos de schema</td>
+</tr>
+<tr class="dec-pend">
+  <td><strong>Fase 2</strong><br/>GNSS + Modem</td>
+  <td>Integrar AT+CGPS=1 e AT+CGNSSINFO</td>
+  <td>Criar gnss.h/gnss.cpp; AT+CGPS=1; polling AT+CGNSSINFO a cada 5s; converter knots→km/h; emitir GNSS_LOST, GNSS_RECOVERED existentes; confirmar porta NMEA (B-3)</td>
+  <td>Hardware físico disponível; Fase 1.5 concluída</td>
+  <td>Fix 3D obtido; posição enviada para backend; GNSS_LOST emitido quando fix perdido; velocidade em km/h confirmada</td>
+  <td>B-3 (NMEA); SIM não registado; antena incompatível</td>
+</tr>
+<tr class="dec-pend">
+  <td><strong>Fase 3</strong><br/>Detectores</td>
+  <td>Implementar L1–L5 e D1–D8 determinísticos</td>
+  <td>Módulo jamming_detector (L1–L5); módulo spoof_detector (D1–D8); cálculo Haversine; conversão de curso; score aggregation; thresholds definidos nesta especificação</td>
+  <td>Fase 2 concluída; dados GNSS disponíveis</td>
+  <td>Score calculado; sem falsos positivos em condução normal documentada; eventos com metadata de score</td>
+  <td>Falsos positivos em ambiente urbano; falta de dados de calibração</td>
+</tr>
+<tr class="dec-pend">
+  <td><strong>Fase 4</strong><br/>FSM GNSS</td>
+  <td>Implementar máquina de estados completa</td>
+  <td>Módulo gnss_fsm; 11 estados; transições com histerese; integração com detectores Fase 3; emissão dos 6 novos EventTypes; preservação de evidência em NVS; flag_manual_clear para recuperação de spoofing</td>
+  <td>Fase 3 concluída; Fase 1.5 concluída (novos EventTypes no Prisma)</td>
+  <td>Todas as transições testadas; JAMMING_SUSPECTED e SPOOFING_SUSPECTED emitidos correctamente; recuperação funcional</td>
+  <td>Histerese mal calibrada; edge cases de recuperação</td>
+</tr>
+<tr class="dec-pend">
+  <td><strong>Fase 5</strong><br/>Sincronização LTE</td>
+  <td>Substituir WiFi PoC por AT+HTTP* do modem</td>
+  <td>Módulo modem_sync (AT+HTTPINIT…HTTPTERM); substituir WiFi.status() por verificação de registo LTE; HTTPS em produção; APN configurável por NVS; timeout URC ajustado; URL produção</td>
+  <td>Fase 2 concluída (modem AT funcional); servidor com URL pública</td>
+  <td>Sync bem-sucedido via LTE; teste com cobertura variável; retry funcional</td>
+  <td>APN IoT incorrecto; HTTPS certificado; pico 2A modem</td>
+</tr>
+<tr class="dec-pend">
+  <td><strong>Fase 6</strong><br/>Sensores</td>
+  <td>Integrar IMU e CAN bus</td>
+  <td>MPU-6050 via I2C; L6 (acelerómetro vs GNSS); MCP2515 + SN65HVD230; leitura de PIDs OBD-II básicos (velocidade, RPM)</td>
+  <td>Componentes adquiridos; Fases 3–5 concluídas</td>
+  <td>L6 a produzir score; velocidade OBD comparável com GNSS</td>
+  <td>Compatibilidade CAN por fabricante; IMU ruído em vibração</td>
+</tr>
+<tr class="dec-pend">
+  <td><strong>Fase 7</strong><br/>TinyML</td>
+  <td>Recolher dados e treinar modelo</td>
+  <td>Recolha de ≥10k amostras por classe; treino Python + TFLite; quantização INT8; deploy LiteRT Micro no ESP32; validação accuracy ≥ 85%</td>
+  <td>Fases 2–6 concluídas (dados reais disponíveis); modelo determinístico validado</td>
+  <td>Accuracy ≥ 85% em conjunto de teste; latência &lt; 10ms na placa; sem degradação dos detectores determinísticos</td>
+  <td>Dados insuficientes; overfitting; latência excessiva</td>
+</tr>
+<tr class="dec-pend">
+  <td><strong>Fase 8</strong><br/>Validação</td>
+  <td>Testes integrados em condições reais</td>
+  <td>Testes em veículo real; cenários: normal, urbano, túnel, parque; documentar resultados; ajustar thresholds; relatório final PAP</td>
+  <td>Todas as fases anteriores concluídas ou suficientemente avançadas</td>
+  <td>Sistema funciona end-to-end; resultados documentados com evidência; PAP defensável</td>
+  <td>Tempo limitado; acesso a veículo para testes</td>
+</tr>
+</table>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<h2 id="riscos">Riscos e Bloqueadores</h2>
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<div class="section">
+<table>
+<tr><th>ID</th><th>Descrição</th><th>Impacto</th><th>Para desbloquear</th></tr>
+<tr><td><span class="tag blk">B-1</span></td><td>PDFs do manual SIMCom (AT V1.12, GNSS App Note V3.00) inacessíveis (deflate-compressed)</td><td>Médio — comandos confirmados por V1.07 disponível</td><td>Instalar poppler ou usar visualizador PDF</td></tr>
+<tr><td><span class="tag blk">B-2</span></td><td>6 novos EventTypes GNSS não estão no Prisma</td><td><strong>Crítico</strong> — bloqueia Fase 2 e envio de eventos GNSS</td><td>Migração Prisma + update telemetry-validation.ts. Prazo: antes de Fase 2.</td></tr>
+<tr><td><span class="tag blk">B-3</span></td><td>Porta NMEA virtual (AT+CGPS=1,1) não confirmada na LILYGO T-SIM7600G-H R2</td><td>Médio — D6 (SNR uniformidade) e L1 dependem desta porta</td><td>Testar com hardware físico. Alternativa: usar apenas AT+CGNSSINFO (sem SNR por SV).</td></tr>
+<tr><td><span class="tag blk">B-4</span></td><td>PlatformIO não instalado; 34 testes SW nunca executados</td><td>Alto — zero cobertura de testes da Black Box</td><td><code>pip install platformio</code> + <code>pio run -e native -t test</code></td></tr>
+<tr><td><span class="tag blk">B-5</span></td><td>Conversão knots→km/h não implementada (firmware GNSS não existe)</td><td>Crítico — se ignorado, backend rejeita velocidades acima do limite</td><td>Obrigatório em Fase 2: <code>speed_kmh = speed_knots × 1.852</code></td></tr>
+<tr><td><span class="tag blk">H-2</span></td><td>VBAT não medido sob carga</td><td>Médio — queda de tensão durante pico LTE desconhecida</td><td>Medição com multímetro durante transmissão LTE real</td></tr>
+<tr><td><span class="tag blk">H-3</span></td><td>Tensão de corte de bateria não medida</td><td>Médio — sistema pode desligar sem aviso</td><td>Medir com bateria descarregada; implementar detecção no firmware</td></tr>
+<tr><td><span class="tag blk">H-4</span></td><td>Autonomia real da bateria não medida</td><td>Baixo para PAP; alto para produção</td><td>Ciclo de carga/descarga controlado com GNSS+LTE activos</td></tr>
+<tr><td><span class="tag blk">H-5</span></td><td>CN3165 Vin máx. 6V — confirmar na revisão exacta da placa</td><td>Baixo — datasheet confirmado; variante improvável</td><td>Leitura do número de revisão na placa; comparação com datasheet</td></tr>
+</table>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<h2 id="fontes">Fontes Técnicas</h2>
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<div class="section">
+<ul class="evid">
+  <li><strong>SIMCom SIM7600 Series AT Command Manual V1.07</strong> — via ManualsLib. Comandos AT+CGPS, AT+CGNSSINFO, AT+CGNSSMODE, AT+CGPSNMEA, AT+CGPSDEL, AT+CVAUXV, AT+CVAUXS, AT+HTTPINIT..HTTPTERM confirmados.</li>
+  <li><strong>SIMCom SIM7600G-H Hardware Design Guide</strong> — requisitos de alimentação do modem (pico 2A durante LTE TX).</li>
+  <li><strong>LCSC datasheet CN3165</strong> — Vin 4.4–6.0V máx.; corrente de carga máx. 1A.</li>
+  <li><strong>Samsung SDI INR18650-30Q datasheet</strong> — 3000mAh; 15A descarga contínua; 4.2V máx.; 2.5V cutoff.</li>
+  <li><strong>Espressif ESP32-WROVER-B datasheet</strong> — 16MB Flash; 8MB PSRAM; 240MHz; consumo activo.</li>
+  <li><strong>Microchip MCP2515 datasheet</strong> — CAN controller SPI; compatível 3.3V.</li>
+  <li><strong>Texas Instruments SN65HVD230 datasheet</strong> — CAN transceiver 3.3V; 1Mbit/s; ESD integrado.</li>
+  <li><strong>NXP TJA1050T datasheet</strong> — CAN transceiver 5V; compatível automotive.</li>
+  <li><strong>firmware/src/blackbox/event.h</strong> — 17 EventTypes, 5 EventStates (inspecção directa).</li>
+  <li><strong>firmware/src/blackbox/config.h</strong> — thresholds overflow, sync intervals, limites (inspecção directa).</li>
+  <li><strong>firmware/src/main.cpp</strong> — WiFi PoC, módulos inicializados (inspecção directa).</li>
+  <li><strong>firmware/src/blackbox/sync.cpp</strong> — HTTP WiFi, 207 parsing, rate limiting (inspecção directa).</li>
+  <li><strong>backend/src/generated/prisma/enums.ts</strong> — VehicleEventType, TrustState (inspecção directa).</li>
+  <li><strong>backend/src/services/telemetry/telemetry-validation.ts</strong> — speed 0–300 km/h, timestamp windows (inspecção directa).</li>
+  <li><strong>backend/src/controllers/telemetry.controller.ts</strong> — syncEvents, 207 response structure (inspecção directa).</li>
+  <li><strong>firmware/test/test_blackbox.cpp</strong> — 34 testes SW não executados (inspecção directa, linha 8).</li>
+</ul>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<h2 id="glossario">Glossário PAP</h2>
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<div class="section">
+<table>
+<tr><th>Termo</th><th>Definição simples</th></tr>
+<tr><td>GNSS</td><td>Sistema global de navegação por satélite. Inclui GPS (EUA), GLONASS (Rússia) e BeiDou (China). Permite calcular a posição de um receptor em qualquer ponto do globo.</td></tr>
+<tr><td>Jamming</td><td>Interferência intencional (ou acidental) no sinal GNSS por rádio. O receptor deixa de conseguir encontrar satélites suficientes para calcular a posição. Jammer é o dispositivo que emite essa interferência.</td></tr>
+<tr><td>Spoofing</td><td>Falsificação de sinal GNSS. Em vez de bloquear o sinal, o atacante envia sinais falsos que fazem o receptor "pensar" que está noutro lugar. Mais sofisticado e mais difícil de detectar que o jamming.</td></tr>
+<tr><td>AT Commands</td><td>Linguagem de comandos usada para controlar módems de comunicação (como o SIM7600G-H). Cada comando começa com "AT". Por exemplo, "AT+CGPS=1" activa o sistema GNSS do modem.</td></tr>
+<tr><td>FSM (Máquina de Estados)</td><td>Sistema que descreve os diferentes "estados" em que algo pode estar e as regras de transição entre eles. A FSM GNSS do SentriX define estados como "Fix 3D", "GNSS Perdido" ou "Suspeita de Interferência".</td></tr>
+<tr><td>Black Box</td><td>Componente do firmware que guarda todos os eventos de segurança de forma robusta, mesmo sem ligação à internet, mesmo em caso de falha de energia. Semelhante à caixa negra de um avião.</td></tr>
+<tr><td>LTE / 4G</td><td>Tecnologia de comunicação móvel de 4ª geração. Permite ao SentriX enviar dados de localização e eventos para o servidor através da rede de telemóvel, sem necessitar de WiFi.</td></tr>
+<tr><td>ESP32</td><td>Microcontrolador desenvolvido pela Espressif Systems. Funciona como o "cérebro" do SentriX, processando dados do modem, tomando decisões e gerindo a Black Box.</td></tr>
+<tr><td>SIM7600G-H</td><td>Modem desenvolvido pela SIMCom que combina comunicação LTE (4G) e GNSS numa única pastilha. Permite ao SentriX tanto receber sinais de satélite como enviar dados para o servidor.</td></tr>
+<tr><td>LittleFS</td><td>Sistema de ficheiros resistente a falhas de energia, executado na memória Flash do ESP32. Garante que os eventos guardados não ficam corrompidos se a alimentação falhar durante uma escrita.</td></tr>
+<tr><td>NVS (Non-Volatile Storage)</td><td>Área de memória Flash do ESP32 que mantém os dados mesmo sem alimentação. Usada para guardar configurações e contadores críticos.</td></tr>
+<tr><td>CRC32</td><td>Algoritmo matemático que calcula uma "impressão digital" de um ficheiro. Permite detectar se os dados foram corrompidos (por falha de energia, erro de memória, etc.).</td></tr>
+<tr><td>HDOP</td><td>Horizontal Dilution of Precision. Mede a qualidade geométrica dos satélites visíveis. Valor baixo (1–2) = boa precisão; valor alto (&gt;5) = geometria desfavorável, posição menos precisa.</td></tr>
+<tr><td>SNR / C/N0</td><td>Signal-to-Noise Ratio / Carrier-to-Noise density. Mede a qualidade do sinal de cada satélite em dBHz. Valores &gt;30 dBHz são normais; &lt;20 dBHz indica sinal muito fraco (possível interferência).</td></tr>
+<tr><td>Prisma</td><td>ORM (Object-Relational Mapper) usado no backend do SentriX para gerir a base de dados PostgreSQL. Define os tipos de dados e gera código TypeScript automaticamente.</td></tr>
+<tr><td>TinyML</td><td>Machine Learning "minúsculo" executado directamente no microcontrolador (ESP32), sem precisar de ligação à internet. Permite classificar padrões nos dados de sensores em tempo real.</td></tr>
+<tr><td>LiteRT Micro</td><td>Anteriormente TensorFlow Lite Micro. Runtime de inferência de Machine Learning desenvolvido pela Google para microcontroladores com poucos recursos (como o ESP32).</td></tr>
+<tr><td>PAP</td><td>Prova de Aptidão Profissional. Projecto final do Curso Profissional que demonstra as competências adquiridas ao longo do curso. O SentriX é o projecto PAP deste aluno.</td></tr>
+<tr><td>207 Multi-Status</td><td>Código de resposta HTTP usado pelo backend do SentriX quando processa um lote de eventos. Permite indicar, para cada evento individualmente, se foi inserido, era duplicado, inválido ou demasiado antigo.</td></tr>
+<tr><td>Bearer Token</td><td>Credencial de autenticação enviada no cabeçalho HTTP. O firmware do SentriX inclui um token único por dispositivo para provar ao servidor que é um dispositivo legítimo.</td></tr>
+</table>
+</div>
+
+</div><!-- container fim parte 3 -->
+
+</div><!-- container -->
+</body>
+</html>

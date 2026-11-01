@@ -1,0 +1,11 @@
+# PlatformIO — artefactos de compilação e dependências
+.pio/
+
+# Runtime e testes — sistema de ficheiros gerado em execução
+test_lfs/
+
+# Logs de compilação
+*.log
+
+# Backups temporários criados durante desenvolvimento
+*.bak_*

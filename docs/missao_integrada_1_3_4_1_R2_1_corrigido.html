@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SentriX — Correcção Técnica R2.2</title>
+<style>
+:root {
+  --bg: #0d1117; --bg2: #161b22; --bg3: #21262d; --border: #30363d;
+  --fg: #e6edf3; --fg2: #8b949e; --fg3: #6e7681;
+  --accent: #58a6ff; --green: #3fb950; --yellow: #d29922;
+  --red: #f85149; --orange: #e3864a; --purple: #bc8cff;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  font-size: 14px; line-height: 1.6;
+  padding: max(16px, env(safe-area-inset-left,0px)) max(16px, env(safe-area-inset-right,0px));
+  padding-top: 24px; padding-bottom: 60px;
+}
+.container { max-width: 1100px; margin: 0 auto; }
+h1 { font-size: 1.7em; font-weight: 700; margin-bottom: 6px; text-wrap: balance; }
+h2 { font-size: 1.2em; font-weight: 600; color: var(--accent); margin: 28px 0 10px; border-bottom: 1px solid var(--border); padding-bottom: 6px; text-wrap: balance; }
+h3 { font-size: 1em; font-weight: 600; margin: 18px 0 7px; }
+h4 { font-size: 0.9em; font-weight: 600; color: var(--fg2); margin: 12px 0 5px; }
+p { margin-bottom: 9px; }
+code { font-family: 'Cascadia Code','SF Mono',Consolas,monospace; font-size: 0.83em; background: var(--bg3); padding: 1px 5px; border-radius: 3px; color: #79c0ff; }
+pre { background: var(--bg3); border: 1px solid var(--border); border-radius: 7px; padding: 12px 15px; overflow-x: auto; margin: 10px 0; }
+pre code { background: none; padding: 0; font-size: 0.8em; color: #e6edf3; }
+.meta { color: var(--fg2); font-size: 0.82em; margin-bottom: 20px; }
+.badge { display: inline-block; padding: 2px 9px; border-radius: 11px; font-size: 0.72em; font-weight: 700; margin-right: 5px; letter-spacing: 0.02em; }
+.badge.corr { background: #3b2a18; color: var(--orange); }
+.badge.new { background: #6e40c9; color: #fff; }
+.toc { background: var(--bg2); border: 1px solid var(--border); border-radius: 9px; padding: 16px 20px; margin: 18px 0 28px; }
+.toc h3 { margin-top: 0; color: var(--fg2); font-size: 0.8em; text-transform: uppercase; letter-spacing: 0.05em; }
+.toc ol { padding-left: 18px; columns: 2; column-gap: 28px; }
+.toc li { margin-bottom: 3px; font-size: 0.85em; }
+.toc a { color: var(--accent); text-decoration: none; }
+.section { background: var(--bg2); border: 1px solid var(--border); border-radius: 9px; padding: 18px 22px; margin-bottom: 18px; }
+.sn { display: inline-block; background: var(--bg3); border: 1px solid var(--border); border-radius: 5px; padding: 1px 7px; font-size: 0.72em; font-weight: 700; color: var(--accent); margin-right: 7px; font-family: monospace; }
+.tag { display: inline-block; padding: 1px 6px; border-radius: 9px; font-size: 0.7em; font-weight: 700; margin: 0 2px; vertical-align: middle; }
+.tag.ok   { background: #1a3b2a; color: var(--green);  border: 1px solid #3fb95026; }
+.tag.inf  { background: #2a2318; color: var(--yellow); border: 1px solid #d2992226; }
+.tag.prop { background: #1a2a3b; color: var(--accent);  border: 1px solid #58a6ff26; }
+.tag.rej  { background: #3b1a1a; color: var(--red);    border: 1px solid #f8514926; }
+.tag.pend { background: #2a1a3b; color: var(--purple); border: 1px solid #bc8cff26; }
+.tag.corr { background: #3b2a18; color: var(--orange); border: 1px solid #e3864a26; }
+table { width: 100%; border-collapse: collapse; font-size: 0.81em; margin: 10px 0; }
+th { background: var(--bg3); color: var(--fg2); font-weight: 600; padding: 7px 9px; text-align: left; border: 1px solid var(--border); font-size: 0.78em; letter-spacing: 0.03em; }
+td { padding: 6px 9px; border: 1px solid var(--border); vertical-align: top; }
+tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
+.alert { border-left: 3px solid; padding: 9px 13px; border-radius: 0 6px 6px 0; margin: 10px 0; font-size: 0.85em; }
+.alert.warn  { border-color: var(--yellow); background: rgba(210,153,34,0.07); }
+.alert.err   { border-color: var(--red);    background: rgba(248,81,73,0.07); }
+.alert.info  { border-color: var(--accent); background: rgba(88,166,255,0.07); }
+.alert.ok    { border-color: var(--green);  background: rgba(63,185,80,0.07); }
+.alert.fix   { border-color: var(--orange); background: rgba(227,134,74,0.07); }
+.formula { background: var(--bg3); border: 1px solid var(--border); border-left: 3px solid var(--purple); padding: 9px 14px; border-radius: 0 7px 7px 0; margin: 9px 0; font-family: monospace; font-size: 0.82em; white-space: pre-wrap; }
+/* Decision table colours */
+.dec-ok   { background: rgba(63,185,80,0.06); }
+.dec-pend { background: rgba(188,140,255,0.06); }
+.dec-rej  { background: rgba(248,81,73,0.06); }
+td.label-ok   { color: var(--green);  font-weight: 700; font-size: 0.8em; }
+td.label-pend { color: var(--purple); font-weight: 700; font-size: 0.8em; }
+td.label-rej  { color: var(--red);    font-weight: 700; font-size: 0.8em; }
+.budget-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 11px; margin: 14px 0; }
+.bcard { background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; padding: 13px; }
+.bcard.min { border-top: 2px solid var(--green); }
+.bcard.rec { border-top: 2px solid var(--accent); }
+.bcard.adv { border-top: 2px solid var(--orange); }
+.btot { font-size: 1.35em; font-weight: 700; margin: 7px 0 3px; }
+.btot.g { color: var(--green); }
+.btot.b { color: var(--accent); }
+.btot.o { color: var(--orange); }
+@media (max-width:700px) { .toc ol, .budget-grid { columns: 1; grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="container">
+
+<span class="badge corr">CORRECÇÃO R2.2</span>
+<span class="badge new">AUDITORIA TÉCNICA</span>
+<h1>SentriX — Documento Técnico Corrigido</h1>
+<div class="meta">
+  31/10/2026 &nbsp;|&nbsp; Substitui parcialmente Missão 1.3.4.1+R2.1 &nbsp;|&nbsp;
+  Âmbito: CAN, alimentação, AT commands, D1–D8, L1–L6, FSM, TinyML, orçamentos, contrato GNSS, tabela de decisões
+</div>
+
+<div class="alert warn">
+  <strong>Metodologia:</strong> Este documento audita as afirmações do relatório anterior. Cada item é classificado como CONFIRMADO NO CÓDIGO / CONFIRMADO DOCUMENTALMENTE / INFERIDO / PROPOSTO / REJEITADO. Nenhum resultado de teste é inventado. Nenhuma funcionalidade é assumida como implementada por existir um plano.
+</div>
+
+<div class="toc">
+  <h3>Índice</h3>
+  <ol>
+    <li><a href="#c1">C1 — Comandos AT SIM7600 (HTTP)</a></li>
+    <li><a href="#c2">C2 — Alimentação, Bateria e Protecção</a></li>
+    <li><a href="#c3">C3 — CAN Bus — Correcção de Arquitectura</a></li>
+    <li><a href="#c4">C4 — Detectores D1–D8 Revistos</a></li>
+    <li><a href="#c5">C5 — Camadas L1–L6 Revistas</a></li>
+    <li><a href="#c6">C6 — FSM GNSS — Correcções</a></li>
+    <li><a href="#c7">C7 — TinyML — Correcção de Afirmações</a></li>
+    <li><a href="#c8">C8 — Contrato GNSS Backend / Frontend</a></li>
+    <li><a href="#c9">C9 — Componentes e Orçamentos Revistos</a></li>
+    <li><a href="#c10">C10 — Tabela de Decisões</a></li>
+  </ol>
+</div>
+
+<!-- ══════════════════════════════════════════ C1 ══════════════════════════════════════════ -->
+<div class="section" id="c1">
+<h2><span class="sn">C1</span> Comandos AT SIM7600 — HTTP/HTTPS para Sync</h2>
+
+<div class="alert err"><strong>Erro no relatório anterior:</strong> O relatório anterior não especificava os comandos AT de HTTP para a transição de sync.cpp de WiFi para LTE. O campo "AT+SAPBR" é dos módulos SIM800/SIM900 e NÃO funciona no SIM7600G-H.</div>
+
+<h3>Fluxo HTTP POST confirmado para SIM7600G-H</h3>
+<p>Fonte: SIM7500/SIM7600/SIM7800 HTTP AT Command Manual V1.00 (Waveshare/SIMCom). <span class="tag ok">CONFIRMADO DOCUMENTALMENTE</span></p>
+
+<pre><code>// 1. Verificar estado rede
+AT+CGREG?          → esperar +CGREG: 0,1 ou 0,5 (registado)
+AT+CGDCONT=1,"IP","<apn>"   // configurar PDP context
+
+// 2. Activar serviço HTTP
+AT+HTTPINIT        → OK
+
+// 3. Configurar pedido
+AT+HTTPPARA="CID",1          → OK
+AT+HTTPPARA="URL","http://192.168.1.100:3000/api/telemetry/sync-events"
+AT+HTTPPARA="CONTENT","application/json"
+
+// 4. Carregar payload (POST body)
+AT+HTTPDATA=<length_bytes>,<timeout_ms>
+→ módulo responde DOWNLOAD
+→ enviar JSON bytes
+→ esperar OK
+
+// 5. Executar POST
+AT+HTTPACTION=1    → +HTTPACTION: 1,<http_status>,<data_len>
+                    // status 207 = Multi-Status esperado
+
+// 6. Ler resposta
+AT+HTTPREAD        → +HTTPREAD: <len>\r\n<body>
+
+// 7. Terminar
+AT+HTTPTERM        → OK</code></pre>
+
+<div class="alert warn"><strong>HTTPS:</strong> Para HTTPS o fluxo usa AT+CHTTPSSTART / AT+CHTTPSOPSE / AT+CHTTPSSEND / AT+CHTTPSRECV / AT+CHTTPSCLSE. Não equivale a HTTPINIT. Backend local em 192.168.1.100 usa HTTP, produção requererá HTTPS — dois fluxos AT diferentes a implementar.</div>
+
+<h3>Nota sobre compatibilidade SIM800</h3>
+<p>Existe documento SIMCom "SIM7500/SIM7600 Compatibility With SIM800 HTTP ATC V1.00" que mapeia alguns comandos AT+SAPBR do SIM800 para SIM7600. Esta compatibilidade é <span class="tag pend">PENDENTE DE VERIFICAÇÃO</span> na placa real — não assumir que funciona sem teste.</p>
+</div>
+
+<!-- ══════════════════════════════════════════ C2 ══════════════════════════════════════════ -->
+<div class="section" id="c2">
+<h2><span class="sn">C2</span> Alimentação, Bateria e Protecção Eléctrica</h2>
+
+<div class="alert err"><strong>Erro no relatório anterior:</strong> O relatório anterior não identificou o limite de tensão de entrada do CN3165, tornando a arquitectura de alimentação veicular incompleta.</div>
+
+<h3>CN3165 — Limites Confirmados</h3>
+<table>
+<tr><th>Parâmetro</th><th>Valor</th><th>Evidência</th><th>Impacto</th></tr>
+<tr><td>Tensão de entrada (Vin)</td><td><strong>4.4V – 6.0V</strong></td><td><span class="tag ok">CONFIRMADO</span> LCSC + chipdip datasheet</td><td>Veículo 12V–14V NÃO compatível sem step-down</td></tr>
+<tr><td>Corrente de carga máx.</td><td>1A (ajustável por resistor ext.)</td><td><span class="tag ok">CONFIRMADO</span> datasheet</td><td>Anterior relatório indicava 500mA — incorrecto</td></tr>
+<tr><td>Tensão de carga final</td><td>4.2V ± 1% (Li-Ion)</td><td><span class="tag ok">CONFIRMADO</span> datasheet</td><td>Compatível com células 18650 padrão</td></tr>
+<tr><td>Tensão de corte (H-3)</td><td>~3.0V (típico CN3165)</td><td><span class="tag inf">INFERIDO</span> família CN316x — não medido na placa</td><td>H-3 ainda pendente de medição</td></tr>
+</table>
+
+<h3>Arquitectura de Alimentação Corrigida</h3>
+
+<table>
+<tr><th>Cenário</th><th>Cadeia de alimentação</th><th>Componente extra</th><th>Estado</th></tr>
+<tr><td>USB-C (bancada / desenvolvimento)</td><td>USB 5V → CN3165 → 18650 + LilyGO</td><td>Nenhum</td><td><span class="tag ok">COMPATÍVEL</span></td></tr>
+<tr><td>Bateria 18650 sozinha</td><td>18650 3.6V → LilyGO 3.3V reg interno</td><td>Nenhum</td><td><span class="tag ok">COMPATÍVEL</span></td></tr>
+<tr><td>Veículo 12V (painel/OBD)</td><td>12V → converter 5V → USB-C LilyGO</td><td><strong>Step-down 12V→5V obrigatório</strong></td><td><span class="tag corr">CORRECÇÃO</span></td></tr>
+<tr><td>Veículo 24V (camioneta)</td><td>24V → converter 5V → USB-C LilyGO</td><td><strong>Step-down 24V→5V obrigatório</strong></td><td><span class="tag pend">NÃO TESTADO</span></td></tr>
+</table>
+
+<h3>Step-Down Recomendado (12V→5V)</h3>
+<table>
+<tr><th>Componente</th><th>Vin</th><th>Vout</th><th>Iout máx.</th><th>Preço EU</th><th>Nota</th></tr>
+<tr><td>Módulo MP1584 (genérico)</td><td>4.5–28V</td><td>0.8–20V (ajustável)</td><td>3A</td><td>€1–€3</td><td>Ajustar para 5V antes de ligar</td></tr>
+<tr><td>LM2596S-5.0 (chip)</td><td>4.5–40V</td><td>5V fixo</td><td>3A</td><td>€0.50–€1.50</td><td>Requer indutor + condensadores externos</td></tr>
+<tr><td>Módulo DROK mini buck</td><td>6.5–32V</td><td>1.25–32V</td><td>3A</td><td>€3–€6</td><td>Display, mais simples de configurar</td></tr>
+</table>
+
+<h3>Pico de Corrente SIM7600G-H</h3>
+<p>Peak LTE TX: até <strong>2A a 3.8V</strong> <span class="tag inf">INFERIDO</span> (Cirkit Designer recomenda 2A; SIMCom Hardware Design recomenda decoupling de pelo menos 100µF + 100nF próximos do módulo). Bateria Samsung INR18650-30Q (15A cont.) é adequada. Alimentação por USB sem bateria (<500mA USB2, <900mA USB3) é INSUFICIENTE para picos LTE.</p>
+
+<div class="alert ok"><strong>Conclusão:</strong> Para uso em bancada/desenvolvimento, USB-C + 18650 é suficiente. Para instalação veicular, é obrigatório um step-down 12V→5V antes do LilyGO R2. Isto não estava explícito no relatório anterior.</div>
+</div>
+
+<!-- ══════════════════════════════════════════ C3 ══════════════════════════════════════════ -->
+<div class="section" id="c3">
+<h2><span class="sn">C3</span> CAN Bus — Correcção de Arquitectura</h2>
+
+<div class="alert err"><strong>Erros no relatório anterior:</strong> (1) MCP2551 é obsoleto (substituído por MCP2561/MCP2562). (2) TJA1050 é transceiver, não controller — falta o MCP2515 SPI controller. (3) Tensão TJA1050: 4.5–5.5V supply, enquanto ESP32 é 3.3V — compatibilidade de sinal precisa de esclarecimento.</div>
+
+<h3>Pilha CAN Correcta para ESP32</h3>
+<table>
+<tr><th>Papel</th><th>Componente correcto</th><th>Interface com ESP32</th><th>Tensão supply</th><th>Preço EU</th></tr>
+<tr><td>CAN Controller</td><td><strong>MCP2515</strong> (Microchip)</td><td>SPI (até 10 MHz)</td><td>2.7–5.5V</td><td>€1.50–€3.50</td></tr>
+<tr><td>CAN Transceiver</td><td><strong>TJA1050T</strong> (NXP) — <em>ou SN65HVD230</em></td><td>RX/TX TTL</td><td>TJA1050: 4.5–5.5V; SN65HVD230: 3.3V</td><td>€0.80–€2</td></tr>
+<tr><td>Módulo combinado</td><td>MCP2515+TJA1050 (módulo SPI, genérico)</td><td>SPI</td><td>5V supply, 3.3V tolerante (alguns módulos)</td><td>€2–€5</td></tr>
+</table>
+
+<div class="alert warn"><strong>Compatibilidade 3.3V / 5V:</strong> O TJA1050T tem IO tolerantes a 3.3V no pino TX (ESP32 → TJA1050) mas o output CANH/CANL é diferencial (até 3.5V pico), não afectado pela tensão de supply. O RX (TJA1050 → ESP32) pode chegar a 5V se o supply do TJA1050 for 5V — verificar tolerância do pino ESP32 (normalmente 3.6V max). <strong>Alternativa segura: SN65HVD230 (3.3V supply)</strong>, sem necessidade de level shifter.</div>
+
+<p>A arquitectura CAN foi classificada como Grupo 4 (futuro) — correcto. Não há firmware CAN. Os componentes acima substituem as referências incorrectas do relatório anterior.</p>
+</div>
+
+<!-- ══════════════════════════════════════════ C4 ══════════════════════════════════════════ -->
+<div class="section" id="c4">
+<h2><span class="sn">C4</span> Detectores D1–D8 — Revisão e Rejeições</h2>
+
+<h3>D5 — REJEITADO conforme definição original</h3>
+<div class="alert err">
+<strong>Motivo:</strong> AT+CGNSSINFO retorna <em>uma única posição fundida</em> (GPS+GLONASS+BeiDou combinados) mais contagens de satélites por constelação. NÃO retorna posições separadas por constelação. A definição original "|\,pos_GPS – pos_GLONASS\,| > 100m" pressupõe dois fixes independentes que o SIM7600G-H não fornece.<br><br>
+<strong>D5 reformulado (aceitável):</strong> SE GPS_SVs = 0 E GLONASS_SVs = 0 E BEIDOU_SVs > 0, o fix depende exclusivamente de BeiDou → aumenta vulnerabilidade a spoofing regional. Contribuição para score: +1 (fraco, não é inconsistência espacial). Isto é diferente da D5 original e deve ser tratado como indicador separado.
+</div>
+
+<h3>D3 — CONDICIONADO (requer qualificação de velocidade)</h3>
+<div class="alert fix">
+<strong>Problema:</strong> "|Δcourse|/Δt > 90°/s" sem condição de velocidade produz falsos positivos em manobras legítimas a baixa velocidade (estacionamento, rotundas). A condição só é válida se speed_kmh > 30.<br><br>
+<strong>D3 corrigido:</strong> <code>speed_kmh &gt; 30 AND |Δcourse|/Δt &gt; 90°/s → anomalia de trajectória</code>. Peso: +1 (limitado sem IMU).
+</div>
+
+<h3>D1 — Clarificação de Fonte de Dados</h3>
+<div class="alert info">
+D1 compara velocidade reportada (AT+CGNSSINFO, campo speed em NODOS convertido) com deslocamento calculado (|Δpos|/Δt). Ambos vêm do mesmo modem — se houver spoofing, ambos podem ser falsificados de forma consistente. D1 é mais eficaz para detectar inconsistências de implementação do spoofer do que spoofing sofisticado. Peso mantido em +2 mas com esta ressalva documentada.
+</div>
+
+<h3>Tabela D1–D8 Revista</h3>
+<table>
+<tr><th>ID</th><th>Indicador</th><th>Threshold Correcto</th><th>Peso</th><th>Decisão</th><th>Justificação</th></tr>
+<tr><td>D1</td><td>Speed reportada vs. Δpos/Δt</td><td>|v_gnss_kmh – (|Δpos|/Δt)×3.6| > 50 km/h em 3 amostras consecutivas</td><td>+2</td><td><span class="tag pend">PENDENTE</span></td><td>Limitado se spoofer sincroniza ambos os campos</td></tr>
+<tr><td>D2</td><td>Salto de posição</td><td>|Δpos| > 1.1 × (83.33 m/s × Δt_s). Exemplo 5s: >458m</td><td>+2</td><td><span class="tag prop">APROVADO</span></td><td>Mais viável; fórmula corrigida em R2.1</td></tr>
+<tr><td>D3</td><td>Variação de curso implausível</td><td>speed_kmh > 30 AND |Δcourse|/Δt > 90°/s</td><td>+1</td><td><span class="tag corr">CONDICIONADO</span></td><td>Falsos positivos a baixa velocidade sem condição de speed</td></tr>
+<tr><td>D4</td><td>Inconsistência temporal UTC</td><td>UTC_gnss recua >5s OU avança >60s vs RTC</td><td>+2</td><td><span class="tag prop">APROVADO</span></td><td>Eficaz; requer RTC fiável (DS3231 recomendado)</td></tr>
+<tr><td>D5 original</td><td>|pos_GPS – pos_GLONASS| > 100m</td><td>N/A</td><td>—</td><td><span class="tag rej">REJEITADO</span></td><td>SIM7600G-H não fornece posições por constelação</td></tr>
+<tr><td>D5 rev.</td><td>Fix de constelação única (só BeiDou ou só GPS)</td><td>GPS_SVs=0 AND GLONASS_SVs=0 AND BEIDOU_SVs>0</td><td>+1</td><td><span class="tag prop">PROPOSTO</span></td><td>Indicador fraco; substitui D5 original</td></tr>
+<tr><td>D6</td><td>SNR uniformidade (GSV)</td><td>snr_stddev < 1.0 dBHz AND snr_avg > 45 dBHz</td><td>+2</td><td><span class="tag pend">PENDENTE</span></td><td>Depende de porta NMEA (B-3 não confirmada)</td></tr>
+<tr><td>D7</td><td>Ignição OFF, speed > 20 km/h</td><td>ignition=OFF AND speed_kmh > 20 por >30s</td><td>+1</td><td><span class="tag prop">APROVADO</span></td><td>Simples; baixa cobertura mas sem falsos positivos óbvios</td></tr>
+<tr><td>D8</td><td>Persistência do score</td><td>score > 0 durante >60s → multiplicador 1.2×</td><td>×1.2</td><td><span class="tag prop">APROVADO</span></td><td>Lógica de janela deslizante válida</td></tr>
+</table>
+
+<div class="alert info"><strong>Score máximo efectivo (sem IMU, sem D5 original, D3 condicionado):</strong> D1(2) + D2(2) + D3(1) + D4(2) + D5rev(1) + D6(2) + D7(1) = 11 × 1.2 = 13.2. Threshold SPOOFING_SUSPECTED ≥ 8 permanece válido.</div>
+</div>
+
+<!-- ══════════════════════════════════════════ C5 ══════════════════════════════════════════ -->
+<div class="section" id="c5">
+<h2><span class="sn">C5</span> Camadas de Jamming L1–L6 — Revisão</h2>
+
+<h3>L5 — REMOVIDA conforme definição original</h3>
+<div class="alert err">
+<strong>Motivo:</strong> "ignição=ON, speed_kmh &lt; 1 por >120s" descreve um veículo parado (semáforo, trânsito, parque de estacionamento). Esta condição ocorre centenas de vezes por dia em uso normal. Contribuição ao score de jamming: irrelevante e geradora de ruído.<br><br>
+<strong>Substituição (L5 rev.):</strong> SE ignição=ON E speed_kmh = 0 E GNSS_LOST (sem fix) E HDOP >10 → sinal de jamming potencial. Isto combina ausência de fix com veículo em marcha, o que é mais discriminativo.
+</div>
+
+<h3>L6 — REMOVIDA da arquitectura actual</h3>
+<div class="alert fix">
+L6 ("IMU: aceleração sem movimento GNSS") depende de IMU do Grupo 3, que não existe. Não deve figurar na arquitectura actual. Mantida como "extensão futura com IMU".
+</div>
+
+<h3>Tabela L1–L6 Revista</h3>
+<table>
+<tr><th>Camada</th><th>Condição</th><th>Score</th><th>Decisão</th></tr>
+<tr><td>L1 — SNR global</td><td>snr_avg &lt; 20 dBHz durante 10s consecutivos</td><td>+3</td><td><span class="tag prop">APROVADA</span></td></tr>
+<tr><td>L1b — SNR parcial</td><td>snr_avg &lt; 25 dBHz durante 5s</td><td>+1</td><td><span class="tag prop">APROVADA</span></td></tr>
+<tr><td>L2 — Fix perdido</td><td>sem fix durante 30s após fix anterior confirmado</td><td>+3</td><td><span class="tag prop">APROVADA</span></td></tr>
+<tr><td>L3 — Queda de SVs</td><td>sats_used cai >50% em &lt;10s</td><td>+2</td><td><span class="tag prop">APROVADA</span></td></tr>
+<tr><td>L4 — HDOP degradado</td><td>HDOP > 5.0 AND sats_used &lt; 4 durante 20s</td><td>+2</td><td><span class="tag prop">APROVADA</span></td></tr>
+<tr><td>L5 original</td><td>ignição=ON, speed &lt; 1 por 120s</td><td>—</td><td><span class="tag rej">REMOVIDA</span></td></tr>
+<tr><td>L5 rev.</td><td>ignição=ON AND speed=0 AND GNSS_LOST AND HDOP>10</td><td>+1</td><td><span class="tag prop">PROPOSTA</span></td></tr>
+<tr><td>L6 (futuro IMU)</td><td>IMU detecta aceleração, GNSS sem movimento</td><td>+3</td><td><span class="tag pend">FUTURO — depende Grupo 3</span></td></tr>
+</table>
+
+<div class="formula">
+Score jamming (actual, sem IMU):
+  max = L1(3) + L1b(1) + L2(3) + L3(2) + L4(2) + L5rev(1) = 12
+  threshold JAMMING_SUSPECTED: score >= 6
+  threshold evento crítico:    score >= 9
+</div>
+</div>
+
+<!-- ══════════════════════════════════════════ C6 ══════════════════════════════════════════ -->
+<div class="section" id="c6">
+<h2><span class="sn">C6</span> FSM GNSS — Correcções</h2>
+
+<h3>Problemas Identificados no Relatório Anterior</h3>
+<ul style="padding-left:18px;font-size:0.88em;line-height:1.8">
+  <li><strong>SPOOFING_SUSPECTED → AT+CGPSDEL (cold start)</strong>: Em spoofing activo, o sinal falso continua presente após cold start. AT+CGPSDEL limpa o fix guardado mas o modem vai re-adquirir o sinal spoofeado imediatamente. Cold start não é uma estratégia de mitigação eficaz contra spoofing activo.</li>
+  <li><strong>COMM_ERROR → OFF após 3 retries</strong>: Entrar em OFF implica não ter nenhum dado GNSS. Melhor: entrar em DEGRADED com polling reduzido e continuar a tentar recuperar.</li>
+  <li><strong>ACQUIRING → GNSS_LOST após 300s</strong>: 5 minutos é demasiado longo para um estado transitório sem fix. Ambiente interior ou com obstrução pode não ter fix mas não é LOST. Renomear condição ou separar "nunca teve fix" de "perdeu fix que tinha".</li>
+</ul>
+
+<h3>Transições Corrigidas</h3>
+<table>
+<tr><th>Transição Anterior</th><th>Problema</th><th>Correcção</th></tr>
+<tr><td>SPOOFING_SUSPECTED → AT+CGPSDEL → ACQUIRING</td><td>Cold start ineficaz contra spoofing activo</td><td>SPOOFING_SUSPECTED: manter estado, aumentar polling, emitir evento crítico, NÃO fazer cold start automático. Cold start só por comando manual/operador.</td></tr>
+<tr><td>COMM_ERROR (3 retries) → OFF</td><td>OFF perde toda a monitorização</td><td>COMM_ERROR (3 retries) → DEGRADED com timeout 60s + retry periódico. Emitir GNSS_COMM_ERROR (crítico). Só ir a OFF por comando explícito.</td></tr>
+<tr><td>ACQUIRING → GNSS_LOST após 300s</td><td>"Nunca teve fix" ≠ "perdeu fix"</td><td>ACQUIRING → NO_FIX_TIMEOUT após 300s (sub-estado de ACQUIRING). Separar de GNSS_LOST que se aplica a fix perdido após ter estado em FIX_2D/3D.</td></tr>
+<tr><td>DEGRADED → FIX_3D (qualidade recuperada)</td><td>Salto directo sem condição de tempo</td><td>Exigir qualidade recuperada (HDOP≤3 e snr_avg≥25) por pelo menos 3 amostras consecutivas antes de transitar para FIX_3D.</td></tr>
+</table>
+
+<h3>Condição de Recuperação de JAMMING_SUSPECTED</h3>
+<div class="formula">
+Recuperação de JAMMING_SUSPECTED:
+  Condição: score_jamming &lt; 3 durante 60s consecutivos
+         AND fix válido (mode=2 ou 3)
+         AND sats_used >= 4
+  → transição para FIX_3D (ou FIX_2D conforme mode)
+  → emitir GNSS_RECOVERED (evento existente, type=1)
+
+Condição de recuperação de SPOOFING_SUSPECTED:
+  Não existe recuperação automática.
+  Requer: score_spoof &lt; 2 durante 120s consecutivos
+        AND confirmação manual/operador (flag NVS)
+  → transição para ACQUIRING (novo ciclo de aquisição)
+  → NÃO fazer AT+CGPSDEL automaticamente
+</div>
+</div>
+
+<!-- ══════════════════════════════════════════ C7 ══════════════════════════════════════════ -->
+<div class="section" id="c7">
+<h2><span class="sn">C7</span> TinyML — Correcção de Afirmações</h2>
+
+<div class="alert err"><strong>Erros no relatório anterior:</strong> (1) Afirmações de desempenho sem dados de treino. (2) Não distinguia arquitectura de modelo (o que se propõe) de modelo treinado (o que não existe). (3) Implicava que o modelo podia distinguir 7 classes sem especificar os dados necessários para o treino.</div>
+
+<h3>O que existe vs. o que é proposta</h3>
+<table>
+<tr><th>Item</th><th>Estado Real</th><th>Evidência</th></tr>
+<tr><td>Runtime LiteRT Micro no ESP32-WROVER-B</td><td>Viável <span class="tag inf">INFERIDO</span></td><td>Espressif suporta oficialmente LiteRT Micro; PSRAM disponível</td></tr>
+<tr><td>Modelo MLP INT8 treinado</td><td><span class="tag rej">NÃO EXISTE</span></td><td>Sem dados reais de GNSS do hardware; sem ambiente de treino</td></tr>
+<tr><td>Tempo de inferência &lt;5–10ms</td><td><span class="tag inf">INFERIDO</span> — não medido</td><td>Estimativa para MLP 32→16 em ESP32 a 240MHz; sem benchmark</td></tr>
+<tr><td>Precisão de classificação</td><td><span class="tag rej">NÃO PODE SER AFIRMADA</span></td><td>Sem dados de treino, qualquer percentagem seria inventada</td></tr>
+<tr><td>12 features definidas</td><td>Proposta válida <span class="tag prop">PROPOSTO</span></td><td>Todas as features derivam de dados disponíveis do SIM7600G-H</td></tr>
+<tr><td>7 classes definidas</td><td>Proposta válida <span class="tag prop">PROPOSTO</span></td><td>Classes alinhadas com estados FSM; coerência interna</td></tr>
+</table>
+
+<h3>O que é necessário para implementar TinyML</h3>
+<ol style="padding-left:18px;font-size:0.88em;line-height:1.9">
+  <li>Recolher dados reais do hardware com firmware modem+GNSS em funcionamento (Fase 1 do plano)</li>
+  <li>Etiquetar dados: condições normais, ambientes de sinal degradado, testes de simulação de jamming</li>
+  <li>Treinar modelo MLP em Python (TensorFlow/Keras), converter para TFLite, quantizar para INT8</li>
+  <li>Validar inferência no ESP32-WROVER-B com dados reais</li>
+  <li>Calibrar thresholds de decisão com dados do veículo alvo</li>
+</ol>
+
+<div class="alert info"><strong>Papel correcto do TinyML na arquitectura actual:</strong> É uma camada de reforço futura, não um componente da arquitectura mínima viável. A avaliação de segurança deve funcionar com score determinístico (D2, D4, D6, L1–L4) mesmo sem TinyML implementado. Esta é a decisão estratégica correcta: manter capacidade de avaliação mesmo com GNSS degradado — e isso pode ser feito sem ML.</div>
+</div>
+
+<!-- ══════════════════════════════════════════ C8 ══════════════════════════════════════════ -->
+<div class="section" id="c8">
+<h2><span class="sn">C8</span> Contrato GNSS — Backend e Frontend</h2>
+
+<div class="alert err"><strong>Problema no relatório anterior:</strong> Não distinguia estado actual (tempo real) de eventos históricos (log). O endpoint POST /api/telemetry/sync-events só suporta eventos históricos. Um dashboard que mostre "estado GNSS actual" requer uma fonte de dados diferente.</div>
+
+<h3>Dois Tipos de Dados GNSS</h3>
+<table>
+<tr><th>Tipo</th><th>Natureza</th><th>Endpoint actual</th><th>O que falta</th></tr>
+<tr><td><strong>Eventos históricos</strong></td><td>Log imutável de eventos discretos (GNSS_LOST, GNSS_JAMMING_SUSPECTED, etc.)</td><td><code>POST /api/telemetry/sync-events</code> — <span class="tag ok">EXISTE</span></td><td>Adicionar 6 novos EventTypes ao Prisma (B-2)</td></tr>
+<tr><td><strong>Estado actual</strong></td><td>Estado FSM corrente, posição actual, scores em tempo real</td><td>NÃO EXISTE</td><td>Novo endpoint ou WebSocket necessário para dashboard</td></tr>
+</table>
+
+<h3>Proposta de Contrato — Evento GNSS (payload metadata)</h3>
+<p>A aplicar quando os 6 novos EventTypes forem adicionados ao Prisma. <span class="tag prop">PROPOSTO</span></p>
+<pre><code>// TypeScript — metadados para eventos GNSS
+interface GnssEventMetadata {
+  // Posição (obrigatório se disponível)
+  lat: number | null;      // graus decimais WGS84, null se sem fix
+  lon: number | null;
+  alt: number | null;      // metros
+  speed_kmh: number | null; // JÁ convertido (nodos × 1.852); nunca enviar nodos
+  course: number | null;    // 0–359 graus
+  fix_type: 0 | 2 | 3;    // 0=sem fix, 2=2D, 3=3D
+
+  // Qualidade
+  sats_used: number;       // GPS+GLONASS+BeiDou usados
+  hdop: number | null;
+
+  // Diagnóstico (opcionais — presentes se disponíveis)
+  snr_avg?: number;        // dBHz médio (requer porta NMEA GSV — B-3)
+  jam_score?: number;      // 0–12 (score L1–L5rev)
+  spoof_score?: number;    // 0–11 (score D1–D8 revistos)
+  fsm_state?: string;      // estado FSM no momento do evento
+}</code></pre>
+
+<h3>Proposta de Contrato — Estado Actual (novo endpoint)</h3>
+<p><span class="tag prop">PROPOSTO</span> — requer implementação futura</p>
+<pre><code>// GET /api/devices/:deviceId/gnss-state
+// Retorna estado actual (não histórico)
+interface GnssCurrentState {
+  deviceId: string;
+  lastUpdateMs: number;      // timestamp Unix ms
+  fsm_state: GnssFsmState;   // enum: OFF|STARTING|ACQUIRING|FIX_2D|FIX_3D|DEGRADED|...
+  lat: number | null;
+  lon: number | null;
+  fix_type: 0 | 2 | 3;
+  sats_used: number;
+  hdop: number | null;
+  speed_kmh: number | null;
+  jam_score: number;         // 0–12
+  spoof_score: number;       // 0–11
+  threat_level: 'NONE' | 'DEGRADED' | 'JAMMING_SUSPECTED' | 'SPOOFING_SUSPECTED';
+}</code></pre>
+
+<h3>Decisão Frontend 03/11/2026 — Clarificada</h3>
+<table>
+<tr><th>Feature</th><th>Bloqueador</th><th>Pode iniciar?</th></tr>
+<tr><td>Dashboard de eventos históricos (lista de alertas)</td><td>B-2 (6 novos EventTypes)</td><td>Sim, com 17 tipos actuais; novos tipos adicionados quando B-2 resolvido</td></tr>
+<tr><td>Mapa com trajectória histórica</td><td>Campos lat/lon no metadata de evento</td><td>Sim, se metadata definido acima for adoptado</td></tr>
+<tr><td>Dashboard estado GNSS em tempo real</td><td>Endpoint GET gnss-state não existe</td><td>Não — requer novo endpoint backend</td></tr>
+<tr><td>Alertas de jamming/spoofing em tempo real</td><td>Endpoint estado + firmware GNSS</td><td>Não — firmware modem/GNSS não existe ainda</td></tr>
+</table>
+</div>
+
+<!-- ══════════════════════════════════════════ C9 ══════════════════════════════════════════ -->
+<div class="section" id="c9">
+<h2><span class="sn">C9</span> Componentes e Orçamentos Revistos</h2>
+
+<div class="alert fix"><strong>Correcções ao relatório anterior:</strong> (1) Preço LilyGO R2 subestimado: €39–45 é preço AliExpress/LilyGO store com 3–5 semanas de espera; distribuidores EU (Tinytronics, Openelab) vendem a €55–85. (2) MCP2551 obsoleto removido. (3) Step-down 12V→5V adicionado como componente obrigatório para uso veicular.</div>
+
+<h3>Componentes — Categoria Indispensável (Protótipo Mínimo)</h3>
+<table>
+<tr><th>Componente</th><th>Modelo</th><th>Preço EU (dist.)</th><th>Preço AliExpress</th><th>Fornecedor EU</th></tr>
+<tr><td>Placa principal</td><td>LILYGO T-SIM7600G-H R2</td><td>€55–€85</td><td>€35–€45 (3–5 sem.)</td><td>Tinytronics.nl / Openelab.io</td></tr>
+<tr><td>Antena GNSS activa SMA</td><td>Genérica 1575MHz / Taoglas FXP73</td><td>€5–€18</td><td>€2–€6</td><td>Mouser.de / Farnell</td></tr>
+<tr><td>Antena LTE SMA</td><td>Genérica 700–2700MHz</td><td>€4–€10</td><td>€2–€5</td><td>AliExpress / Tinytronics</td></tr>
+<tr><td>18650 Samsung INR18650-30Q</td><td>3000mAh, 15A</td><td>€4–€11</td><td>€2–€4 (qualidade variável)</td><td>Nkon.nl / Bürklin.de</td></tr>
+<tr><td>SIM IoT M2M</td><td>NOS/MEO/Vodafone (pré-pago ou M2M)</td><td>€5–€15 activação</td><td>—</td><td>Operador PT</td></tr>
+</table>
+
+<h3>Componentes — Categoria Opcional (Protótipo Funcional)</h3>
+<table>
+<tr><th>Componente</th><th>Função</th><th>Preço EU</th><th>Nota</th></tr>
+<tr><td>Step-down 12V→5V (MP1584 módulo)</td><td><strong>Obrigatório</strong> para uso veicular</td><td>€1–€3</td><td>Ajustar para 5.0V antes de ligar</td></tr>
+<tr><td>MPU-6050 GY-521 módulo</td><td>IMU (D3, D7, L6)</td><td>€3–€8</td><td>Protótipo apenas; SMD em PCB custom</td></tr>
+<tr><td>DS3231 RTC módulo I2C</td><td>Validação UTC (D4)</td><td>€2–€5</td><td>Supera imprecisão RTC ESP32</td></tr>
+<tr><td>Módulo microSD SPI</td><td>Log expandido</td><td>€1–€3</td><td>—</td></tr>
+<tr><td>MicroSD 8 GB consumer</td><td>Armazenamento log</td><td>€3–€6</td><td>Industrial (Swissbit): €15–€30</td></tr>
+<tr><td>SMAJ5.0A TVS (pack 10)</td><td>Protecção ESD GPIO/alimentação</td><td>€1–€2</td><td>—</td></tr>
+<tr><td>100nF cerâmico + 100µF electrolítico</td><td>Desacoplamento pico LTE</td><td>€0.50</td><td>Perto dos conectores alimentação</td></tr>
+</table>
+
+<h3>Componentes — Categoria Futura (Roadmap)</h3>
+<table>
+<tr><th>Componente</th><th>Preço EU</th><th>Dependência</th></tr>
+<tr><td>MCP2515 CAN controller (SPI)</td><td>€1.50–€3.50</td><td>Firmware CAN (não existe)</td></tr>
+<tr><td>TJA1050T transceiver <em>ou</em> SN65HVD230 (3.3V)</td><td>€0.80–€2</td><td>CAN — futuro</td></tr>
+<tr><td>Conector OBD-II J1962 fêmea</td><td>€3–€7</td><td>CAN — futuro</td></tr>
+<tr><td>Invólucro ABS IP54 (~100×60×25mm)</td><td>€8–€20</td><td>Produção</td></tr>
+</table>
+
+<h3>Orçamentos Revistos</h3>
+<div class="budget-grid">
+  <div class="bcard min">
+    <h4>Mínimo — Bancada/Dev</h4>
+    <p style="font-size:0.78em;color:var(--fg2)">Placa EU + antenas + bateria + SIM. Sem step-down (USB).</p>
+    <div class="btot g">€68–€120</div>
+    <p style="font-size:0.74em;color:var(--fg3)">LilyGO (€55–85) + antenas (€9–28) + 18650 (€4–11)</p>
+  </div>
+  <div class="bcard rec">
+    <h4>Recomendado — Protótipo</h4>
+    <p style="font-size:0.78em;color:var(--fg2)">Mínimo + IMU + RTC + microSD + step-down + protecções.</p>
+    <div class="btot b">€80–€145</div>
+    <p style="font-size:0.74em;color:var(--fg3)">+ step-down (€2) + IMU (€5) + RTC (€3) + SD (€5) + TVS (€2)</p>
+  </div>
+  <div class="bcard adv">
+    <h4>Avançado — Pré-Produção</h4>
+    <p style="font-size:0.78em;color:var(--fg2)">Recomendado + CAN + invólucro + microSD industrial.</p>
+    <div class="btot o">€100–€185</div>
+    <p style="font-size:0.74em;color:var(--fg3)">+ CAN (€5) + OBD-II (€6) + enclosure (€12) + SD industrial (€20)</p>
+  </div>
+</div>
+
+<p style="font-size:0.8em;color:var(--fg3);margin-top:8px">Preços indicativos EU (distribuidores), Out-2026. Não incluem SIM (subscrição variável) nem IVA. Verificar disponibilidade antes de qualquer aquisição. Regra absoluta em vigor: não comprar componentes.</p>
+</div>
+
+<!-- ══════════════════════════════════════════ C10 ══════════════════════════════════════════ -->
+<div class="section" id="c10">
+<h2><span class="sn">C10</span> Tabela de Decisões — Aprovado / Pendente / Rejeitado</h2>
+
+<h3>Legenda</h3>
+<p style="font-size:0.83em">
+  <span class="tag prop">APROVADO</span> — pode avançar para implementação &nbsp;
+  <span class="tag pend">PENDENTE</span> — requer evidência adicional antes de implementar &nbsp;
+  <span class="tag rej">REJEITADO</span> — não implementar conforme proposto
+</p>
+
+<table>
+<tr>
+  <th style="width:26%">Item</th>
+  <th style="width:11%">Categoria</th>
+  <th style="width:11%">Decisão</th>
+  <th>Motivo / Condição para desbloquear</th>
+</tr>
+
+<!-- === FIRMWARE / HARDWARE === -->
+<tr><td colspan="4" style="background:var(--bg3);color:var(--fg2);font-size:0.78em;font-weight:700;letter-spacing:0.04em">FIRMWARE — BLACK BOX (EXISTENTE)</td></tr>
+<tr class="dec-ok"><td>event_store, overflow, sync, identity</td><td>Firmware</td><td class="label-ok">APROVADO</td><td>Confirmado no código; fixes P0–P3 aplicados</td></tr>
+<tr class="dec-ok"><td>LittleFS + CRC32 + write-rename atómico</td><td>Firmware</td><td class="label-ok">APROVADO</td><td>Confirmado no código (storage.h/cpp)</td></tr>
+<tr class="dec-ok"><td>17 EventTypes actuais</td><td>Firmware/Backend</td><td class="label-ok">APROVADO</td><td>Confirmado em event.h e Prisma enum</td></tr>
+<tr class="dec-ok"><td>POST /api/telemetry/sync-events (207)</td><td>Backend</td><td class="label-ok">APROVADO</td><td>Confirmado no código; 207 parsing completo</td></tr>
+
+<!-- === GNSS === -->
+<tr><td colspan="4" style="background:var(--bg3);color:var(--fg2);font-size:0.78em;font-weight:700;letter-spacing:0.04em">GNSS — COMANDOS AT</td></tr>
+<tr class="dec-ok"><td>AT+CGPS=1 (activar GNSS)</td><td>AT command</td><td class="label-ok">APROVADO</td><td>Confirmado ManualsLib AT V1.07</td></tr>
+<tr class="dec-ok"><td>AT+CGNSSINFO (posição + SVs + DOP)</td><td>AT command</td><td class="label-ok">APROVADO</td><td>Confirmado; speed em NODOS — converter ×1.852</td></tr>
+<tr class="dec-ok"><td>AT+CGNSSMODE (selecção constelações)</td><td>AT command</td><td class="label-ok">APROVADO</td><td>Confirmado AT V1.07</td></tr>
+<tr class="dec-ok"><td>AT+CVAUXV=3050 + AT+CVAUXS=1 (antena activa)</td><td>AT command</td><td class="label-ok">APROVADO</td><td>Confirmado AT V1.07</td></tr>
+<tr class="dec-pend"><td>AT+CGPS=1,1 + porta NMEA virtual</td><td>AT command</td><td class="label-pend">PENDENTE</td><td>Porta virtual não testada na placa LILYGO R2 (B-3)</td></tr>
+<tr class="dec-pend"><td>AT+HTTPINIT / HTTPPARA / HTTPACTION=1 (sync LTE)</td><td>AT command</td><td class="label-pend">PENDENTE</td><td>Confirmado documentalmente; não testado na placa (B-4)</td></tr>
+<tr class="dec-rej"><td>AT+CGNSSPWR=1 / AT+CGPSPWR=1</td><td>AT command</td><td class="label-rej">REJEITADO</td><td>Não existe em SIM7600; válido apenas SIM808/SIM908</td></tr>
+<tr class="dec-rej"><td>AT+SAPBR para HTTP (SIM800 style)</td><td>AT command</td><td class="label-rej">REJEITADO</td><td>SIM800 legacy; usar AT+HTTPINIT para SIM7600</td></tr>
+
+<!-- === DETECÇÃO === -->
+<tr><td colspan="4" style="background:var(--bg3);color:var(--fg2);font-size:0.78em;font-weight:700;letter-spacing:0.04em">DETECÇÃO — JAMMING E SPOOFING</td></tr>
+<tr class="dec-ok"><td>D2 — salto de posição (fórmula corrigida R2.1)</td><td>Detector</td><td class="label-ok">APROVADO</td><td>Fórmula: |Δpos| > 1.1×83.33m/s×Δt_s</td></tr>
+<tr class="dec-ok"><td>D4 — inconsistência temporal UTC</td><td>Detector</td><td class="label-ok">APROVADO</td><td>Requer RTC fiável; DS3231 recomendado</td></tr>
+<tr class="dec-ok"><td>D7 — ignição OFF com speed GNSS &gt;20 km/h</td><td>Detector</td><td class="label-ok">APROVADO</td><td>Simples; sem falsos positivos óbvios</td></tr>
+<tr class="dec-ok"><td>D8 — persistência score (janela 60s)</td><td>Detector</td><td class="label-ok">APROVADO</td><td>Lógica válida independente de outros detectores</td></tr>
+<tr class="dec-ok"><td>L1/L1b — queda SNR médio</td><td>Jamming</td><td class="label-ok">APROVADO</td><td>Fonte: AT+CGNSSINFO ou GSV; indicador primário</td></tr>
+<tr class="dec-ok"><td>L2 — fix perdido após fix anterior</td><td>Jamming</td><td class="label-ok">APROVADO</td><td>Condição clara e sem ambiguidade</td></tr>
+<tr class="dec-ok"><td>L3 — queda súbita de SVs</td><td>Jamming</td><td class="label-ok">APROVADO</td><td>AT+CGNSSINFO fornece contagem por constelação</td></tr>
+<tr class="dec-ok"><td>L4 — HDOP degradado com poucos SVs</td><td>Jamming</td><td class="label-ok">APROVADO</td><td>Combinação HDOP+SVs mais discriminativa que cada um sozinho</td></tr>
+<tr class="dec-pend"><td>D1 — velocidade reportada vs. calculada</td><td>Detector</td><td class="label-pend">PENDENTE</td><td>Ambos os campos vêm do mesmo modem; eficácia limitada contra spoofing consistente</td></tr>
+<tr class="dec-pend"><td>D3 — variação de curso (versão condicionada)</td><td>Detector</td><td class="label-pend">PENDENTE</td><td>Válido apenas com speed_kmh &gt;30; calibrar threshold</td></tr>
+<tr class="dec-pend"><td>D6 — SNR uniformidade (GSV)</td><td>Detector</td><td class="label-pend">PENDENTE</td><td>Requer porta NMEA GSV (B-3 não confirmada)</td></tr>
+<tr class="dec-pend"><td>D5 rev. — fix constelação única</td><td>Detector</td><td class="label-pend">PENDENTE</td><td>Indicador fraco; substitui D5 original</td></tr>
+<tr class="dec-pend"><td>L5 rev. — ignição+speed=0+GNSS_LOST+HDOP&gt;10</td><td>Jamming</td><td class="label-pend">PENDENTE</td><td>Melhor que L5 original mas requer calibração de HDOP</td></tr>
+<tr class="dec-rej"><td>D5 original — |pos_GPS – pos_GLONASS| &gt;100m</td><td>Detector</td><td class="label-rej">REJEITADO</td><td>SIM7600G-H não fornece posições por constelação</td></tr>
+<tr class="dec-rej"><td>L5 original — ignição=ON, speed&lt;1 por 120s</td><td>Jamming</td><td class="label-rej">REJEITADO</td><td>Ocorre em condução normal; contribuição de ruído</td></tr>
+<tr class="dec-rej"><td>L6 actual — IMU sem hardware IMU</td><td>Jamming</td><td class="label-rej">REJEITADO (actual)</td><td>IMU Grupo 3 não adquirido; mover para roadmap</td></tr>
+
+<!-- === TINYML === -->
+<tr><td colspan="4" style="background:var(--bg3);color:var(--fg2);font-size:0.78em;font-weight:700;letter-spacing:0.04em">TINYML</td></tr>
+<tr class="dec-ok"><td>LiteRT Micro viável no ESP32-WROVER-B</td><td>TinyML</td><td class="label-ok">APROVADO</td><td>Espressif suporte oficial; PSRAM 8MB disponível</td></tr>
+<tr class="dec-ok"><td>12 features definidas (derivadas de GNSS+ignição)</td><td>TinyML</td><td class="label-ok">APROVADO</td><td>Todas deriváveis de dados SIM7600G-H disponíveis</td></tr>
+<tr class="dec-ok"><td>TinyML como camada de reforço (não decisor único)</td><td>TinyML</td><td class="label-ok">APROVADO</td><td>Decisão estratégica correcta</td></tr>
+<tr class="dec-pend"><td>Arquitectura MLP INT8 32→16 neurons</td><td>TinyML</td><td class="label-pend">PENDENTE</td><td>Proposta razoável; validar após recolha de dados reais</td></tr>
+<tr class="dec-rej"><td>Afirmações de precisão sem dados de treino</td><td>TinyML</td><td class="label-rej">REJEITADO</td><td>Sem dados rotulados de jamming/spoofing real; qualquer % é especulação</td></tr>
+<tr class="dec-rej"><td>TinyML como componente da arquitectura mínima viável</td><td>TinyML</td><td class="label-rej">REJEITADO</td><td>Score determinístico deve funcionar sem ML</td></tr>
+
+<!-- === HARDWARE === -->
+<tr><td colspan="4" style="background:var(--bg3);color:var(--fg2);font-size:0.78em;font-weight:700;letter-spacing:0.04em">HARDWARE E ALIMENTAÇÃO</td></tr>
+<tr class="dec-ok"><td>CN3165 como carregador (H-1 resolvido)</td><td>Hardware</td><td class="label-ok">APROVADO</td><td>Confirmado GitHub LilyGO T-SIM7600X</td></tr>
+<tr class="dec-ok"><td>Samsung INR18650-30Q para pico LTE 2A</td><td>Hardware</td><td class="label-ok">APROVADO</td><td>15A de descarga contínua &gt;&gt; 2A necessário</td></tr>
+<tr class="dec-ok"><td>Step-down 12V→5V obrigatório para uso veicular</td><td>Hardware</td><td class="label-ok">APROVADO</td><td>CN3165 aceita máx. 6V; veículo fornece 12–14V</td></tr>
+<tr class="dec-ok"><td>SN65HVD230 ou TJA1050T+level-shifter para CAN</td><td>Hardware</td><td class="label-ok">APROVADO</td><td>SN65HVD230 preferido (3.3V directo); CAN é roadmap</td></tr>
+<tr class="dec-pend"><td>VBAT e tensão de corte medidos (H-2, H-3)</td><td>Hardware</td><td class="label-pend">PENDENTE</td><td>Requer alimentação da placa e multímetro</td></tr>
+<tr class="dec-rej"><td>MCP2551 como transceiver CAN</td><td>Hardware</td><td class="label-rej">REJEITADO</td><td>Obsoleto (DIP); substituir por TJA1050T ou SN65HVD230</td></tr>
+<tr class="dec-rej"><td>CN3165 com entrada directa 12V veicular</td><td>Hardware</td><td class="label-rej">REJEITADO</td><td>Vin máx. 6V; 12V danificaria o IC</td></tr>
+
+<!-- === BACKEND / CONTRATO === -->
+<tr><td colspan="4" style="background:var(--bg3);color:var(--fg2);font-size:0.78em;font-weight:700;letter-spacing:0.04em">BACKEND E CONTRATO FRONTEND</td></tr>
+<tr class="dec-ok"><td>metadata GNSS (lat/lon/speed_kmh/fix_type/hdop)</td><td>Contrato</td><td class="label-ok">APROVADO</td><td>Definição C8; speed_kmh sempre em km/h — nunca nodos</td></tr>
+<tr class="dec-pend"><td>6 novos EventTypes (B-2) no Prisma</td><td>Backend</td><td class="label-pend">PENDENTE</td><td>Requer alteração Prisma schema + validação; urgente para 03/11</td></tr>
+<tr class="dec-pend"><td>GET /api/devices/:id/gnss-state (estado actual)</td><td>Backend</td><td class="label-pend">PENDENTE</td><td>Não existe; necessário para dashboard tempo real</td></tr>
+<tr class="dec-rej"><td>Speed em nodos no payload de evento</td><td>Contrato</td><td class="label-rej">REJEITADO</td><td>Backend valida 0–300 km/h; firmware DEVE converter antes de enviar</td></tr>
+</table>
+
+<!-- Estratégia SentriX -->
+<div style="background:var(--bg3);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;padding:14px 18px;margin-top:20px">
+  <h3 style="color:var(--accent);margin-top:0">Decisão Estratégica — Diferencial SentriX</h3>
+  <p style="font-size:0.88em">O diferencial é manter avaliação de segurança mesmo quando o GNSS está degradado, bloqueado ou suspeito. Isto implica:</p>
+  <ul style="font-size:0.87em;padding-left:18px;line-height:1.9;margin-top:8px">
+    <li>Score determinístico (D2, D4, D7, D8, L1–L4) funciona <strong>independentemente de fix válido</strong> — L1, L2, L3 funcionam exactamente quando não há fix.</li>
+    <li>TinyML é uma camada opcional futura — o sistema <strong>não depende de ML treinado</strong> para emitir alertas.</li>
+    <li>FSM com estados JAMMING_SUSPECTED e SPOOFING_SUSPECTED mantém contexto de ameaça <strong>mesmo sem posição válida</strong>.</li>
+    <li>Black Box (event_store) garante que alertas críticos são persistidos e sincronizados quando LTE recuperar — <strong>não se perde evidência</strong> por perda de conectividade simultânea com jamming.</li>
+    <li>A separação evento histórico / estado actual (C8) permite que o dashboard mostre <strong>o que aconteceu</strong> (log) e <strong>o que está a acontecer</strong> (estado), dois modos de uso distintos.</li>
+  </ul>
+</div>
+
+<div style="margin-top:18px;padding:12px 16px;background:var(--bg2);border:1px solid var(--border);border-radius:7px;font-size:0.78em;color:var(--fg3)">
+  Documento de correcção técnica — SentriX R2.2 &nbsp;|&nbsp; 31/10/2026<br>
+  Substitui parcialmente: Missão Integrada 1.3.4.1+R2.1 (ficheiro: missao_integrada_1_3_4_1_R2_1.html)<br>
+  Fontes: código firmware SENTRIX/, ManualsLib SIMCom AT V1.07, SIM7500/7600 HTTP AT Manual V1.00 (Waveshare), LCSC CN3165 datasheet, GitHub LilyGO T-SIM7600X
+</div>
+</div>
+
+</div><!-- /container -->
+</body>
+</html>

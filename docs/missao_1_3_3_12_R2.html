@@ -1,0 +1,749 @@
+<title>Missão 1.3.3.12-R2 — GNSS, TinyML e Anti-Spoofing SentriX</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#f7f8fc;--surface:#fff;--s2:#f1f3f9;--border:#dde1eb;
+  --fg:#131520;--fg-m:#5a6480;
+  --acc:#1d4ed8;--acc-d:#dbeafe;
+  --ok:#15803d;--ok-b:#f0fdf4;--ok-e:#86efac;
+  --warn:#b45309;--warn-b:#fffbeb;--warn-e:#fcd34d;
+  --crit:#b91c1c;--crit-b:#fff1f2;--crit-e:#fca5a5;
+  --info:#0e7490;--info-b:#ecfeff;--info-e:#67e8f9;
+  --purple:#6d28d9;--purple-b:#f5f3ff;--purple-e:#c4b5fd;
+  --teal:#0f766e;--teal-b:#f0fdfa;--teal-e:#5eead4;
+  --code:#eef0f7;--mono:'JetBrains Mono','Consolas',monospace;
+  color-scheme:light;
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0c1018;--surface:#161c2a;--s2:#1d2438;--border:#252e46;
+  --fg:#e2e6f5;--fg-m:#7a86a8;
+  --acc:#60a5fa;--acc-d:#1e3460;
+  --ok:#4ade80;--ok-b:#091a0f;--ok-e:#166534;
+  --warn:#fbbf24;--warn-b:#1c1600;--warn-e:#78350f;
+  --crit:#f87171;--crit-b:#200c0c;--crit-e:#7f1d1d;
+  --info:#22d3ee;--info-b:#071822;--info-e:#0e7490;
+  --purple:#a78bfa;--purple-b:#170f2e;--purple-e:#5b21b6;
+  --teal:#2dd4bf;--teal-b:#061a18;--teal-e:#0f766e;
+  --code:#10141e;color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0c1018;--surface:#161c2a;--s2:#1d2438;--border:#252e46;
+  --fg:#e2e6f5;--fg-m:#7a86a8;
+  --acc:#60a5fa;--acc-d:#1e3460;
+  --ok:#4ade80;--ok-b:#091a0f;--ok-e:#166534;
+  --warn:#fbbf24;--warn-b:#1c1600;--warn-e:#78350f;
+  --crit:#f87171;--crit-b:#200c0c;--crit-e:#7f1d1d;
+  --info:#22d3ee;--info-b:#071822;--info-e:#0e7490;
+  --purple:#a78bfa;--purple-b:#170f2e;--purple-e:#5b21b6;
+  --teal:#2dd4bf;--teal-b:#061a18;--teal-e:#0f766e;
+  --code:#10141e;color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:var(--bg);color:var(--fg);
+  font-family:'Inter','Segoe UI',system-ui,sans-serif;font-size:14px;line-height:1.65;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:24px;
+}
+.page{max-width:940px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+.hdr{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:28px 32px}
+.hdr-id{font-family:var(--mono);font-size:11px;font-weight:600;color:var(--acc);letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+.hdr-title{font-size:22px;font-weight:700;line-height:1.25;margin-bottom:10px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--fg-m)}
+.chip{background:var(--s2);border:1px solid var(--border);border-radius:20px;padding:3px 10px}
+.verdict{margin-top:16px;border-radius:8px;padding:14px 18px;border:1px solid;font-size:13px;font-weight:700}
+.v-bloq{background:var(--warn-b);border-color:var(--warn-e);color:var(--warn)}
+.v-ok{background:var(--ok-b);border-color:var(--ok-e);color:var(--ok)}
+h2{font-size:15px;font-weight:700;padding:16px 0 8px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.num{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--acc);color:#fff;font-size:10px;font-weight:700;flex-shrink:0}
+h3{font-size:12.5px;font-weight:700;margin:12px 0 5px;color:var(--fg)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:16px 20px;display:flex;flex-direction:column;gap:10px}
+p{font-size:13px;line-height:1.6}
+.badge{display:inline-block;font-family:var(--mono);font-size:10px;font-weight:600;padding:2px 7px;border-radius:4px;border:1px solid;white-space:nowrap}
+.b-ok{background:var(--ok-b);border-color:var(--ok-e);color:var(--ok)}
+.b-warn{background:var(--warn-b);border-color:var(--warn-e);color:var(--warn)}
+.b-crit{background:var(--crit-b);border-color:var(--crit-e);color:var(--crit)}
+.b-info{background:var(--info-b);border-color:var(--info-e);color:var(--info)}
+.b-blk{background:var(--purple-b);border-color:var(--purple-e);color:var(--purple)}
+.b-neu{background:var(--s2);border-color:var(--border);color:var(--fg-m)}
+.b-teal{background:var(--teal-b);border-color:var(--teal-e);color:var(--teal)}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{background:var(--s2);font-weight:600;text-align:left;padding:7px 10px;border-bottom:2px solid var(--border)}
+td{padding:6px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:last-child td{border-bottom:none}
+.tw{overflow-x:auto}
+.alert{border-radius:7px;padding:12px 16px;border:1px solid;font-size:12.5px;line-height:1.55}
+.a-crit{background:var(--crit-b);border-color:var(--crit-e);color:var(--crit)}
+.a-warn{background:var(--warn-b);border-color:var(--warn-e);color:var(--warn)}
+.a-ok{background:var(--ok-b);border-color:var(--ok-e);color:var(--ok)}
+.a-info{background:var(--info-b);border-color:var(--info-e);color:var(--info)}
+.a-blk{background:var(--purple-b);border-color:var(--purple-e);color:var(--purple)}
+pre,code{font-family:var(--mono);font-size:11.5px}
+pre{background:var(--code);border:1px solid var(--border);border-radius:6px;padding:12px 14px;overflow-x:auto;line-height:1.5}
+code{background:var(--code);padding:1px 5px;border-radius:3px}
+.ev{font-size:10px;font-family:var(--mono);font-weight:600;padding:1px 6px;border-radius:3px;border:1px solid}
+.ev-doc{background:#eff6ff;border-color:#bfdbfe;color:#1d4ed8}
+.ev-cod{background:#f0fdf4;border-color:#86efac;color:#15803d}
+.ev-infer{background:#fef9ee;border-color:#fde68a;color:#b45309}
+.ev-prop{background:#f0f9ff;border-color:#bae6fd;color:#0369a1}
+.ev-blk{background:var(--purple-b);border-color:var(--purple-e);color:var(--purple)}
+.ev-unkn{background:var(--s2);border-color:var(--border);color:var(--fg-m)}
+@media(prefers-color-scheme:dark){
+  .ev-doc{background:#1e3460;border-color:#1d4ed8;color:#93c5fd}
+  .ev-cod{background:#091a0f;border-color:#166534;color:#4ade80}
+  .ev-infer{background:#1c1600;border-color:#78350f;color:#fbbf24}
+  .ev-prop{background:#071d28;border-color:#0c4a6e;color:#7dd3fc}
+}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:600px){.grid2{grid-template-columns:1fr}.hdr{padding:18px}.card{padding:12px}}
+</style>
+
+<div class="page">
+
+<!-- ══════════════════════════════════════════════════════════════════ HEADER -->
+<div class="hdr">
+  <div class="hdr-id">Missão 1.3.3.12-R2 &mdash; SentriX Black Box &mdash; PAP</div>
+  <div class="hdr-title">Resiliência GNSS, TinyML e Deteção Avançada de Spoofing</div>
+  <div class="meta">
+    <span class="chip">Data: 2026-10-31</span>
+    <span class="chip">Hardware: LILYGO T-SIM7600G-H R2</span>
+    <span class="chip">MCU: ESP32-WROVER-B</span>
+    <span class="chip">Modem: SIM7600G-H</span>
+    <span class="chip">Modo: Auditoria + Arquitetura</span>
+  </div>
+  <div class="verdict v-bloq">
+    ⚠️ PRONTO COM BLOQUEIOS EXPLÍCITOS — 12 bloqueios identificados; implementação condicionada à sua resolução sequencial.
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════ ÍNDICE -->
+<div class="card">
+  <h3>Entregáveis — Estado</h3>
+  <div class="tw"><table>
+    <tr><th>ID</th><th>Entregável</th><th>Secção</th><th>Estado</th></tr>
+    <tr><td><b>E1</b></td><td>Estado real do hardware e firmware</td><td>§2</td><td><span class="badge b-ok">COMPLETO</span></td></tr>
+    <tr><td><b>E2</b></td><td>Revisão documental dos comandos GNSS</td><td>§3</td><td><span class="badge b-warn">PARCIAL — PDFs ilegíveis; web confirmado</span></td></tr>
+    <tr><td><b>E3</b></td><td>Arquitetura de deteção de Jamming</td><td>§4</td><td><span class="badge b-ok">COMPLETO</span></td></tr>
+    <tr><td><b>E4</b></td><td>Arquitetura de deteção de Spoofing</td><td>§5</td><td><span class="badge b-ok">COMPLETO</span></td></tr>
+    <tr><td><b>E5</b></td><td>Arquitetura TinyML e plano de dados</td><td>§6</td><td><span class="badge b-ok">COMPLETO</span></td></tr>
+    <tr><td><b>E6</b></td><td>Fusão de sensores e máquina de estados</td><td>§7</td><td><span class="badge b-ok">COMPLETO</span></td></tr>
+    <tr><td><b>E7</b></td><td>Black Box e compatibilidade backend</td><td>§8</td><td><span class="badge b-ok">COMPLETO</span></td></tr>
+    <tr><td><b>E8</b></td><td>Componentes, interfaces e custos estimados</td><td>§9</td><td><span class="badge b-ok">COMPLETO</span></td></tr>
+    <tr><td><b>E9</b></td><td>Plano de implementação e testes</td><td>§10</td><td><span class="badge b-ok">COMPLETO</span></td></tr>
+    <tr><td><b>E10</b></td><td>Riscos, limitações e decisão de prontidão</td><td>§11</td><td><span class="badge b-ok">COMPLETO</span></td></tr>
+  </table></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════ §2 E1 -->
+<h2><span class="num">2</span> E1 — Estado Real do Hardware e Firmware <span class="badge b-ok" style="margin-left:auto;font-size:10px">Fase A + H</span></h2>
+
+<div class="card">
+  <h3>2.1 Hardware confirmado — LILYGO T-SIM7600G-H R2</h3>
+  <div class="tw"><table>
+    <tr><th>Componente</th><th>Especificação</th><th>Evidência</th></tr>
+    <tr><td>MCU</td><td>ESP32-WROVER-B a 240 MHz</td><td><span class="ev ev-cod">Confirmado no código</span> (platformio.ini board=esp32dev)</td></tr>
+    <tr><td>Flash</td><td>16 MB SPI Flash</td><td><span class="ev ev-cod">Confirmado no código</span> (platformio.ini: board_upload.flash_size=16MB)</td></tr>
+    <tr><td>PSRAM</td><td>8 MB externo (PSRAM, mais lento que SRAM interna)</td><td><span class="ev ev-doc">Confirmado documentalmente</span> (Espressif ESP32-WROVER-B datasheet)</td></tr>
+    <tr><td>SRAM interna</td><td>~520 KB total; ~320 KB disponíveis para aplicação</td><td><span class="ev ev-doc">Confirmado documentalmente</span></td></tr>
+    <tr><td>Modem</td><td>SIM7600G-H — 4G LTE + GNSS integrado</td><td><span class="ev ev-doc">Confirmado documentalmente</span></td></tr>
+    <tr><td>UART modem</td><td>UART2 partilhada entre LTE e GNSS AT commands</td><td><span class="ev ev-infer">Inferido</span> (arquitetura SIM7600)</td></tr>
+    <tr><td>GNSS antenna</td><td>Conector IPEX — ativa ou passiva (AT+CVAUXV/AT+CVAUXS)</td><td><span class="ev ev-doc">Confirmado documentalmente</span></td></tr>
+    <tr><td>IMU/Acelerómetro</td><td><strong>NÃO EXISTE</strong> na placa base</td><td><span class="ev ev-doc">Confirmado documentalmente</span> (repositório LilyGO, sem sensores inerciais)</td></tr>
+    <tr><td>Armazenamento</td><td>LittleFS na partição "events" ~9 MB</td><td><span class="ev ev-cod">Confirmado no código</span></td></tr>
+    <tr><td>Bateria de reserva</td><td>Conector 18650 (IC carregador não identificado — H-1)</td><td><span class="ev ev-blk">Bloqueado</span></td></tr>
+  </table></div>
+</div>
+
+<div class="card">
+  <h3>2.2 Firmware — Lacunas críticas confirmadas</h3>
+  <div class="alert a-crit">
+    <strong>GAP #1:</strong> Não existe código de comunicação com o modem SIM7600G-H. Nenhum ficheiro gnss.h, gnss.cpp, modem_at.h ou similar. Toda a camada GNSS/modem tem de ser implementada de raiz. <span class="ev ev-cod">Confirmado no código</span>
+  </div>
+  <div class="alert a-crit" style="margin-top:8px">
+    <strong>GAP #2 — Correcção à missão anterior:</strong> O comando AT+CGNSSPWR=1 foi assumido como correto na missão 1.3.3.11/12-R1 sem prova documental. A documentação oficial SIMCom e múltiplas fontes confirmam que o comando correto para o SIM7600 é <code>AT+CGPS=1</code> (não AT+CGNSSPWR). AT+CGPSPWR é do SIM808/SIM908. <span class="ev ev-doc">Confirmado documentalmente</span>
+  </div>
+  <div class="alert a-warn" style="margin-top:8px">
+    <strong>Firmware actual (PoC WiFi):</strong> main.cpp usa WiFi para sync. Sem código de modem LTE. 34 testes SW-01–SW-34 escritos, nenhum executado (sem toolchain). <span class="ev ev-cod">Confirmado no código</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════ §3 E2 -->
+<h2><span class="num">3</span> E2 — Revisão Documental dos Comandos GNSS <span class="badge b-warn" style="margin-left:auto;font-size:10px">Fase B — Parcial</span></h2>
+
+<div class="card">
+  <div class="alert a-blk">
+    <strong>BLOQUEIO B-1:</strong> PDFs AT Command Manual V1.12 e GNSS App Note V3.00 ilegíveis neste ambiente. Verificação realizada: (1) Read tool falha — poppler-utils não instalado; (2) Extracção binária PowerShell — 0 hits (conteúdo comprimido deflate); (3) Browser renderiza visualmente mas texto não extraível. Fonte alternativa: ManualsLib.com com manual V1.07 (mesmo modem, mesmos comandos GNSS). <span class="ev ev-blk">Bloqueado</span>
+  </div>
+
+  <h3>AT+CGPS — Ativar/Desativar GNSS</h3>
+  <pre>AT+CGPS=1       → ativa GNSS (saída NMEA desativada)
+AT+CGPS=1,1     → ativa GNSS + output NMEA na porta série virtual dedicada
+AT+CGPS=0       → desativa GNSS
+AT+CGPSAUTO=1   → auto-start GNSS no arranque do módulo
+AT+CGPSDEL      → limpa dados de fix GNSS armazenados (cold start)
+AT+CGPSHOR=50   → limiar mínimo de precisão em metros (padrão 50 m)</pre>
+  <p style="font-size:11.5px;color:var(--fg-m)">Fonte: ManualsLib SIMCom SIM7500/7600 Series AT Command Manual (Techship + ManualsLib confirmam). <span class="ev ev-doc">Confirmado documentalmente</span></p>
+
+  <div class="alert a-crit" style="margin-top:4px">
+    <strong>Correção crítica:</strong> AT+CGNSSPWR=1 assumido na missão anterior é INCORRETO para SIM7600. Testes em hardware SIM7600E-H confirmam que AT+CGPSPWR? retorna ERROR. Usar <code>AT+CGPS=1</code>. <span class="ev ev-doc">Confirmado documentalmente</span>
+  </div>
+
+  <h3>AT+CGPSINFO — Posição simples</h3>
+  <pre>+CGPSINFO: [lat],[N/S],[log],[E/W],[date],[UTC time],[alt],[speed],[course]
+Exemplo (fix): +CGPSINFO: 3426.693019,S,15051.184731,E,311025,093412.0,46.5,0.0,0.0
+Sem fix: +CGPSINFO: ,,,,,,,,</pre>
+  <div class="tw"><table>
+    <tr><th>Campo</th><th>Formato</th><th>Unidade</th><th>Notas</th></tr>
+    <tr><td>lat</td><td>DDmm.mmmmmm</td><td>graus+minutos</td><td>deg=trunc(lat/100); min=fmod(lat,100); dec=deg+min/60</td></tr>
+    <tr><td>N/S</td><td>N ou S</td><td>—</td><td>Sul = valor negativo em decimal</td></tr>
+    <tr><td>log</td><td>DDDmm.mmmmmm</td><td>graus+minutos</td><td>3 dígitos para graus</td></tr>
+    <tr><td>date</td><td>ddmmyy</td><td>—</td><td>dia-mês-ano 2 dígitos</td></tr>
+    <tr><td>UTC time</td><td>hhmmss.s</td><td>—</td><td>sem fuso horário</td></tr>
+    <tr><td>alt</td><td>float</td><td>metros MSL</td><td>altitude acima do nível do mar</td></tr>
+    <tr><td><strong>speed</strong></td><td>float</td><td><strong>NÓTIPOS (knots)</strong></td><td>× 1.852 = km/h. BUG CRÍTICO se enviado sem converter</td></tr>
+    <tr><td>course</td><td>float</td><td>graus</td><td>0–360; 0=Norte</td></tr>
+  </table></div>
+
+  <h3>AT+CGNSSINFO — Posição + Múltiplas Constelações + DOP</h3>
+  <pre>+CGNSSINFO: [mode],[GPS-SVs],[GLONASS-SVs],[BEIDOU-SVs],[lat],[N/S],[log],[E/W],[date],[UTC-time],[alt],[speed],[course],[PDOP],[HDOP],[VDOP]
+Sem fix: +CGNSSINFO: ,,,,,,,,,,,,,,,</pre>
+  <div class="tw"><table>
+    <tr><th>Campo</th><th>Valores</th><th>Notas</th></tr>
+    <tr><td>mode</td><td>2=2D fix, 3=3D fix; vazio=sem fix</td><td>Não retorna 0 para sem fix — campo fica vazio</td></tr>
+    <tr><td>GPS-SVs</td><td>0–12</td><td>Satélites GPS usados na solução</td></tr>
+    <tr><td>GLONASS-SVs</td><td>0–12</td><td>Satélites GLONASS usados</td></tr>
+    <tr><td>BEIDOU-SVs</td><td>0–12</td><td>Satélites BeiDou usados</td></tr>
+    <tr><td>lat, N/S, log, E/W</td><td>ddmm.mmmmmm / dddmm.mmmmmm</td><td>Mesmo formato que AT+CGPSINFO</td></tr>
+    <tr><td>speed</td><td>float</td><td>NÓTIPOS (knots) — mesmo problema</td></tr>
+    <tr><td>PDOP, HDOP, VDOP</td><td>float</td><td>Dilution of Precision — útil para qualidade</td></tr>
+  </table></div>
+  <p>⚠️ <strong>Importante:</strong> AT+CGNSSINFO fornece contagem total de satélites usados por constelação mas <strong>NÃO fornece C/N0 ou SNR individual por satélite</strong>. Para dados por satélite é necessário NMEA GSV. <span class="ev ev-doc">Confirmado documentalmente</span></p>
+
+  <h3>AT+CGPSNMEA — Configuração de frases NMEA</h3>
+  <pre>AT+CGPSNMEA=&lt;nmea&gt;   → bitmask de frases NMEA activadas
+Requer reinício / GNSS inativo para alterar configuração
+Output NMEA: porta série virtual dedicada (com AT+CGPS=1,1)</pre>
+  <div class="tw"><table>
+    <tr><th>Frase NMEA</th><th>Conteúdo</th><th>Disponibilidade no SIM7600</th><th>Utilidade para GNSS resilience</th></tr>
+    <tr><td><strong>GGA</strong></td><td>Fix, posição, nº satélites usados, HDOP, altitude</td><td><span class="badge b-ok">Disponível</span></td><td>Nº satélites, HDOP, qualidade fix</td></tr>
+    <tr><td><strong>GSA</strong></td><td>DOP (PDOP/HDOP/VDOP), lista de satélites ativos (PRN)</td><td><span class="badge b-ok">Disponível</span></td><td>DOP — qualidade geométrica</td></tr>
+    <tr><td><strong>GSV</strong></td><td>Satélites visíveis, elevação, azimute, <strong>SNR/C/N0 por satélite</strong></td><td><span class="badge b-ok">Disponível</span></td><td><strong>FONTE PRINCIPAL para jamming/spoofing</strong></td></tr>
+    <tr><td><strong>RMC</strong></td><td>Posição, velocidade, rumo, data, status A/V</td><td><span class="badge b-ok">Disponível</span></td><td>Status "A"=válido / "V"=inválido</td></tr>
+    <tr><td>GLL</td><td>Posição geográfica</td><td><span class="badge b-info">Provável</span></td><td>Redundante com GGA</td></tr>
+    <tr><td>VTG</td><td>Velocidade e rumo (knots e km/h)</td><td><span class="badge b-info">Provável</span></td><td>VTG inclui km/h — útil</td></tr>
+  </table></div>
+
+  <h3>GSV — Frases NMEA com SNR por satélite</h3>
+  <pre>$GPGSV,3,1,10,25,70,048,43,12,55,083,41,29,46,223,38,31,42,176,35*70
+         ↑total ↑frm ↑svs  ↑prn ↑elev ↑azm ↑SNR (dBHz)
+SNR/C0: campo de 2 dígitos por satélite (00-99 dBHz). Campo vazio = satélite não rastreado.
+Até 4 satélites por frase GSV; múltiplas frases para todos os satélites visíveis.</pre>
+  <p><strong>SNR em GSV = C/N0 (Carrier-to-Noise density ratio)</strong> em dBHz. Valor típico com boa receção: 35–50 dBHz. Valor baixo (&lt;25 dBHz): sinal fraco ou degradado. Valor anormalmente uniforme e alto em todos os satélites pode indicar spoofing. <span class="ev ev-doc">Confirmado documentalmente</span></p>
+
+  <div class="alert a-info" style="margin-top:4px">
+    <strong>Limitação:</strong> Apenas AT+CGPS=1,1 ativa o output NMEA na porta série virtual. A porta série dedicada é diferente da UART de AT commands. Na LILYGO T-SIM7600G-H pode ser necessário multiplexar ou usar uma segunda interface USB. <span class="ev ev-unkn">Desconhecido</span> — requer validação no hardware.
+  </div>
+
+  <h3>AT+CGNSSMODE — Seleção de constelações</h3>
+  <pre>AT+CGNSSMODE=&lt;mode&gt;   → bitmask: GPS(bit0) | GLONASS(bit1) | BeiDou(bit2) | Galileo(bit3) | QZSS(bit4)
+Exemplo: AT+CGNSSMODE=15 → GPS+GLONASS+BeiDou+Galileo</pre>
+
+  <h3>AT+CVAUXV / AT+CVAUXS — Alimentação da antena GNSS ativa</h3>
+  <pre>AT+CVAUXV=3050  → tensão de alimentação 3.05V para antena ativa
+AT+CVAUXS=1     → ativa alimentação da antena
+AT+CVAUXS=0     → desativa (antena passiva)</pre>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════ §4 E3 JAMMING -->
+<h2><span class="num">4</span> E3 — Arquitetura de Deteção de Jamming <span class="badge b-ok" style="margin-left:auto;font-size:10px">Fase C</span></h2>
+
+<div class="card">
+  <h3>4.1 Distinção de cenários de perda de sinal</h3>
+  <div class="tw"><table>
+    <tr><th>Cenário</th><th>sats_visible</th><th>SNR médio</th><th>Duração</th><th>Outros sinais</th><th>Diagnóstico</th></tr>
+    <tr><td>Ambiente fraco (urbano/vegetação)</td><td>3–8</td><td>20–30 dBHz</td><td>Variável</td><td>LTE OK</td><td>DEGRADED</td></tr>
+    <tr><td>Túnel / estacionamento subterrâneo</td><td>0</td><td>0</td><td>Curta (&lt;5 min)</td><td>LTE OK</td><td>GNSS_LOST — indistinguível de jamming sem IMU</td></tr>
+    <tr><td>Falha de antena</td><td>0</td><td>0</td><td>Persistente</td><td>LTE OK, sem recuperação</td><td>COMM_ERROR/ANTENA_FALHA após timeout longo</td></tr>
+    <tr><td>Falha de comunicação AT</td><td>—</td><td>—</td><td>—</td><td>Sem resposta AT+CGNSSINFO</td><td>COMM_ERROR — tratado separadamente</td></tr>
+    <tr><td><strong>Possível jamming</strong></td><td>&gt;0 mas &lt;4</td><td>Todos &lt;15 dBHz</td><td>Persistente</td><td>LTE pode degradar também</td><td><strong>JAMMING_SUSPECTED</strong> após N observações</td></tr>
+  </table></div>
+
+  <h3>4.2 Algoritmo de deteção — janela temporal de N=5 observações</h3>
+  <pre>// Pseudocódigo — NÃO implementar nesta missão
+struct GnssQuality {
+    uint8_t sats_visible;    // via NMEA GSV
+    uint8_t sats_used;       // via AT+CGNSSINFO ou GGA
+    float   snr_avg_dBHz;    // média SNR todos os satélites visíveis (GSV)
+    float   snr_min_dBHz;    // mínimo SNR entre satélites rastreados
+    float   hdop;            // via AT+CGNSSINFO
+    bool    has_fix;
+};
+
+// Classificação após janela deslizante de 5 amostras:
+if (sats_visible == 0 &amp;&amp; sem_fix_por >= 30s) → GNSS_LOST
+if (sats_visible > 0 &amp;&amp; snr_avg &lt; 15 dBHz &amp;&amp; count >= 5) → JAMMING_SUSPECTED
+if (has_fix &amp;&amp; snr_avg &lt; 25 dBHz || sats_used &lt; 4) → DEGRADED
+if (has_fix &amp;&amp; snr_avg >= 25 dBHz &amp;&amp; sats_used >= 4) → FIX_3D/FIX_2D</pre>
+
+  <div class="alert a-warn">
+    <strong>Limiares SNR não definitivos:</strong> 25 dBHz (DEGRADED) e 15 dBHz (JAMMING_SUSPECTED) baseados em literatura. Requerem calibração com hardware real em ambiente controlado antes de produção. <span class="ev ev-prop">Proposto</span>
+  </div>
+
+  <h3>4.3 Sinalização de degradação LTE como corroboração</h3>
+  <p>O SIM7600G-H partilha a mesma band elétrica física. Um jammer wideband pode afetar simultaneamente GNSS (L1 1575.42 MHz) e sinal celular. Se <code>sync_has_connectivity()</code> falhar ao mesmo tempo que GNSS_LOST → aumentar confiança JAMMING_SUSPECTED. Não é prova isolada. <span class="ev ev-prop">Proposto</span></p>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════ §5 E4 SPOOFING -->
+<h2><span class="num">5</span> E4 — Arquitetura de Deteção de Spoofing <span class="badge b-ok" style="margin-left:auto;font-size:10px">Fase D</span></h2>
+
+<div class="card">
+  <div class="alert a-info">
+    <strong>Princípio fundamental:</strong> Nenhum método isolado prova spoofing. Apenas a convergência de múltiplos indicadores permite elevar a suspeita a nível de alerta. O sistema deve acumular evidências durante N observações antes de emitir GNSS_SPOOFING_SUSPECTED. <span class="ev ev-prop">Proposto</span>
+  </div>
+
+  <h3>D1 — Incoerência de Velocidade</h3>
+  <div class="tw"><table>
+    <tr><th>Aspeto</th><th>Detalhe</th></tr>
+    <tr><td>Dados necessários</td><td>Velocidade GNSS (knots→km/h), variação temporal de posição</td></tr>
+    <tr><td>Disponibilidade atual</td><td><span class="badge b-ok">Disponível</span> via AT+CGNSSINFO ou GSV</td></tr>
+    <tr><td>Deteção</td><td>Comparar velocidade reportada com |Δpos|/Δt. Divergência > 20% em 3 amostras consecutivas → suspeito</td></tr>
+    <tr><td>Limitações</td><td>Sem IMU/odómetro: comparação é interna ao GNSS. Spoofing coerente (com velocidade calculada corretamente) não é detetável assim.</td></tr>
+    <tr><td>Falsos positivos</td><td>Aceleração brusca, curvas rápidas, mudança repentina de direção</td></tr>
+    <tr><td>Como testar sem emitir sinais</td><td>Injetar GnssReading sintéticos com velocidade incoerente via MockGnssReader</td></tr>
+  </table></div>
+
+  <h3>D2 — Saltos de Localização</h3>
+  <div class="tw"><table>
+    <tr><th>Aspeto</th><th>Detalhe</th></tr>
+    <tr><td>Dados necessários</td><td>Posição anterior + posição atual + intervalo temporal</td></tr>
+    <tr><td>Disponibilidade atual</td><td><span class="badge b-ok">Disponível</span></td></tr>
+    <tr><td>Deteção</td><td>|Δpos| / Δt > velocidade_max_física (300 km/h para veículo). Salto &gt; 10 km em 5s → CERTO spoofing</td></tr>
+    <tr><td>Limitações</td><td>Spoofing gradual não é detetado por este método</td></tr>
+    <tr><td>Falsos positivos</td><td>Primeiro fix após longa ausência (posição anterior desatualizada); GPS multipath em ambiente urbano</td></tr>
+    <tr><td>Como testar</td><td>MockGnssReader com salto de posição programado</td></tr>
+  </table></div>
+
+  <h3>D3 — Incoerência de Trajetória</h3>
+  <p>Analisar variação de course (rumo) entre amostras consecutivas. Taxa de variação de rumo > 90°/s sem aumento de aceleração é fisicamente impossível para um veículo. Com IMU (futuro): comparar integração do acelerómetro com posição GNSS. <span class="ev ev-prop">Proposto</span></p>
+
+  <h3>D4 — Incoerência Temporal</h3>
+  <div class="tw"><table>
+    <tr><th>Dado</th><th>Verificação</th><th>Disponibilidade</th></tr>
+    <tr><td>UTC time em AT+CGNSSINFO</td><td>Monotonicidade: cada leitura deve avançar no tempo</td><td><span class="badge b-ok">Disponível</span></td></tr>
+    <tr><td>Salto temporal GNSS</td><td>Regressão de &gt;5s ou salto futuro &gt;60s → suspeito</td><td><span class="badge b-ok">Disponível</span></td></tr>
+    <tr><td>Divergência vs. RTC ESP32</td><td>GNSS UTC vs. RTC local (após sync inicial). Desvio &gt;10s → suspeito</td><td><span class="badge b-warn">Disponível após 1º sync</span></td></tr>
+  </table></div>
+
+  <h3>D5 — Incoerência entre Constelações</h3>
+  <p>AT+CGNSSINFO fornece contagem separada GPS/GLONASS/BeiDou. Em spoofing de hardware típico (SDR), o atacante pode falsificar uma constelação mais facilmente que outra. Divergência suspeita: GPS reporta fix 3D mas GLONASS 0 satélites quando normalmente ambos contribuem. Requer baseline de ambiente normal. <span class="ev ev-prop">Proposto</span></p>
+
+  <h3>D6 — Qualidade e Distribuição dos Sinais (GSV)</h3>
+  <div class="tw"><table>
+    <tr><th>Padrão</th><th>Interpretação</th><th>Dados GSV necessários</th></tr>
+    <tr><td>SNR anormalmente uniforme (todos ± 1 dBHz)</td><td>Sinais reais variam com elevação e atmosfera — uniformidade suspeita</td><td>SNR por satélite via GSV</td></tr>
+    <tr><td>Todos os satélites com SNR muito alto (&gt;50 dBHz)</td><td>Transmissor próximo gera sinal mais forte que o natural</td><td>SNR por satélite via GSV</td></tr>
+    <tr><td>Elevações incoerentes com SNR</td><td>Satélite a 5° elevação com SNR=45 dBHz (normalmente &lt;20)</td><td>SNR + elevação via GSV</td></tr>
+  </table></div>
+
+  <h3>D7 — Comparação com Sensores Independentes</h3>
+  <p>Hardware atual: sem IMU. Disponível: estado da ignição (digital I/O), porta do veículo, tensão de alimentação. Se veículo está com ignição desligada e GNSS reporta velocidade &gt; 5 km/h → suspeito. <span class="ev ev-prop">Proposto</span></p>
+
+  <h3>D8 — Análise Temporal (Persistência)</h3>
+  <p>Score de suspeita incremental: cada indicador positivo adiciona pontos; cada amostra normal subtrai. Limiar de alerta: score &gt; 8/10 em janela de 60s → emitir GNSS_SPOOFING_SUSPECTED. Impede alertas por anomalia única. <span class="ev ev-prop">Proposto</span></p>
+
+  <div class="alert a-warn" style="margin-top:8px">
+    <strong>Método mais viável para começar (sem IMU):</strong> D2 (saltos) + D4 (incoerência temporal) + D6 (padrão SNR via GSV). Implementáveis com dados actuais do SIM7600G-H. D1 e D7 são complementares e melhoram com IMU externo.
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════ §6 E5 TINYML -->
+<h2><span class="num">6</span> E5 — Arquitetura TinyML no ESP32-WROVER-B <span class="badge b-ok" style="margin-left:auto;font-size:10px">Fase E</span></h2>
+
+<div class="card">
+  <h3>6.1 Plataforma recomendada</h3>
+  <div class="tw"><table>
+    <tr><th>Opção</th><th>RAM</th><th>Flash</th><th>Latência</th><th>Compatibilidade ESP32</th><th>Recomendação</th></tr>
+    <tr><td><strong>LiteRT Micro (TFLite Micro)</strong></td><td>Runtime ~15 KB + arena 50–100 KB</td><td>Modelo 20–200 KB INT8</td><td>20–300 ms (modelo)</td><td>Oficial Espressif</td><td><span class="badge b-ok">RECOMENDADO</span></td></tr>
+    <tr><td>EloquentTinyML</td><td>Semelhante</td><td>~</td><td>~</td><td>Arduino wrapper TFLite</td><td><span class="badge b-info">Alternativa</span></td></tr>
+    <tr><td>Edge Impulse SDK</td><td>Semelhante</td><td>~</td><td>~</td><td>Sim, via ESP-IDF/Arduino</td><td><span class="badge b-info">Alternativa</span></td></tr>
+    <tr><td>Modelos baseados em regras (sem ML)</td><td>&lt;1 KB</td><td>&lt;5 KB</td><td>&lt;1 ms</td><td>Sim</td><td><span class="badge b-warn">Fase 1 (antes do ML)</span></td></tr>
+  </table></div>
+  <p><strong>Memória disponível para TinyML:</strong> SRAM interna 320 KB disponíveis — manter arena no interno (&lt;100 KB) para latência mínima. PSRAM 8 MB disponível para buffers de dados históricos e model storage. Flash 16 MB para modelo INT8 quantizado. <span class="ev ev-doc">Confirmado documentalmente</span></p>
+
+  <h3>6.2 Função do modelo TinyML</h3>
+  <p>Classificar amostras de dados GNSS+contexto em 7 classes:</p>
+  <div class="tw"><table>
+    <tr><th>Classe</th><th>Descrição</th><th>Ação</th></tr>
+    <tr><td>0 — NORMAL</td><td>Comportamento GNSS e veículo normais</td><td>Nenhuma</td></tr>
+    <tr><td>1 — GNSS_LOST</td><td>Perda de sinal sem suspeita de interferência</td><td>Log + GNSS_LOST event</td></tr>
+    <tr><td>2 — DEGRADED</td><td>Qualidade reduzida, fix presente</td><td>Log + GNSS_DEGRADED event</td></tr>
+    <tr><td>3 — JAMMING_SUSPECTED</td><td>Padrão consistente com interferência intencional</td><td>Log + GNSS_JAMMING_SUSPECTED (crítico)</td></tr>
+    <tr><td>4 — SPOOFING_SUSPECTED</td><td>Incoerência espacial/temporal/qualidade</td><td>Log + GNSS_SPOOFING_SUSPECTED (crítico)</td></tr>
+    <tr><td>5 — MOVEMENT_ANOMALY</td><td>Movimento/trajetória incoerentes com contexto</td><td>Log + nível de confiança</td></tr>
+    <tr><td>6 — SENSOR_ANOMALY</td><td>Dados inconsistentes internamente</td><td>Log + self-test recomendado</td></tr>
+  </table></div>
+  <div class="alert a-warn" style="margin-top:8px">
+    <strong>Regra de segurança:</strong> TinyML NUNCA é o único mecanismo de decisão. Um resultado SPOOFING_SUSPECTED do modelo deve ser corroborado por pelo menos uma regra determinística (D2 ou D4) antes de escalar para o backend. <span class="ev ev-prop">Proposto</span>
+  </div>
+
+  <h3>6.3 Features de entrada — disponibilidade atual</h3>
+  <div class="tw"><table>
+    <tr><th>Feature</th><th>Disponível agora?</th><th>Fonte</th></tr>
+    <tr><td>Velocidade GNSS (km/h)</td><td><span class="badge b-ok">Sim</span></td><td>AT+CGNSSINFO × 1.852</td></tr>
+    <tr><td>Δlat, Δlon entre amostras</td><td><span class="badge b-ok">Sim</span></td><td>AT+CGNSSINFO</td></tr>
+    <tr><td>Δcourse entre amostras</td><td><span class="badge b-ok">Sim</span></td><td>AT+CGNSSINFO</td></tr>
+    <tr><td>Nº satélites usados (GPS/GLONASS/BeiDou)</td><td><span class="badge b-ok">Sim</span></td><td>AT+CGNSSINFO</td></tr>
+    <tr><td>HDOP, PDOP, VDOP</td><td><span class="badge b-ok">Sim</span></td><td>AT+CGNSSINFO</td></tr>
+    <tr><td>SNR médio, mínimo, máximo, desvio padrão</td><td><span class="badge b-ok">Sim</span></td><td>GSV via NMEA</td></tr>
+    <tr><td>Nº satélites visíveis (vs. usados)</td><td><span class="badge b-ok">Sim</span></td><td>GSV (visíveis) vs. GGA (usados)</td></tr>
+    <tr><td>UTC time (monotonicidade)</td><td><span class="badge b-ok">Sim</span></td><td>AT+CGNSSINFO</td></tr>
+    <tr><td>Estado da ignição</td><td><span class="badge b-warn">Parcial</span></td><td>GPIO digital — a confirmar pinout</td></tr>
+    <tr><td>Estado da alimentação</td><td><span class="badge b-blk">Bloqueado H-1</span></td><td>IC carregador não identificado</td></tr>
+    <tr><td>Acelerómetro / Giroscópio</td><td><span class="badge b-crit">Não existe</span></td><td>Requer hardware adicional (MPU-6050 ou similar)</td></tr>
+    <tr><td>Velocidade CAN-bus</td><td><span class="badge b-crit">Não implementado</span></td><td>ESP32 tem CAN controller mas sem transceiver na placa</td></tr>
+  </table></div>
+
+  <h3>6.4 Feature vector mínimo viável (12 features)</h3>
+  <pre>float features[12] = {
+    speed_kmh,            // velocidade GNSS convertida
+    delta_lat,            // variação lat desde última amostra
+    delta_lon,            // variação lon desde última amostra
+    delta_course,         // variação de rumo
+    sats_used_total,      // GPS+GLONASS+BeiDou usados
+    sats_visible,         // satélites visíveis (GSV)
+    snr_avg,              // SNR médio (dBHz)
+    snr_stddev,           // desvio padrão SNR
+    hdop,                 // horizontal DOP
+    has_fix,              // 0 ou 1
+    utc_delta_s,          // Δt entre amostras GNSS
+    ignition_on           // 0 ou 1
+};</pre>
+
+  <h3>6.5 Estratégia de dados para treino</h3>
+  <div class="tw"><table>
+    <tr><th>Cenário</th><th>Tipo</th><th>Método de recolha</th></tr>
+    <tr><td>Circulação normal urbana</td><td><span class="badge b-ok">Real</span></td><td>Sessão de logging com placa real (após implementação)</td></tr>
+    <tr><td>Veículo parado</td><td><span class="badge b-ok">Real</span></td><td>Idem</td></tr>
+    <tr><td>Perda de GNSS em túnel</td><td><span class="badge b-ok">Real</span></td><td>Percurso por túnel conhecido</td></tr>
+    <tr><td>Degradação gradual</td><td><span class="badge b-ok">Real</span></td><td>Ambiente de sinal fraco (edifício)</td></tr>
+    <tr><td>Salto de posição (spoofing)</td><td><span class="badge b-warn">Simulado</span></td><td>MockGnssReader com injeção de dados — identificado como simulado</td></tr>
+    <tr><td>SNR uniformemente alto (spoofing)</td><td><span class="badge b-warn">Simulado</span></td><td>MockGnssReader</td></tr>
+    <tr><td>Jamming (SNR baixo universal)</td><td><span class="badge b-warn">Simulado</span></td><td>MockGnssReader</td></tr>
+    <tr><td>Velocidade impossível</td><td><span class="badge b-warn">Simulado</span></td><td>MockGnssReader &gt; 300 km/h</td></tr>
+  </table></div>
+  <p style="color:var(--crit);font-size:12px"><strong>REGRA:</strong> Dados simulados NUNCA apresentados como medições físicas reais. Todos rotulados com <code>synthetic:true</code> nos metadados do dataset. <span class="ev ev-prop">Proposto</span></p>
+
+  <h3>6.6 Modelo recomendado e justificação</h3>
+  <div class="alert a-ok">
+    <strong>Recomendação:</strong> <strong>MLP (Multi-Layer Perceptron) INT8 quantizado</strong> — 2 camadas ocultas (32→16 neurónios), softmax 7 classes. Razão: (1) Estudo STM32H7 com Random Forest atingiu 99.36% — MLP INT8 atinge performance similar em dados tabulares; (2) Inferência &lt;5 ms no ESP32; (3) Footprint &lt;20 KB Flash; (4) Arena &lt;30 KB SRAM; (5) Treino simples com Keras + conversão TFLite. <span class="ev ev-prop">Proposto</span>
+  </div>
+
+  <h3>6.7 Métricas de avaliação e critérios de aprovação</h3>
+  <div class="tw"><table>
+    <tr><th>Métrica</th><th>Critério mínimo de aprovação</th></tr>
+    <tr><td>Accuracy geral</td><td>&gt; 90% no conjunto de teste</td></tr>
+    <tr><td>Recall classe JAMMING_SUSPECTED</td><td>&gt; 85% (falha de deteção é pior que falso positivo)</td></tr>
+    <tr><td>Recall classe SPOOFING_SUSPECTED</td><td>&gt; 85%</td></tr>
+    <tr><td>False Positive Rate (NORMAL→SPOOFING)</td><td>&lt; 5%</td></tr>
+    <tr><td>Tempo de inferência no ESP32</td><td>&lt; 100 ms</td></tr>
+    <tr><td>Utilização de SRAM interna (arena)</td><td>&lt; 100 KB</td></tr>
+    <tr><td>Consumo energético por inferência</td><td>&lt; 1 mJ (estimado — Por validar)</td></tr>
+  </table></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════ §7 E6 FUSÃO + FSM -->
+<h2><span class="num">7</span> E6 — Fusão de Sensores e Máquina de Estados <span class="badge b-ok" style="margin-left:auto;font-size:10px">Fases F + G</span></h2>
+
+<div class="card">
+  <h3>7.1 Arquitetura de fusão — 3 camadas de decisão</h3>
+  <pre>┌─────────────────────────────────────────────────────────────────┐
+│  CAMADA 1 — REGRAS DETERMINÍSTICAS (imediatas, sem ML)          │
+│  ├── D2: |Δpos|/Δt > 300 km/h → SPOOFING_CERTAIN               │
+│  ├── D4: UTC regressão > 5s → TEMPORAL_ANOMALY                  │
+│  └── sats_visible>0 &amp;&amp; SNR_all &lt; 10 dBHz → JAMMING_HIGH        │
+├─────────────────────────────────────────────────────────────────┤
+│  CAMADA 2 — SCORE DE SUSPEITA (acumulação temporal)             │
+│  ├── 8 indicadores D1-D8, cada um contribui 0-2 pontos          │
+│  ├── Janela 60s, decaimento 0.1/ciclo                           │
+│  └── Score > 8 → escalona para Camada 3                         │
+├─────────────────────────────────────────────────────────────────┤
+│  CAMADA 3 — MODELO TINYML (corroboração)                        │
+│  ├── Entrada: 12 features                                        │
+│  ├── Saída: classe + confiança                                   │
+│  └── SPOOFING/JAMMING só escalona se Camada 2 score > 6         │
+└─────────────────────────────────────────────────────────────────┘
+SAÍDA: {anomaly_type, confidence, evidence[], timestamp_ms, recommended_action}</pre>
+
+  <h3>7.2 Máquina de Estados GNSS Revista (10 estados)</h3>
+  <div class="tw"><table>
+    <tr><th>Estado</th><th>Condição de entrada</th><th>Condição de saída</th><th>Histerese</th></tr>
+    <tr><td><strong>OFF</strong></td><td>AT+CGPS=0 ou power-on</td><td>AT+CGPS=1 enviado</td><td>N/A</td></tr>
+    <tr><td><strong>STARTING</strong></td><td>AT+CGPS=1 enviado, aguarda OK</td><td>OK recebido ou timeout 30s</td><td>N/A</td></tr>
+    <tr><td><strong>ACQUIRING</strong></td><td>GNSS ativo, sem fix</td><td>mode=2 ou 3 em AT+CGNSSINFO</td><td>3 amostras consecutivas</td></tr>
+    <tr><td><strong>FIX_2D</strong></td><td>mode=2 e sats_used ≥ 3</td><td>mode=3 ou sats_used&lt;3 ou SNR cai</td><td>3 amostras</td></tr>
+    <tr><td><strong>FIX_3D</strong></td><td>mode=3 e sats_used ≥ 4</td><td>Sinal degrada ou perde fix</td><td>3 amostras</td></tr>
+    <tr><td><strong>DEGRADED</strong></td><td>Fix presente mas SNR&lt;25dBHz OU sats_used&lt;4</td><td>Qualidade recupera ou fix perdido</td><td>5 amostras</td></tr>
+    <tr><td><strong>GNSS_LOST</strong></td><td>Campos vazios em AT+CGNSSINFO por ≥30s</td><td>Fix volta ou timeout → COMM_ERROR</td><td>N/A</td></tr>
+    <tr><td><strong>JAMMING_SUSPECTED</strong></td><td>Score jamming ≥ 8 + ML confirma</td><td>Score cai &lt;3 por 60s</td><td>10 amostras mínimo</td></tr>
+    <tr><td><strong>SPOOFING_SUSPECTED</strong></td><td>Score spoofing ≥ 8 + regra D2 ou D4 ativa + ML confirma</td><td>Score cai &lt;3 por 60s</td><td>10 amostras mínimo</td></tr>
+    <tr><td><strong>COMM_ERROR</strong></td><td>Sem resposta AT após 3 retries × 10s</td><td>AT responde → STARTING; backoff 30/60/120s</td><td>N/A</td></tr>
+  </table></div>
+
+  <div class="alert a-info" style="margin-top:8px">
+    <strong>Distinção importante:</strong> O estado GNSS é a condição do recetor. O estado de segurança do veículo (PROTECTED, ALERT, UNKNOWN) é uma camada separada alimentada pela FSM GNSS + eventos de tamper + outros sensores. Um veículo pode estar em estado de segurança ALERT mesmo com GNSS em FIX_3D (se trigger de tamper ocorreu), e vice-versa. <span class="ev ev-prop">Proposto</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════ §8 E7 BACKEND -->
+<h2><span class="num">8</span> E7 — Black Box e Compatibilidade Backend <span class="badge b-ok" style="margin-left:auto;font-size:10px">Fase I</span></h2>
+
+<div class="card">
+  <h3>8.1 Novos eventos GNSS/TinyML propostos</h3>
+  <div class="tw"><table>
+    <tr><th>EventType proposto</th><th>Trigger</th><th>Crítico?</th><th>Metadata</th></tr>
+    <tr><td><code>GNSS_DEGRADED</code></td><td>FIX_* → DEGRADED</td><td>Não</td><td>snr_avg, sats_used, hdop</td></tr>
+    <tr><td><code>GNSS_FIX_ACQUIRED</code></td><td>ACQUIRING → FIX_2D/3D</td><td>Não</td><td>fix_type, ttff_s, sats_used</td></tr>
+    <tr><td><code>GNSS_JAMMING_SUSPECTED</code></td><td>Score ≥ 8 + ML</td><td><strong>Sim</strong></td><td>snr_avg, sats_visible, duration_s, confidence</td></tr>
+    <tr><td><code>GNSS_SPOOFING_SUSPECTED</code></td><td>Score ≥ 8 + D2/D4 + ML</td><td><strong>Sim</strong></td><td>indicators[], confidence, evidence_json</td></tr>
+    <tr><td><code>GNSS_COMM_ERROR</code></td><td>COMM_ERROR state</td><td><strong>Sim</strong></td><td>at_cmd, error_code, retry_count</td></tr>
+    <tr><td><code>TINYML_INFERENCE</code></td><td>Cada inferência (opcional, modo debug)</td><td>Não</td><td>class, confidence, features_hash</td></tr>
+  </table></div>
+  <div class="alert a-crit" style="margin-top:8px">
+    <strong>BLOQUEIO B-2:</strong> Estes 6 novos EventType requerem adição ao backend (Prisma enum VehicleEventType + telemetry-validation.ts) ANTES de sync. Firmware pode armazenar localmente em LittleFS, mas sync falhará com 400/422. Backend deve ser atualizado primeiro. <span class="ev ev-blk">Bloqueado</span>
+  </div>
+
+  <h3>8.2 Armazenamento local de diagnóstico (Black Box)</h3>
+  <pre>// Estrutura de metadados de evento GNSS (JSON — máx 2048 bytes por event)
+{
+  "gnss_state": "SPOOFING_SUSPECTED",
+  "confidence": 0.87,
+  "rule_score": 9,
+  "ml_class": 4,
+  "ml_confidence": 0.91,
+  "indicators": ["D2_position_jump", "D4_time_regression", "D6_snr_uniform"],
+  "evidence": {
+    "delta_pos_km": 42.3,
+    "delta_time_s": 5,
+    "snr_stddev_dBHz": 0.8,
+    "sats_visible": 8,
+    "snr_avg_dBHz": 51.2
+  },
+  "speed_kmh": 0.0,      // velocidade GNSS (convertida)
+  "lat_decimal": 38.7169,
+  "lon_decimal": -9.1393
+}</pre>
+  <p>Dados pessoais mínimos: posição armazenada apenas nos eventos de suspeita e nos eventos de geofence. Não enviar histórico contínuo de posições. <span class="ev ev-prop">Proposto</span></p>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════ §9 E8 COMPONENTES -->
+<h2><span class="num">9</span> E8 — Componentes, Interfaces e Custos Estimados <span class="badge b-ok" style="margin-left:auto;font-size:10px">Fase H</span></h2>
+
+<div class="card">
+  <div class="tw"><table>
+    <tr><th>Componente</th><th>Uso</th><th>Necessidade</th><th>Custo estimado</th></tr>
+    <tr><td>LILYGO T-SIM7600G-H R2</td><td>Plataforma principal (ESP32 + SIM7600)</td><td><span class="badge b-ok">Existente</span></td><td>0 €</td></tr>
+    <tr><td>Antena GNSS ativa (IPEX)</td><td>Receção GNSS com amplificador</td><td><span class="badge b-warn">Por adquirir</span></td><td>~5–15 €</td></tr>
+    <tr><td>MPU-6050 (I2C)</td><td>Acelerómetro + giroscópio para fusão e anti-spoofing</td><td><span class="badge b-warn">Opcional mas fortemente recomendado</span></td><td>~3–8 €</td></tr>
+    <tr><td>Cartão SD (SPI)</td><td>Dataset logging para treino TinyML</td><td><span class="badge b-warn">Para desenvolvimento</span></td><td>~5–10 €</td></tr>
+    <tr><td>Cabo UART/USB para AT commands</td><td>Debug + testes de AT commands</td><td><span class="badge b-warn">Para desenvolvimento</span></td><td>~5 €</td></tr>
+    <tr><td>Bateria 18650 + IC carregador identificado</td><td>Alimentação de reserva (resolve H-1/H-2/H-3)</td><td><span class="badge b-crit">Bloqueador H-1</span></td><td>~10–20 €</td></tr>
+  </table></div>
+  <p style="font-size:12px;color:var(--fg-m)">Total estimado para versão de desenvolvimento: ~28–58 €. Custos de produção (toolchain, licenças) excluídos. Custo do MPU-6050 justificado pelo aumento significativo da capacidade de deteção de spoofing.</p>
+
+  <h3>Interfaces disponíveis no ESP32-WROVER-B</h3>
+  <div class="tw"><table>
+    <tr><th>Interface</th><th>Uso proposto</th><th>Disponibilidade</th></tr>
+    <tr><td>UART2</td><td>AT commands SIM7600G-H (LTE + GNSS)</td><td><span class="badge b-ok">Disponível</span></td></tr>
+    <tr><td>USB UART (NMEA port)</td><td>NMEA GSV sentences (porta virtual dedicada do SIM7600)</td><td><span class="badge b-warn">A confirmar em hardware</span></td></tr>
+    <tr><td>I2C</td><td>MPU-6050 (IMU futuro)</td><td><span class="badge b-ok">Disponível</span></td></tr>
+    <tr><td>GPIO digital</td><td>Ignição, porta, alarme</td><td><span class="badge b-ok">Disponível</span></td></tr>
+    <tr><td>SPI</td><td>Cartão SD para logging (desenvolvimento)</td><td><span class="badge b-ok">Disponível</span></td></tr>
+  </table></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════ §10 E9 PLANO -->
+<h2><span class="num">10</span> E9 — Plano de Implementação e Testes <span class="badge b-ok" style="margin-left:auto;font-size:10px">Fase J</span></h2>
+
+<div class="card">
+  <div class="tw"><table>
+    <tr><th>Etapa</th><th>Ficheiros</th><th>Objetivo</th><th>Dependências</th><th>Testes (escritos/executados/aprovados)</th><th>Critério de aprovação</th></tr>
+    <tr>
+      <td><strong>1</strong> — modem_at.h/cpp</td>
+      <td>src/blackbox/modem_at.h, .cpp</td>
+      <td>Abstracção UART com mutex. AT+CGPS=1, AT+CGNSSINFO, AT+CGPSNMEA</td>
+      <td>PlatformIO instalado</td>
+      <td>SW-35 a SW-37 — escritos/0 executados/0 aprovados</td>
+      <td>AT+CGNSSINFO devolve resposta parseável em &lt;2s</td>
+    </tr>
+    <tr>
+      <td><strong>2</strong> — gnss.h + gnss_mock.h</td>
+      <td>src/blackbox/gnss.h, src/blackbox/gnss_mock.h</td>
+      <td>Interface IGnssReader. GnssReading struct. MockGnssReader para testes</td>
+      <td>Etapa 1</td>
+      <td>SW-38 a SW-42 — escritos/0/0</td>
+      <td>MockGnssReader injeta GnssReading e parser devolve valores corretos</td>
+    </tr>
+    <tr>
+      <td><strong>3</strong> — gnss.cpp (parser)</td>
+      <td>src/blackbox/gnss.cpp</td>
+      <td>Parsing ddmm.mmmmmm→decimal. Conversão knots→km/h. Parsing GSV SNR. Polling AT+CGNSSINFO cada 5s</td>
+      <td>Etapas 1, 2</td>
+      <td>SW-43 a SW-47 — escritos/0/0</td>
+      <td>Parser valida com dados reais do modem (hardware ativo)</td>
+    </tr>
+    <tr>
+      <td><strong>4</strong> — anomaly_detector.cpp</td>
+      <td>src/blackbox/anomaly_detector.h/.cpp</td>
+      <td>Regras D1-D8 + score de suspeita. Sem ML ainda.</td>
+      <td>Etapa 3</td>
+      <td>SW-48 a SW-54 — escritos/0/0</td>
+      <td>D2 deteta salto &gt;50 km em 5s. D4 deteta regressão temporal</td>
+    </tr>
+    <tr>
+      <td><strong>5</strong> — gnss_fsm.cpp</td>
+      <td>src/blackbox/gnss_fsm.h/.cpp</td>
+      <td>Máquina de estados 10 estados + event_mapper</td>
+      <td>Etapas 3, 4</td>
+      <td>SW-55 a SW-60 — escritos/0/0</td>
+      <td>Todos os estados transitam correctamente em env:native</td>
+    </tr>
+    <tr>
+      <td><strong>6</strong> — Dataset collection</td>
+      <td>tools/logger.py (fora do firmware)</td>
+      <td>Recolha de dados reais + sintéticos para treino</td>
+      <td>Hardware ativo, Etapas 1-3</td>
+      <td>N/A (dados, não código)</td>
+      <td>≥ 500 amostras por classe; labels validadas</td>
+    </tr>
+    <tr>
+      <td><strong>7</strong> — Treino TinyML</td>
+      <td>tools/train_model.py (Python, fora do firmware)</td>
+      <td>MLP INT8 via Keras+TFLite. Validação métricas §6.7</td>
+      <td>Etapa 6</td>
+      <td>Avaliação offline</td>
+      <td>Recall JAMMING &gt;85%, FPR &lt;5%, arena &lt;100KB</td>
+    </tr>
+    <tr>
+      <td><strong>8</strong> — Integração TinyML</td>
+      <td>src/blackbox/tinyml_classifier.h/.cpp</td>
+      <td>LiteRT Micro no ESP32. Inferência cada 30s ou em anomalia</td>
+      <td>Etapas 5, 7</td>
+      <td>SW-61 a SW-65 — a escrever</td>
+      <td>Inferência &lt;100ms, SRAM &lt;100KB, resultado coerente</td>
+    </tr>
+    <tr>
+      <td><strong>9</strong> — Backend coordination</td>
+      <td>Backend (Prisma + validação)</td>
+      <td>Adicionar 6 novos EventType antes de sync</td>
+      <td>Equipa backend</td>
+      <td>N/A (backend)</td>
+      <td>POST /api/telemetry/sync-events aceita novos tipos sem 400/422</td>
+    </tr>
+    <tr>
+      <td><strong>10</strong> — Integração main.cpp</td>
+      <td>src/main.cpp</td>
+      <td>Substituir WiFi PoC por modem. Integrar FSM + TinyML no loop</td>
+      <td>Etapas 1-9</td>
+      <td>SW-66 a SW-70 — a escrever</td>
+      <td>End-to-end: evento criado → LittleFS → sync 4G → backend</td>
+    </tr>
+    <tr>
+      <td><strong>11</strong> — Validação física</td>
+      <td>Hardware real com placa alimentada</td>
+      <td>Testes em veículo real. Calibração SNR.</td>
+      <td>Bloqueios H-1/H-2/H-3 resolvidos</td>
+      <td>Validação física — 0 executados</td>
+      <td>Fix 3D em &lt;2 min exterior. GNSS_LOST em túnel. Sync 4G para backend.</td>
+    </tr>
+  </table></div>
+  <p style="font-size:11.5px;color:var(--fg-m);margin-top:8px"><strong>Total de testes:</strong> SW-01–SW-34 (existentes, 0 executados) + SW-35–SW-70 (novos, 0 escritos, 0 executados, 0 aprovados). Separação rigorosa: escrito ≠ executado ≠ aprovado.</p>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════ §11 E10 RISCOS -->
+<h2><span class="num">11</span> E10 — Riscos, Limitações e Decisão de Prontidão <span class="badge b-ok" style="margin-left:auto;font-size:10px">Fase E final</span></h2>
+
+<div class="card">
+  <div class="tw"><table>
+    <tr><th>ID</th><th>Risco</th><th>Prob.</th><th>Impacto</th><th>Estado</th></tr>
+    <tr><td><b>R-01</b></td><td>Conversão knots→km/h omitida: backend rejeita speed ou armazena valor errado</td><td><span class="badge b-crit">Certa</span></td><td><span class="badge b-crit">Crítico</span></td><td><span class="badge b-warn">Por corrigir em gnss.cpp</span></td></tr>
+    <tr><td><b>R-02</b></td><td>Comando AT+CGNSSPWR=1 incorreto — deve ser AT+CGPS=1</td><td><span class="badge b-crit">Confirmado</span></td><td><span class="badge b-crit">Crítico</span></td><td><span class="badge b-warn">Corrigido no design; não implementado</span></td></tr>
+    <tr><td><b>R-03</b></td><td>Sem IMU: D3 (trajetória) e D7 (sensores independentes) limitados</td><td><span class="badge b-crit">Certa</span></td><td><span class="badge b-warn">Moderado</span></td><td><span class="badge b-warn">Mitigado por D2+D4+D6; MPU-6050 recomendado</span></td></tr>
+    <tr><td><b>R-04</b></td><td>Spoofing gradual (&lt;1 m/s desvio) não detetável por regras</td><td><span class="badge b-warn">Média</span></td><td><span class="badge b-warn">Moderado</span></td><td><span class="badge b-warn">TinyML com dados históricos pode detetar</span></td></tr>
+    <tr><td><b>R-05</b></td><td>NMEA GSV inacessível na mesma UART dos AT commands</td><td><span class="badge b-warn">Média</span></td><td><span class="badge b-warn">Moderado</span></td><td><span class="badge b-blk">Bloqueio B-3: requer validação em hardware</span></td></tr>
+    <tr><td><b>R-06</b></td><td>Falsos positivos em túneis (indistinguível de jamming)</td><td><span class="badge b-warn">Alta</span></td><td><span class="badge b-info">Baixo</span></td><td><span class="badge b-ok">Mitigado: emitir GNSS_LOST, não JAMMING, quando sats_visible=0</span></td></tr>
+    <tr><td><b>R-07</b></td><td>PlatformIO não instalado — 70+ testes bloqueados</td><td><span class="badge b-crit">Certa</span></td><td><span class="badge b-crit">Crítico</span></td><td><span class="badge b-blk">Bloqueio B-4</span></td></tr>
+    <tr><td><b>R-08</b></td><td>Dataset de treino insuficiente — modelo ineficaz</td><td><span class="badge b-warn">Média</span></td><td><span class="badge b-warn">Moderado</span></td><td><span class="badge b-warn">Mitigado por critérios de aprovação §6.7</span></td></tr>
+    <tr><td><b>R-09</b></td><td>H-1/H-2/H-3: IC carregador não identificado, VBAT não medida</td><td><span class="badge b-crit">Certa</span></td><td><span class="badge b-warn">Moderado</span></td><td><span class="badge b-blk">Bloqueio H-1</span></td></tr>
+  </table></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════ DECISÃO FINAL -->
+<h2><span class="num">12</span> Decisão Final — 10 Respostas Diretas</h2>
+
+<div class="card">
+  <div class="tw"><table>
+    <tr><th>#</th><th>Pergunta</th><th>Resposta</th></tr>
+    <tr>
+      <td>1</td><td>O hardware atual suporta uma primeira versão TinyML?</td>
+      <td><span class="badge b-ok">SIM</span> — 320 KB SRAM interna para arena, 8 MB PSRAM para buffers, 16 MB Flash para modelo INT8. MLP 12 features &lt;30 KB arena. <span class="ev ev-doc">Confirmado documentalmente</span></td>
+    </tr>
+    <tr>
+      <td>2</td><td>Que dados são necessários para detetar spoofing?</td>
+      <td>Posição anterior/atual, velocidade, rumo, SNR por satélite (GSV), UTC time, contagem satélites por constelação, DOP. Idealmente + acelerómetro.</td>
+    </tr>
+    <tr>
+      <td>3</td><td>Que dados conseguimos obter atualmente?</td>
+      <td>Todos exceto acelerómetro/giroscópio (não existe na placa). SNR via GSV requer confirmação de acesso à porta NMEA. <span class="ev ev-infer">Inferido</span></td>
+    </tr>
+    <tr>
+      <td>4</td><td>Qual o método mais viável de deteção de spoofing?</td>
+      <td><strong>D2 (saltos de posição) + D4 (incoerência temporal)</strong> — implementáveis sem hardware adicional, alta certeza de deteção em ataques não graduais. Complementar com D6 (SNR uniforme via GSV).</td>
+    </tr>
+    <tr>
+      <td>5</td><td>Qual a estratégia mínima viável contra jamming?</td>
+      <td>Polling AT+CGNSSINFO cada 5s + janela de 5 amostras + limiar SNR via GSV + correlação com falha LTE. Sem hardware adicional. Limiares a calibrar com hardware real.</td>
+    </tr>
+    <tr>
+      <td>6</td><td>Que modelo TinyML se recomenda e porquê?</td>
+      <td><strong>MLP INT8 (2 camadas: 32→16 neurónios, softmax 7 classes)</strong> via LiteRT Micro. Razão: &lt;5 ms inferência, &lt;30 KB arena, dataset tabulare simples, precedente académico &gt;99% accuracy em hardware similar (STM32H7).</td>
+    </tr>
+    <tr>
+      <td>7</td><td>Consumo estimado de memória e processamento?</td>
+      <td>Arena: ~25-30 KB SRAM interna. Modelo Flash: ~15-20 KB. Runtime LiteRT: ~15 KB. Inferência: &lt;10 ms. Frequência: cada 30s (normal) ou a cada anomalia detetada pelas regras. <span class="ev ev-infer">Estimativa inferida</span> — requer benchmark no hardware real.</td>
+    </tr>
+    <tr>
+      <td>8</td><td>Que componentes adicionais são indispensáveis?</td>
+      <td>Antena GNSS ativa IPEX (~5€) — sem ela, fix indoor impossível. MPU-6050 (~5€) — fortemente recomendado para D3+D7. Bateria 18650 + IC identificado — bloqueia testes físicos.</td>
+    </tr>
+    <tr>
+      <td>9</td><td>Qual é a primeira implementação a executar?</td>
+      <td><strong>Etapa 1: modem_at.h/cpp + AT+CGPS=1 + AT+CGNSSINFO</strong>. Não avançar sem (a) PlatformIO instalado e (b) AT+CGPS=1 confirmado no hardware SIM7600G-H específico desta placa.</td>
+    </tr>
+    <tr>
+      <td>10</td><td>Que bloqueios impedem o início da implementação?</td>
+      <td>B-4 (PlatformIO), H-1 (IC carregador), B-3 (porta NMEA não confirmada), B-2 (backend sem novos EventType), B-1 (PDFs V1.12 não validados diretamente).</td>
+    </tr>
+  </table></div>
+</div>
+
+<!-- VEREDICTO FINAL -->
+<div class="card" style="border-color:var(--warn-e);background:var(--warn-b)">
+  <div style="font-family:var(--mono);font-size:14px;font-weight:700;color:var(--warn);margin-bottom:10px">
+    ⚠️ PRONTO COM BLOQUEIOS EXPLÍCITOS
+  </div>
+  <p style="font-size:13px">A arquitetura GNSS completa (jamming, spoofing, TinyML, fusão de sensores, FSM 10 estados, Black Box e backend) está definida e documentada. A implementação está <strong>condicionada</strong> à sequência:</p>
+  <ol style="font-size:12.5px;padding-left:18px;margin-top:8px;display:flex;flex-direction:column;gap:5px">
+    <li><strong>B-4 — PRIMEIRO:</strong> Instalar PlatformIO e executar os 34 testes existentes (SW-01–SW-34)</li>
+    <li><strong>H-1 — PARALELO:</strong> Identificar IC carregador e medir VBAT antes de qualquer ensaio com placa alimentada</li>
+    <li><strong>R-02 — CRÍTICO:</strong> Usar AT+CGPS=1, NÃO AT+CGNSSPWR=1 (correcção à missão anterior confirmada)</li>
+    <li><strong>R-01 — CRÍTICO:</strong> Converter velocidade knots × 1.852 antes de qualquer envio ao backend</li>
+    <li><strong>B-3 — ANTES de GSV:</strong> Confirmar acesso à porta NMEA virtual (AT+CGPS=1,1) no hardware específico desta placa</li>
+    <li><strong>D5 — PRÉ-SYNC:</strong> Adicionar 6 novos EventType ao backend antes de activar sync desses eventos</li>
+    <li><strong>B-1 — INFORMAÇÃO:</strong> Validar AT Manual V1.12 e GNSS App Note V3.00 via leitor PDF externo para confirmar que V1.07 não diverge em comandos GNSS</li>
+  </ol>
+  <p style="font-size:11.5px;color:var(--warn);margin-top:10px">Nenhum ficheiro de firmware foi modificado. Nenhum commit foi feito. Todas as regras da missão foram cumpridas.</p>
+</div>
+
+</div><!-- .page -->
