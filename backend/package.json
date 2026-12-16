@@ -5,7 +5,13 @@
   "main": "index.js",
   "scripts": {
     "dev": "tsx src/server.ts",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "test:mission": "tsx --env-file=.env.test --test src/__tests__/mission.test.ts",
+    "test:functional-id4": "tsx --env-file=.env.test --test src/__tests__/functional-id4.test.ts",
+    "test:outbox-recovery": "tsx --env-file=.env.test --test src/__tests__/outbox-recovery.test.ts",
+    "test:webhook-reinforcement": "tsx --env-file=.env.test --test src/__tests__/webhook-reinforcement.test.ts",
+    "test:brevo-adapter": "tsx --env-file=.env.test --test src/__tests__/brevo-adapter.test.ts",
+    "test:webhook-brevo-integration": "tsx --env-file=.env.test --test src/__tests__/webhook-brevo-integration.test.ts"
   },
   "keywords": [],
   "author": "",
@@ -20,12 +26,16 @@
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
     "express-rate-limit": "^8.7.1",
+    "google-auth-library": "^9.15.1",
     "ioredis": "5.3.2",
     "jsonwebtoken": "^9.0.3",
     "multer": "^2.4.0",
+    "nodemailer": "10.6.1",
     "pdfjs-dist": "^6.4.299",
+    "pdfkit": "0.20.2",
     "pg": "^8.23.0",
     "prisma": "^7.10.0",
+    "qrcode": "1.5.4",
     "rate-limit-redis": "6.0.1",
     "tesseract.js": "^7.0.0"
   },
@@ -36,7 +46,12 @@
     "@types/jsonwebtoken": "^9.0.10",
     "@types/multer": "^2.3.0",
     "@types/node": "^26.5.0",
+    "@types/pdfkit": "0.17.7",
+    "@types/qrcode": "1.5.6",
     "tsx": "^4.23.13",
     "typescript": "^7.0.2"
+  },
+  "overrides": {
+    "effect": "3.22.5"
   }
 }

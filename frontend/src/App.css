@@ -2,6 +2,15 @@
   width: 100%;
 }
 
+/* Impede o cursor de texto e selecção em elementos não editáveis */
+*, *::before, *::after {
+  user-select: none;
+}
+
+input, textarea, [contenteditable] {
+  user-select: text;
+}
+
 .sentrix-page {
   min-height: 100vh;
   display: flex;

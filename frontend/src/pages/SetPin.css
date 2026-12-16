@@ -1,0 +1,296 @@
+:root {
+  --stone-dark: #292724;
+  --stone-mid: #625d54;
+  --stone-light: #b9b0a2;
+  --ivory: #f0ede6;
+  --paper: #faf9f6;
+  --brand-blue: #1769ff;
+  --brand-blue-hover: #1255cc;
+  --text-primary: #292724;
+  --text-secondary: #625d54;
+  --border-color: #ddd8cf;
+  --input-bg: #fff;
+  --error-border: #e7c9c5;
+  --error-bg: #fbefed;
+  --error-text: #8d302b;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #1c1b19;
+    --ivory: #201f1c;
+    --text-primary: #f0ede6;
+    --text-secondary: #b9b0a2;
+    --border-color: #3a3733;
+    --input-bg: #292724;
+    --error-border: #6b3030;
+    --error-bg: #2e1a1a;
+    --error-text: #e09090;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --paper: #1c1b19;
+  --ivory: #201f1c;
+  --text-primary: #f0ede6;
+  --text-secondary: #b9b0a2;
+  --border-color: #3a3733;
+  --input-bg: #292724;
+  --error-border: #6b3030;
+  --error-bg: #2e1a1a;
+  --error-text: #e09090;
+  color-scheme: dark;
+}
+
+.setpin-root {
+  min-height: 100dvh;
+  display: flex;
+  font-family: Arial, Helvetica, sans-serif;
+  background: var(--paper);
+}
+
+.setpin-brand {
+  flex: 0 0 340px;
+  background: var(--stone-dark);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 48px 40px;
+  color: var(--ivory);
+}
+
+.setpin-brand-logo {
+  width: 48px;
+  height: 48px;
+  border-radius: 11px;
+  background: var(--brand-blue);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 28px;
+}
+
+.setpin-brand-logo svg {
+  width: 28px;
+  height: 28px;
+}
+
+.setpin-brand-name {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.setpin-brand-tagline {
+  font-size: 13px;
+  color: rgba(240, 237, 230, 0.55); color: light-dark(rgba(25, 28, 36, 0.632), rgba(240, 237, 230, 0.55));
+  line-height: 1.6;
+}
+
+.setpin-form-panel {
+  flex: 1;
+  /* Sem isto, o painel cresce até ao conteúdo (380 px + margens) e passa a largura de um telemóvel de 375 px. */
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px max(24px, env(safe-area-inset-right, 0px)) 48px max(24px, env(safe-area-inset-left, 0px));
+}
+
+.setpin-form-inner {
+  width: 100%;
+  min-width: 0;
+  max-width: 380px;
+}
+
+.setpin-icon-wrap {
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  background: rgba(23, 105, 255, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.setpin-icon-wrap svg {
+  color: var(--brand-blue);
+}
+
+.setpin-heading {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0 0 6px;
+}
+
+.setpin-subheading {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin: 0 0 28px;
+  line-height: 1.55;
+}
+
+.setpin-error {
+  background: var(--error-bg);
+  border: 1px solid var(--error-border);
+  color: var(--error-text);
+  border-radius: 5px;
+  padding: 11px 14px;
+  font-size: 13px;
+  margin-bottom: 18px;
+}
+
+.setpin-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 16px;
+}
+
+.setpin-label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+}
+
+.setpin-code-row {
+  display: flex;
+  gap: 8px;
+}
+
+.setpin-digit {
+  flex: 1;
+  height: 54px;
+  border: 1px solid var(--border-color);
+  border-radius: 5px;
+  background: var(--input-bg);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text-primary);
+  font-family: Arial, Helvetica, sans-serif;
+  text-align: center;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  -webkit-appearance: none;
+  min-width: 0;
+}
+
+.setpin-digit:focus {
+  outline: none;
+  border-color: var(--brand-blue);
+  box-shadow: 0 0 0 3px rgba(23, 105, 255, 0.12); box-shadow: 0 0 0 3px light-dark(rgba(23, 105, 255, 0.072), rgba(23, 105, 255, 0.12));
+}
+
+.setpin-digit.is-error {
+  border-color: var(--error-border);
+}
+
+.setpin-hint {
+  font-size: 11px;
+  color: var(--text-secondary);
+  opacity: 0.8;
+}
+
+.setpin-submit {
+  background: var(--stone-dark);
+  color: var(--ivory);
+  border: none;
+  border-radius: 5px;
+  min-height: 50px;
+  width: 100%;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: Arial, Helvetica, sans-serif;
+  cursor: pointer;
+  transition: opacity 0.15s;
+  margin-top: 8px;
+}
+
+.setpin-submit:hover:not(:disabled) {
+  opacity: 0.88;
+}
+
+.setpin-submit:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.setpin-mobile-brand {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.setpin-mobile-brand-dot {
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  background: var(--brand-blue);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.setpin-mobile-brand-dot svg {
+  width: 18px;
+  height: 18px;
+}
+
+.setpin-mobile-brand-name {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-primary);
+}
+
+@media (max-width: 720px) {
+  .setpin-brand {
+    display: none;
+  }
+
+  .setpin-mobile-brand {
+    display: flex;
+  }
+
+  .setpin-form-panel {
+    padding-top: 32px;
+    align-items: flex-start;
+  }
+}
+
+/* Sessão expirada: alternativa para entrar com email e palavra-passe */
+.setpin-alt-link {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 12px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  color: #7fb0ff; color: light-dark(#0058e5, #7fb0ff);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.setpin-alt-link:disabled { opacity: 0.5; cursor: default; }
+
+/* PIN por cima do painel: o que estava aberto continua por trás, tal como o utilizador o deixou */
+.unlock-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  overflow-y: auto;
+  background: rgba(6, 7, 9, 0.86); background: light-dark(rgba(238, 239, 245, 0.86), rgba(6, 7, 9, 0.86));
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}

@@ -1,13 +1,16 @@
 import { prisma } from "../lib/prisma";
-import type { Prisma, VehicleEventType, EventSource } from "../generated/prisma/client";
+import { Prisma } from "../generated/prisma/client";
+import type { VehicleEventType, EventSource } from "../generated/prisma/client";
 import { resolveActiveSignals } from "../services/trust/trust-signal-resolver";
 import { VehicleTrustService } from "../services/trust/vehicle-trust.service";
+import { notifyDeviceSilence } from "../services/watchdog/device-silence-alert.service";
 
 export interface CreateLocationData {
   vehicleId: number;
   deviceId: number;
   positionId: string;
   deviceTimestamp: Date;
+  receivedAt: Date;
   latitude: number;
   longitude: number;
   accuracy?: number;
@@ -46,6 +49,7 @@ export const telemetryRepository = {
         deviceId: data.deviceId,
         positionId: data.positionId,
         deviceTimestamp: data.deviceTimestamp,
+        receivedAt: data.receivedAt,
         latitude: data.latitude,
         longitude: data.longitude,
         accuracy: data.accuracy,
@@ -77,6 +81,7 @@ export const telemetryRepository = {
   async updateDeviceContact(update: DeviceContactUpdate): Promise<void> {
     await prisma.$transaction(async (tx) => {
       // Lock the Device row to serialise concurrent event/contact updates
+      await tx.$queryRaw`SELECT id FROM "Device" WHERE id = ${update.deviceId} FOR UPDATE`;
       const device = await tx.device.findUnique({
         where: { id: update.deviceId },
         select: { id: true, lastGnssAt: true },
@@ -111,6 +116,7 @@ export const telemetryRepository = {
     deviceTimestamp?: Date;
     checkGnssRecovery: boolean;
     checkCommRecovery: boolean;
+    isSync?: boolean;
     locationData?: {
       latitude: number;
       longitude: number;
@@ -119,6 +125,7 @@ export const telemetryRepository = {
   }): Promise<{ gnssRecovered: boolean; commRecovered: boolean }> {
     const recoveryResult = await prisma.$transaction(async (tx) => {
       // Lock device row for this update
+      await tx.$queryRaw`SELECT id FROM "Device" WHERE id = ${opts.deviceId} FOR UPDATE`;
       const device = await tx.device.findUnique({
         where: { id: opts.deviceId },
         select: { id: true, lastGnssAt: true },
@@ -136,6 +143,7 @@ export const telemetryRepository = {
         where: { id: opts.deviceId },
         data: {
           lastContactAt: opts.serverNow,
+          ...(opts.isSync ? { lastSyncAt: opts.serverNow } : {}),
           ...(newLastGnssAt !== undefined ? { lastGnssAt: newLastGnssAt } : {}),
         },
       });
@@ -176,6 +184,20 @@ export const telemetryRepository = {
       const activeSignals = await resolveActiveSignals(opts.vehicleId);
       const trustService = new VehicleTrustService();
       await trustService.evaluate(opts.vehicleId, activeSignals);
+    }
+
+    // Aviso ao dono: o dispositivo voltou a comunicar (só quando o RECOVERED acabou de ser criado).
+    // notifyDeviceSilence nunca lança: uma falha fica na auditoria e não falha o pedido do dispositivo.
+    if (recoveryResult.commRecovered) {
+      const lost = await prisma.vehicleEvent.findFirst({
+        where: { vehicleId: opts.vehicleId, type: "COMMUNICATION_LOST" },
+        orderBy: { id: "desc" },
+        select: { occurredAt: true },
+      }).catch(() => null);
+      await notifyDeviceSilence({
+        kind: "RECOVERED", vehicleId: opts.vehicleId, deviceId: opts.deviceId,
+        at: opts.serverNow, silentSince: lost?.occurredAt ?? null,
+      });
     }
 
     return recoveryResult;
@@ -226,15 +248,39 @@ export const telemetryRepository = {
         ...(data.extra !== undefined ? { extra: data.extra as Prisma.InputJsonValue } : {}),
       };
 
-      const created = await tx.vehicleEvent.create({
-        data: {
-          vehicleId: data.vehicleId,
-          type: data.type,
-          source: "DEVICE" as EventSource,
-          occurredAt: data.occurredAt,
-          metadata,
-        },
-      });
+      // Belt-and-suspenders: catch P2002 if a unique index is added later.
+      // NOTE: this try/catch does NOT create a uniqueness guarantee on its own —
+      // that requires a DB-level unique index (proposed, not yet applied).
+      // The advisory lock above remains the primary concurrency barrier.
+      let created: { id: number };
+      try {
+        created = await tx.vehicleEvent.create({
+          data: {
+            vehicleId: data.vehicleId,
+            type: data.type,
+            source: "DEVICE" as EventSource,
+            occurredAt: data.occurredAt,
+            metadata,
+          },
+        });
+      } catch (insertErr) {
+        if (
+          insertErr instanceof Prisma.PrismaClientKnownRequestError &&
+          insertErr.code === "P2002"
+        ) {
+          // Unique constraint violation — a concurrent insert won the race.
+          // Re-fetch the existing row and report as duplicate.
+          const dup = await tx.vehicleEvent.findFirst({
+            where: {
+              vehicleId: data.vehicleId,
+              metadata: { path: ["eventId"], equals: data.eventId },
+            },
+            select: { id: true },
+          });
+          return { inserted: false, eventDbId: dup?.id ?? 0 };
+        }
+        throw insertErr;
+      }
 
       return { inserted: true, eventDbId: created.id };
     });

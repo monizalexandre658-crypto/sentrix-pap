@@ -7,6 +7,101 @@
 #define SYNC_EVENTS_PATH        "/api/telemetry/sync-events"
 #define BACKEND_TIMEOUT_MS      15000
 #define PROTOCOL_VERSION        "1.0"
+#define FIRMWARE_VERSION        "0.6.0-dev"   // enviado no relatório de saúde
+#define HEARTBEAT_PATH          "/api/telemetry/heartbeat"
+#define MODE_PATH               "/api/telemetry/mode"        // motor de modos (etapa 3)
+#define NVS_NS_MODE             "sxmode"                     // último modo recebido (sobrevive a reinícios)
+#define MODE_RESP_MAX           1536                         // resposta do modo (com a lista "phoneKeys")
+
+// ── Sensores do veículo (etapa 4) ────────────────────────────────────────────
+// DESLIGADOS POR DEFEITO: só ligar depois de confirmar os pinos e o circuito na placa real.
+// Para compilar com eles ligados sem mexer aqui: -DSENSE_VOLTAGE_ENABLED=1 / -DSENSE_CAN_ENABLED=1.
+//
+// Tensão do veículo: divisor 100 kΩ / 18 kΩ (16 V → 2,44 V; 20 V → 3,05 V) para uma entrada só de leitura do
+// ADC1 (o ADC2 não funciona com o Wi-Fi ligado). PROPOSTA, POR CONFIRMAR: pino, resistências, proteção
+// (díodo zener de 3,3 V e condensador de 100 nF na entrada) e o fusível do lado dos 12 V.
+#ifndef SENSE_VOLTAGE_ENABLED
+#define SENSE_VOLTAGE_ENABLED   0
+#endif
+#define VOLTAGE_ADC_PIN         34          // POR CONFIRMAR (entrada só de leitura, ADC1)
+#define VOLTAGE_DIV_R1_OHM      100000UL    // POR CONFIRMAR (lado dos 12 V)
+#define VOLTAGE_DIV_R2_OHM      18000UL     // POR CONFIRMAR (lado da massa)
+#define VOLTAGE_SAMPLE_MS       100         // 10 amostras por segundo
+#define VOLTAGE_OVERSAMPLE      64          // leituras do ADC por amostra (contra o ruído)
+
+// CAN só de escuta: controlador TWAI do ESP32 + transcetor SN65HVD230 (3,3 V). O controlador fica em
+// LISTEN_ONLY: nunca transmite nem confirma tramas na rede do carro. POR CONFIRMAR: pinos e ligação
+// (ficha OBD, pinos 6 = CAN-H e 14 = CAN-L, ou fios do carro).
+#ifndef SENSE_CAN_ENABLED
+#define SENSE_CAN_ENABLED       0
+#endif
+#define CAN_TX_PIN              32          // POR CONFIRMAR (o TWAI exige um pino de TX mesmo em escuta)
+#define CAN_RX_PIN              33          // POR CONFIRMAR
+
+// Acelerómetro LIS3DH (I2C): movimento, inclinação, pancada; acorda o ESP32 do sono pela linha INT1.
+// POR CONFIRMAR: pinos I2C livres na placa, endereço (0x18 com SA0 à massa, 0x19 com SA0 a 3,3 V) e INT1
+// num pino RTC (o único tipo que acorda do sono profundo).
+#ifndef SENSE_MOTION_ENABLED
+#define SENSE_MOTION_ENABLED    0
+#endif
+#define I2C_SDA_PIN             21          // POR CONFIRMAR
+#define I2C_SCL_PIN             22          // POR CONFIRMAR
+#define LIS3DH_I2C_ADDR         0x18        // POR CONFIRMAR
+#define LIS3DH_INT1_PIN         39          // POR CONFIRMAR (pino RTC, só de leitura)
+#define MOTION_SAMPLE_MS        40          // 25 amostras por segundo
+
+// Interruptor da caixa (abrir/arrancar o dispositivo): normalmente fechado à massa, pull-up EXTERNO de
+// 10 kΩ a 3,3 V (os pinos 34–39 não têm pull-up interno). Caixa aberta = nível alto. Acorda do sono.
+#ifndef SENSE_TAMPER_ENABLED
+#define SENSE_TAMPER_ENABLED    0
+#endif
+#define TAMPER_PIN              36          // POR CONFIRMAR (pino RTC; ver se a placa o usa para outra coisa)
+
+// Sono profundo: DESLIGADO POR DEFEITO. Só ligar depois de medir o consumo e testar o despertar na placa.
+#ifndef POWER_SLEEP_ENABLED
+#define POWER_SLEEP_ENABLED     0
+#endif
+#define POWER_CHECK_MS          5000        // decide se pode dormir a cada 5 s
+
+// Telemóvel do dono como chave (Bluetooth, fase 2): DESLIGADO POR DEFEITO. Só ligar depois de testar na placa
+// o consumo, a memória livre com Wi-Fi + Bluetooth e a app. Com o sono profundo ligado, o Bluetooth para enquanto
+// o ESP32 dorme (o telemóvel volta a provar a presença quando ele acordar).
+#ifndef PHONEKEY_ENABLED
+#define PHONEKEY_ENABLED        0
+#endif
+// "Ninguém fica para trás" (radar de presença de 24 GHz por UART + temperatura do habitáculo por I2C):
+// DESLIGADO POR DEFEITO. O sensor ainda não foi comprado; a lógica (lib/sxsense/sxs_occupant) está testada em nativo.
+// POR CONFIRMAR na bancada: pinos da UART, baud (256000 no LD2410), pino OUT do radar como fonte de despertar
+// e o sensor de temperatura.
+#ifndef OCCUPANT_ENABLED
+#define OCCUPANT_ENABLED        0
+#endif
+#define OCCUPANT_RADAR_RX_PIN   -1          // POR CONFIRMAR
+#define OCCUPANT_RADAR_TX_PIN   -1          // POR CONFIRMAR
+#define OCCUPANT_RADAR_BAUD     256000      // POR CONFIRMAR com o módulo
+#define OCCUPANT_RADAR_OUT_PIN  -1          // POR CONFIRMAR (sinal de presença, acorda o ESP32)
+#define OCCUPANT_UPDATE_MS      1000
+// Imobilizador (só o arranque; lib/sxsense/sxs_immob): DESLIGADO POR DEFEITO. O relé ainda não foi comprado.
+// Relé biestável (mantém o estado sem energia) com duas bobinas: um impulso em SET bloqueia, em RESET liberta.
+// Liga-se APENAS no fio do motor de arranque (nunca na bomba de combustível nem na ignição).
+// POR CONFIRMAR na bancada: modelo do relé, driver das bobinas, pinos, duração do impulso e o fio do arranque
+// em cada carro (montagem feita por um técnico).
+#ifndef IMMOB_ENABLED
+#define IMMOB_ENABLED           0
+#endif
+#define IMMOB_SET_PIN           -1          // POR CONFIRMAR (bobina "bloquear")
+#define IMMOB_RESET_PIN         -1          // POR CONFIRMAR (bobina "libertar")
+#define IMMOB_PULSE_MS          50          // POR CONFIRMAR com a ficha do relé
+#define IMMOB_UPDATE_MS         1000
+#define NVS_NS_IMMOB            "sximmob"                    // estado do relé e anulação local (sobrevive a reinícios)
+#define NVS_NS_PHONEKEY         "sxkey"                      // telemóveis autorizados (sobrevive a reinícios)
+#define PHONEKEY_CHALLENGE_MS   5000        // desafio novo a cada 5 s (igual ao prazo de validade)
+#define PHONEKEY_UPDATE_MS      1000        // regras (ignição, movimento, GNSS) a cada segundo
+#define PHONEKEY_FIX_MAX_AGE_MS 3000        // posição GNSS mais velha do que isto não conta
+// UUID do serviço e das características (a app usa os mesmos; ver lib/sxkey/src/sxk_wire.h).
+#define PHONEKEY_BLE_SERVICE_UUID   "7a1c0001-5e3b-4c8a-9d2f-53454e545258"
+#define PHONEKEY_BLE_CHALLENGE_UUID "7a1c0002-5e3b-4c8a-9d2f-53454e545258"
+#define PHONEKEY_BLE_PROOF_UUID     "7a1c0003-5e3b-4c8a-9d2f-53454e545258"
 
 // ── Device token — provisioned at manufacturing ───────────────────────────────
 // Store in NVS key "cfg/token" at provisioning time.
@@ -17,6 +112,27 @@
 #define WIFI_SSID               ""  // set via NVS "cfg/wifi_ssid"
 #define WIFI_PASSWORD           ""  // set via NVS "cfg/wifi_pass"
 #define WIFI_CONNECT_TIMEOUT_MS 20000
+
+// ── Modem SIM7600G-H (LILYGO T-SIM7600G-H R2) ─────────────────────────────────
+// PINOS E TEMPOS A CONFIRMAR com o esquema da revisão da placa antes do primeiro teste físico.
+#define MODEM_TX_PIN            27
+#define MODEM_RX_PIN            26
+#define MODEM_PWRKEY_PIN        4
+#define MODEM_POWER_ON_PIN      12
+#define MODEM_BAUD              115200
+#define MODEM_PWRKEY_PULSE_MS   500
+#define MODEM_BOOT_TIMEOUT_MS   20000
+
+// ── Histórico de posições e envio pelo modem (HTTPS) ──────────────────────────
+#define POS_DIR                     "/lfs/pos"
+#define POS_UPLINK_INTERVAL_MS      60000       // envio normal: a cada 60 s, se houver posições por enviar
+#define POS_UPLINK_MAX_BACKOFF_MS   300000      // espera máxima depois de falhas seguidas
+#define POS_UPLINK_MAX_BATCHES      4           // até 4 lotes (200 posições) por ciclo
+#define NVS_KEY_SERVER_URL          "url"       // cfg/url: base HTTPS do servidor (ex.: https://api.exemplo.pt)
+#define NVS_KEY_APN                 "apn"       // cfg/apn: APN do cartão SIM
+
+// ── GNSS ──────────────────────────────────────────────────────────────────────
+#define GNSS_TICK_INTERVAL_MS   1000            // leitura da posição a cada 1 s
 
 // ── LittleFS ──────────────────────────────────────────────────────────────────
 #define LFS_MOUNT_POINT         "/lfs"

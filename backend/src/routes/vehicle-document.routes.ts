@@ -2,11 +2,16 @@ import { Router, Request, Response, NextFunction } from "express";
 import multer from "multer";
 import { VehicleDocumentController } from "../controllers/vehicle-document.controller";
 import {
+  acceptDocument,
+  vehicleDocumentMemoryUpload,
   vehicleDocumentUpload,
   validateUploadedPdf,
 } from "../config/multer";
 import { authMiddleware } from "../middlewares/auth.middleware";
-import { ocrRateLimit } from "../middlewares/ocr-rate-limit.middleware";
+import {
+  documentExtractionRateLimit,
+  ocrRateLimit,
+} from "../middlewares/ocr-rate-limit.middleware";
 
 const router = Router();
 
@@ -42,6 +47,30 @@ function multerUpload(
     next();
   });
 }
+
+const memoryUpload = acceptDocument(vehicleDocumentMemoryUpload.single("file"));
+
+// Lê o documento antes de o veículo existir. Os dados só são usados depois de confirmados.
+router.post(
+  "/vehicles/document-extraction",
+  authMiddleware,
+  documentExtractionRateLimit,
+  memoryUpload,
+  vehicleDocumentController.extract.bind(
+    vehicleDocumentController,
+  ),
+);
+
+// Compara um PDF com os dados do veículo, sem guardar o ficheiro.
+router.post(
+  "/vehicles/:id/document-comparison",
+  authMiddleware,
+  documentExtractionRateLimit,
+  memoryUpload,
+  vehicleDocumentController.compare.bind(
+    vehicleDocumentController,
+  ),
+);
 
 router.post(
   "/vehicles/:id/documents",

@@ -7,7 +7,15 @@ import {
   validateLocationFields,
   validateDiscardedPositions,
   validateSyncEventItem,
+  validateHeartbeatReport,
 } from "../services/telemetry/telemetry-validation";
+import { saveHealthReport } from "../services/telemetry/device-health.store";
+import { notifyJammingIfLikely } from "../services/telemetry/jamming-alert.service";
+import { notifySensorEvent } from "../services/telemetry/sensor-alert.service";
+import { occupantAlertService } from "../services/occupant/occupant-alert.service";
+import { immobilizerService } from "../services/immobilizer/immobilizer.service";
+import { vehicleModeService } from "../services/mode/vehicle-mode.service";
+import { isMeasurementRecent } from "../services/location/location-view";
 
 // ── Heartbeat ─────────────────────────────────────────────────────────────────
 
@@ -26,6 +34,12 @@ export async function heartbeat(req: Request, res: Response): Promise<void> {
     return;
   }
 
+  const reportResult = validateHeartbeatReport(req.body);
+  if (!reportResult.ok) {
+    res.status(422).json({ success: false, code: reportResult.code, message: reportResult.message });
+    return;
+  }
+
   const serverNow = new Date();
 
   try {
@@ -36,6 +50,13 @@ export async function heartbeat(req: Request, res: Response): Promise<void> {
       checkGnssRecovery: false,
       checkCommRecovery: true,
     });
+    // Relatório de saúde: guardado no Redis. Sem Redis o contacto fica registado na mesma
+    // (o watchdog usa então o limiar por omissão) e o dispositivo não precisa de repetir.
+    try {
+      await saveHealthReport(device.deviceId, reportResult.data, serverNow);
+    } catch (err) {
+      console.error("[SentriX] Relatório de saúde não guardado:", err instanceof Error ? err.message : String(err));
+    }
     res.status(204).send();
   } catch (err) {
     console.error("[SentriX] Heartbeat DB error:", err instanceof Error ? err.message : String(err));
@@ -63,6 +84,7 @@ export async function location(req: Request, res: Response): Promise<void> {
       deviceId: device.deviceId,
       positionId: data.positionId,
       deviceTimestamp: data.deviceTimestamp,
+      receivedAt: serverNow,
       latitude: data.latitude,
       longitude: data.longitude,
       accuracy: data.accuracy,
@@ -80,7 +102,8 @@ export async function location(req: Request, res: Response): Promise<void> {
         vehicleId: device.vehicleId,
         serverNow,
         deviceTimestamp: data.deviceTimestamp,
-        checkGnssRecovery: true,
+        // Uma medição antiga prova que houve GNSS nessa altura, não que voltou a haver agora.
+        checkGnssRecovery: isMeasurementRecent(data.deviceTimestamp, serverNow),
         checkCommRecovery: true,
         locationData: {
           latitude: data.latitude,
@@ -92,6 +115,11 @@ export async function location(req: Request, res: Response): Promise<void> {
       // Log but do not fail the request — location was already saved
       console.error("[SentriX] Recovery/contact update failed:", recoveryErr instanceof Error ? recoveryErr.message : String(recoveryErr));
     }
+
+    // Zona do modo Oficina (nunca lança: a posição já está guardada).
+    await vehicleModeService.checkZone(device.vehicleId, {
+      latitude: data.latitude, longitude: data.longitude, measuredAt: data.deviceTimestamp,
+    });
 
     res.status(201).json({
       success: true,
@@ -161,6 +189,7 @@ export async function sync(req: Request, res: Response): Promise<void> {
   // Track the most recent deviceTimestamp among successfully inserted positions
   // so that lastGnssAt reflects the latest GNSS fix in the batch (GREATEST logic).
   let latestInsertedDeviceTimestamp: Date | undefined;
+  let latestInserted: { latitude: number; longitude: number; measuredAt: Date } | undefined;
 
   for (const pos of body.positions) {
     if (!pos || typeof pos !== "object") {
@@ -190,6 +219,7 @@ export async function sync(req: Request, res: Response): Promise<void> {
         deviceId: device.deviceId,
         positionId: data.positionId,
         deviceTimestamp: data.deviceTimestamp,
+        receivedAt: serverNow,
         latitude: data.latitude,
         longitude: data.longitude,
         accuracy: data.accuracy,
@@ -203,6 +233,7 @@ export async function sync(req: Request, res: Response): Promise<void> {
       // Keep track of the newest GNSS timestamp in this batch
       if (!latestInsertedDeviceTimestamp || data.deviceTimestamp > latestInsertedDeviceTimestamp) {
         latestInsertedDeviceTimestamp = data.deviceTimestamp;
+        latestInserted = { latitude: data.latitude, longitude: data.longitude, measuredAt: data.deviceTimestamp };
       }
     } catch (err) {
       if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
@@ -236,12 +267,18 @@ export async function sync(req: Request, res: Response): Promise<void> {
       vehicleId: device.vehicleId,
       serverNow,
       deviceTimestamp: latestInsertedDeviceTimestamp,
-      checkGnssRecovery: inserted > 0,
+      checkGnssRecovery:
+        latestInsertedDeviceTimestamp !== undefined &&
+        isMeasurementRecent(latestInsertedDeviceTimestamp, serverNow),
       checkCommRecovery: true,
+      isSync: true,
     });
   } catch (err) {
     console.error("[SentriX] Sync recovery update failed:", err instanceof Error ? err.message : String(err));
   }
+
+  // Zona do modo Oficina, com a posição mais recente deste lote (nunca lança).
+  if (latestInserted) await vehicleModeService.checkZone(device.vehicleId, latestInserted);
 
   res.status(207).json({
     success: true,
@@ -332,6 +369,39 @@ export async function syncEvents(req: Request, res: Response): Promise<void> {
       } else {
         inserted++;
         results.push({ eventId: data.eventId, status: "inserted", eventDbId: result.eventDbId, ...(data.warning ? { warning: true as const } : {}) });
+        // Bloqueio de sinal provável registado pelo dispositivo: aviso ao dono (nunca falha o pedido).
+        await notifyJammingIfLikely({
+          eventDbId: result.eventDbId,
+          type: data.type,
+          vehicleId: device.vehicleId,
+          deviceId: device.deviceId,
+          occurredAt: data.deviceTimestamp,
+          extra: data.extra,
+        });
+        // Sensores do veículo com alert:true (decidido pelo modo no dispositivo): aviso ao dono.
+        await notifySensorEvent({
+          eventDbId: result.eventDbId,
+          type: data.type,
+          vehicleId: device.vehicleId,
+          deviceId: device.deviceId,
+          occurredAt: data.deviceTimestamp,
+          extra: data.extra,
+        });
+        // "Ninguém fica para trás": alguém ficou no carro (abre/atualiza/fecha o alerta; nunca falha o pedido).
+        await occupantAlertService.handleDeviceEvent({
+          eventDbId: result.eventDbId,
+          type: data.type,
+          vehicleId: device.vehicleId,
+          deviceId: device.deviceId,
+          occurredAt: data.deviceTimestamp,
+          extra: data.extra,
+        });
+        // Imobilizador: estado do relé e desbloqueio pela chave do telemóvel (nunca falha o pedido).
+        await immobilizerService.handleDeviceEvent({
+          vehicleId: device.vehicleId,
+          type: data.type,
+          extra: (data.extra ?? null) as Record<string, unknown> | null,
+        });
       }
 
       // Track highest confirmed sequenceNumber (inserted or duplicate = server has it)

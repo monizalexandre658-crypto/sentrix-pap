@@ -3,6 +3,7 @@
 #include "config.h"
 
 // ── Event types (must match backend VALID_VEHICLE_EVENT_TYPES) ────────────────
+// Novos tipos só no fim (antes de UNKNOWN) e o último tem de ser EVENT_TYPE_LAST (leitura dos ficheiros).
 // Source: backend/src/services/telemetry/telemetry-validation.ts
 enum class EventType : uint8_t {
     GNSS_LOST = 0,
@@ -22,8 +23,26 @@ enum class EventType : uint8_t {
     BACKUP_ACTIVE,
     THEFT_BUTTON,
     TRUST_STATE_CHANGED,
+    JAMMING_SUSPECTED,      // bloqueio de sinal suspeito/provável (metadata.level)
+    JAMMING_CLEARED,        // fim do episódio (metadata.maxLevel, durationSec)
+    ACCESS_SUSPECTED,       // porta aberta suspeita (queda de tensão com a ignição desligada)
+    OBD_SESSION_DETECTED,   // sessão de diagnóstico sensível pela ficha OBD (CAN só de escuta)
+    // Telemóvel do dono como chave (lib/sxkey, phonekey_service)
+    IGNITION_WITHOUT_KEY,   // ignição ligada sem a prova de desbloqueio do telemóvel do dono
+    PHONE_FORGOTTEN,        // o telemóvel do dono ficou no carro estacionado
+    PHONE_LEFT_MOVING,      // o telemóvel do dono deixou de responder com o carro em andamento
+    RELAY_SUSPECTED,        // o sinal do telemóvel parece retransmitido de longe (posição ou movimento)
+    MOVING_WITHOUT_KEY,     // o carro andou sem a chave (sem sensor de ignição)
+    // "Ninguém fica para trás" (lib/sxsense/sxs_occupant): metadata {tempC, trigger, presenceSec, repeat} / {reason}
+    OCCUPANT_LEFT_BEHIND,   // alguém ficou dentro do carro depois de o dono sair
+    OCCUPANT_CLEARED,       // fim: o dono voltou, deixou de haver presença ou a proteção foi desligada
+    // Imobilizador, só o arranque (lib/sxsense/sxs_immob): metadata {source: RULES|SERVER|PHONE_KEY, door}
+    IMMOBILIZER_LOCKED,     // o relé bloqueou o arranque (carro parado e desligado)
+    IMMOBILIZER_UNLOCKED,   // o relé libertou o arranque (servidor ou chave do telemóvel)
     UNKNOWN = 255
 };
+
+static const EventType EVENT_TYPE_LAST = EventType::IMMOBILIZER_UNLOCKED;
 
 inline const char* eventTypeStr(EventType t) {
     switch (t) {
@@ -44,6 +63,19 @@ inline const char* eventTypeStr(EventType t) {
         case EventType::BACKUP_ACTIVE:          return "BACKUP_ACTIVE";
         case EventType::THEFT_BUTTON:           return "THEFT_BUTTON";
         case EventType::TRUST_STATE_CHANGED:    return "TRUST_STATE_CHANGED";
+        case EventType::JAMMING_SUSPECTED:      return "JAMMING_SUSPECTED";
+        case EventType::JAMMING_CLEARED:        return "JAMMING_CLEARED";
+        case EventType::ACCESS_SUSPECTED:       return "ACCESS_SUSPECTED";
+        case EventType::OBD_SESSION_DETECTED:   return "OBD_SESSION_DETECTED";
+        case EventType::IGNITION_WITHOUT_KEY:   return "IGNITION_WITHOUT_KEY";
+        case EventType::PHONE_FORGOTTEN:        return "PHONE_FORGOTTEN";
+        case EventType::PHONE_LEFT_MOVING:      return "PHONE_LEFT_MOVING";
+        case EventType::RELAY_SUSPECTED:        return "RELAY_SUSPECTED";
+        case EventType::MOVING_WITHOUT_KEY:     return "MOVING_WITHOUT_KEY";
+        case EventType::OCCUPANT_LEFT_BEHIND:   return "OCCUPANT_LEFT_BEHIND";
+        case EventType::OCCUPANT_CLEARED:       return "OCCUPANT_CLEARED";
+        case EventType::IMMOBILIZER_LOCKED:     return "IMMOBILIZER_LOCKED";
+        case EventType::IMMOBILIZER_UNLOCKED:   return "IMMOBILIZER_UNLOCKED";
         default:                                return "UNKNOWN";
     }
 }
@@ -99,6 +131,13 @@ inline bool isCriticalEventType(EventType t) {
         case EventType::POWER_LOST:
         case EventType::COMMUNICATION_LOST:
         case EventType::TRUST_STATE_CHANGED:
+        case EventType::JAMMING_SUSPECTED:
+        case EventType::ACCESS_SUSPECTED:
+        case EventType::OBD_SESSION_DETECTED:
+        case EventType::IGNITION_WITHOUT_KEY:
+        case EventType::PHONE_LEFT_MOVING:
+        case EventType::RELAY_SUSPECTED:
+        case EventType::MOVING_WITHOUT_KEY:
             return true;
         default:
             return false;

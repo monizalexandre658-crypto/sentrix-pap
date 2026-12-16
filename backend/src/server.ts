@@ -2,6 +2,15 @@ import "dotenv/config";
 import { getRedis } from "./lib/redis";
 import { loadWatchdogConfig } from "./config/watchdog.config";
 import { runWatchdog } from "./services/watchdog/device-watchdog.service";
+import { vehicleModeService } from "./services/mode/vehicle-mode.service";
+import { alertEscalationService } from "./services/phonekey/alert-escalation.service";
+import { occupantAlertService, OCCUPANT_TICK_MS } from "./services/occupant/occupant-alert.service";
+import { eventLedgerService } from "./services/ledger/event-ledger.service";
+import { OutboxService } from "./services/outbox.service";
+import { subscriptions } from "./services/subscription/subscription.service";
+import { deviceAnomalies } from "./services/device-health/device-anomaly.service";
+import { EmailService } from "./services/email.service";
+import { secretBoxStatus } from "./lib/secret-box";
 
 const rawPort = process.env.PORT;
 const PORT = rawPort !== undefined ? Number(rawPort) : 3000;
@@ -10,6 +19,17 @@ if (!Number.isInteger(PORT) || PORT < 1 || PORT > 65535) {
   console.error(
     `Porta inválida: "${rawPort}". Deve ser um inteiro entre 1 e 65535.`,
   );
+  process.exit(1);
+}
+
+// Chave dos segredos dos telemóveis-chave: inválida → não arranca; em falta → aviso (usa a derivada do JWT_SECRET).
+try {
+  const box = secretBoxStatus();
+  if (box.mode === "derived") {
+    console.warn("[SentriX] PHONE_KEY_ENC_KEY não definida: os segredos dos telemóveis usam uma chave derivada do JWT_SECRET. Defina-a em produção.");
+  }
+} catch (err) {
+  console.error(`[SentriX] ${err instanceof Error ? err.message : String(err)}`);
   process.exit(1);
 }
 
@@ -84,6 +104,16 @@ async function main(): Promise<void> {
   await waitForRedisReady(redis);
   console.log("[SentriX] Redis pronto. A iniciar servidor HTTP...");
 
+  // Confirma na base real que o ambiente é conhecido, antes de criar qualquer chave Redis.
+  // Base desconhecida, DATABASE_URL ausente ou um URL que não corresponde à base ligada: o arranque falha.
+  const { prisma } = await import("./lib/prisma");
+  const { verifyRuntimeEnvironment } = await import("./lib/redis-namespace");
+  const namespace = await verifyRuntimeEnvironment(async () => {
+    const rows = await prisma.$queryRaw<{ db: string }[]>`SELECT current_database() AS db`;
+    return rows[0].db;
+  });
+  console.log(`[SentriX] Ambiente "${namespace}": chaves Redis com o prefixo "${namespace}:".`);
+
   // Import dinâmico: garante que RedisStore.init() (chamado durante a importação
   // de vehicle-rate-limit.middleware via app → vehicle.routes) só executa depois
   // de o Redis estar em estado 'ready'. Sem isto, SCRIPT LOAD falha com
@@ -94,9 +124,37 @@ async function main(): Promise<void> {
     console.log(`SentriX API running on http://localhost:${PORT}`);
   });
 
+  // ── Outbox worker ────────────────────────────────────────────────────────
+  // Processa emails em fila (QUEUED) a cada 30 segundos.
+  // Anti-overlap: ignora o tick se o processamento anterior ainda estiver em curso.
+  // Erros não param o servidor — são registados e a próxima execução tentará novamente.
+  const OUTBOX_INTERVAL_MS = 30_000;
+  const outboxService = new OutboxService(new EmailService());
+  let outboxRunning = false;
+  const outboxTimer = setInterval(async () => {
+    if (outboxRunning) return;
+    outboxRunning = true;
+    try {
+      const r = await outboxService.processOutbox();
+      if (r.processed > 0) {
+        console.log(
+          `[SentriX Outbox] processed=${r.processed} accepted=${r.accepted} ` +
+            `failed=${r.failed} unknown=${r.unknown} skipped=${r.skipped}`,
+        );
+      }
+    } catch (err) {
+      console.error(
+        "[SentriX Outbox] Erro inesperado:",
+        err instanceof Error ? err.message : String(err),
+      );
+    } finally {
+      outboxRunning = false;
+    }
+  }, OUTBOX_INTERVAL_MS);
+  console.log(`[SentriX Outbox] Worker iniciado (intervalo=${OUTBOX_INTERVAL_MS / 1000}s).`);
+
   // ── Watchdog L1 ──────────────────────────────────────────────────────────
-  // Limiares PROVISÓRIOS — ver src/config/watchdog.config.ts.
-  // Frequência de heartbeat do firmware ainda não definida.
+  // Limiar por dispositivo pelo intervalo do relatório de saúde — ver src/config/watchdog.config.ts.
   const watchdogConfig = loadWatchdogConfig();
   let watchdogRunning = false;
   const watchdogTimer = setInterval(async () => {
@@ -107,9 +165,24 @@ async function main(): Promise<void> {
       if (r.commLostCreated > 0 || r.gnssLostCreated > 0) {
         console.log(
           `[SentriX Watchdog] comm_lost=${r.commLostCreated} gnss_lost=${r.gnssLostCreated} ` +
-            `checked=${r.devicesChecked} errors=${r.errors}`,
+            `alerts=${r.alertsQueued} checked=${r.devicesChecked} errors=${r.errors}`,
         );
       }
+      // Motor de modos: prazos vencidos voltam a Protegido (com email ao dono).
+      const expired = await vehicleModeService.expireAllDue();
+      if (expired > 0) console.log(`[SentriX Modos] prazos terminados=${expired}`);
+      // Cadeia de avisos: alertas não confirmados pelo dono em 10 min vão aos guardiões.
+      const escalated = await alertEscalationService.escalateDue();
+      if (escalated > 0) console.log(`[SentriX Avisos] enviados aos guardiões=${escalated}`);
+      // Caixa negra verificável: sela os eventos novos na cadeia de hashes de cada veículo.
+      const sealed = await eventLedgerService.sealPending();
+      if (sealed > 0) console.log(`[SentriX Caixa negra] eventos selados=${sealed}`);
+      // Anuidades: cria a renovação e avisa o cliente (30 dias antes do fim e depois).
+      const renewals = await subscriptions.processDue();
+      if (renewals > 0) console.log(`[SentriX Anuidades] avisos=${renewals}`);
+      // Fase B: anomalias físicas do dispositivo (avisa o dono uma vez; fecha sozinha quando passa).
+      const anomalies = await deviceAnomalies.scan();
+      if (anomalies.opened > 0 || anomalies.resolved > 0) console.log(`[SentriX Anomalias] abertas=${anomalies.opened} resolvidas=${anomalies.resolved}`);
     } catch (err) {
       // Erros inesperados do runWatchdog não devem parar o servidor
       console.error(
@@ -122,14 +195,32 @@ async function main(): Promise<void> {
   }, watchdogConfig.intervalMs);
   console.log(
     `[SentriX Watchdog] Iniciado (intervalo=${watchdogConfig.intervalMs / 1000}s, ` +
-      `comm_threshold=${watchdogConfig.commLostThresholdMs / 60000}min, ` +
+      `comm_threshold_default=${watchdogConfig.commLostThresholdMs / 60000}min, ` +
       `gnss_threshold=${watchdogConfig.gnssLostThresholdMs / 60000}min).`,
   );
+
+  // ── "Ninguém fica para trás" ─────────────────────────────────────────────
+  // Ciclo rápido (15 s) só para a escada de avisos de quem ficou no carro: o watchdog (5 min) é lento demais.
+  let occupantRunning = false;
+  const occupantTimer = setInterval(async () => {
+    if (occupantRunning) return;
+    occupantRunning = true;
+    try {
+      const n = await occupantAlertService.tick();
+      if (n > 0) console.log(`[SentriX Ocupante] degraus da escada de avisos=${n}`);
+    } catch (err) {
+      console.error("[SentriX Ocupante] Erro inesperado:", err instanceof Error ? err.message : String(err));
+    } finally {
+      occupantRunning = false;
+    }
+  }, OCCUPANT_TICK_MS);
 
   // Encerramento gracioso: fecha o servidor HTTP e depois desliga o Redis.
   function shutdown(signal: string) {
     console.log(`[SentriX] Sinal ${signal} recebido. A encerrar...`);
+    clearInterval(outboxTimer);
     clearInterval(watchdogTimer);
+    clearInterval(occupantTimer);
     server.close(() => {
       redis.quit().finally(() => {
         console.log("[SentriX] Ligação Redis encerrada. Processo terminado.");

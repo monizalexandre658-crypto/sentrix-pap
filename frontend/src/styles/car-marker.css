@@ -1,0 +1,99 @@
+/* O veículo no mapa é um carro visto de cima, com a cor do estado de confiança.
+   Serve o mapa MapLibre e o mapa alternativo (Leaflet), que usam a mesma classe.
+   A classe vai repetida para estas regras ganharem às do control-center.css, que carrega depois. */
+.cc-maplibre-marker.cc-maplibre-marker {
+  width: 22px;
+  height: 40px;
+  border: 0;
+  border-radius: 0;
+  background: var(--sx-car, #1e6bff);
+  box-shadow: none;
+  filter: drop-shadow(0 0 1px #ffffff) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.7));
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 40'%3E%3Cpath fill-rule='evenodd' d='M8 1H14Q21 1 21 8V32Q21 39 14 39H8Q1 39 1 32V8Q1 1 8 1ZM5 10H17L15.5 16H6.5ZM6 29H16L17 33H5Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 40'%3E%3Cpath fill-rule='evenodd' d='M8 1H14Q21 1 21 8V32Q21 39 14 39H8Q1 39 1 32V8Q1 1 8 1ZM5 10H17L15.5 16H6.5ZM6 29H16L17 33H5Z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+[data-trust="SUSPEITO"] .cc-maplibre-marker { --sx-car: #f59e0b; }
+[data-trust="CRITICO"] .cc-maplibre-marker { --sx-car: #f97316; }
+[data-trust="ROUBO_PROVAVEL"] .cc-maplibre-marker { --sx-car: #ef4444; }
+
+/* Posição antiga: o carro fica esbatido (por cor, porque o MapLibre controla a opacidade do marcador). */
+.cc-maplibre-marker.cc-maplibre-marker[data-state="stale"] {
+  border-style: none;
+  box-shadow: none;
+  background: color-mix(in srgb, var(--sx-car, #1e6bff) 50%, #6b7482);
+}
+
+/* ── Anel à volta do carro (fase 2) ──
+   O anel tem a cor do estado de confiança; quando chega um evento novo pulsa uma vez e aparece o ícone
+   do que aconteceu (os sensores não dizem de que lado do carro foi, por isso o anel é inteiro).
+   Só o "Roubo provável" pulsa sem parar, devagar: é uma emergência em curso. */
+.cc-car-pin {
+  --sx-car: #1e6bff;
+  position: relative;
+  width: 22px;
+  height: 40px;
+  cursor: pointer;
+}
+[data-trust="SUSPEITO"] .cc-car-pin { --sx-car: #f59e0b; }
+[data-trust="CRITICO"] .cc-car-pin { --sx-car: #f97316; }
+[data-trust="ROUBO_PROVAVEL"] .cc-car-pin { --sx-car: #ef4444; }
+.cc-car-pin > .cc-maplibre-marker { position: absolute; inset: 0; }
+.cc-car-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 52px;
+  height: 52px;
+  margin: -26px 0 0 -26px;
+  border: 1.5px solid color-mix(in srgb, var(--sx-car) 70%, transparent);
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--sx-car) 14%, transparent) 55%, transparent 72%);
+  pointer-events: none;
+  transition: border-color 400ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.cc-car-pin:has(.cc-maplibre-marker[data-state="stale"]) .cc-car-ring { border-style: dashed; opacity: 0.6; }
+.cc-car-pin.is-pulsing .cc-car-ring::after,
+[data-trust="ROUBO_PROVAVEL"] .cc-car-ring::after {
+  content: "";
+  position: absolute;
+  inset: -1.5px;
+  border: 1.5px solid var(--sx-car);
+  border-radius: 50%;
+  animation: sx-car-pulse 900ms cubic-bezier(0.2, 0.8, 0.2, 1) 1 both;
+}
+[data-trust="ROUBO_PROVAVEL"] .cc-car-ring::after { animation: sx-car-pulse 2.4s cubic-bezier(0.2, 0.8, 0.2, 1) infinite; }
+@keyframes sx-car-pulse {
+  from { transform: scale(1); opacity: 0.9; }
+  to { transform: scale(1.7); opacity: 0; }
+}
+.cc-car-event {
+  position: absolute;
+  top: -12px;
+  left: 16px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid var(--sx-car);
+  border-radius: 50%;
+  background: #101113; background: light-dark(#ffffff, #101113);
+  color: #ffffff; color: light-dark(#0a0c0f, #ffffff);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6); box-shadow: 0 2px 6px light-dark(rgba(0, 0, 0, 0.21), rgba(0, 0, 0, 0.6));
+  animation: sx-car-event-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.cc-car-event svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@keyframes sx-car-event-in {
+  from { transform: scale(0.6); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+/* O Leaflet põe as classes do ícone no próprio pino: sem fundo nem borda dele. */
+.leaflet-div-icon.cc-car-pin { background: none; border: 0; }

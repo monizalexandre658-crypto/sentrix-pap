@@ -1,5 +1,13 @@
 import { Request, Response } from "express";
+import fs from "fs/promises";
+import { isPdfBuffer } from "../config/multer";
+import { DocumentReadError } from "../errors/document-read-error";
+import { vehicleDocumentExtractionService } from "../services/ocr/vehicle-document-extraction.service";
 import { VehicleDocumentService } from "../services/vehicle-document.service";
+import {
+  ComparisonVehicleNotFoundError,
+  vehicleDocumentComparisonService,
+} from "../services/verification/vehicle-document-comparison.service";
 import { DocumentType } from "../generated/prisma/enums";
 
 export class VehicleDocumentController {
@@ -11,6 +19,130 @@ export class VehicleDocumentController {
   }
 
 
+
+  async extract(
+    req: Request,
+    res: Response,
+  ) {
+    try {
+      const userId = req.user?.userId;
+
+      if (!userId) {
+        return res.status(401).json({
+          success: false,
+          message: "Utilizador não autenticado.",
+        });
+      }
+
+      if (!req.file) {
+        throw new DocumentReadError("FILE_MISSING");
+      }
+
+      if (req.file.size === 0 || !isPdfBuffer(req.file.buffer)) {
+        throw new DocumentReadError("NOT_PDF");
+      }
+
+      const extraction =
+        await vehicleDocumentExtractionService.extract(
+          userId,
+          req.file.buffer,
+        );
+
+      return res.status(200).json({
+        success: true,
+        extraction,
+      });
+    } catch (error) {
+      if (error instanceof DocumentReadError) {
+        return res.status(error.status).json({
+          success: false,
+          code: error.code,
+          message: error.message,
+        });
+      }
+
+      // Só o nome do erro: a mensagem de uma biblioteca pode conter conteúdo do documento.
+      console.error(
+        "Erro na leitura do documento:",
+        error instanceof Error ? error.name : "desconhecido",
+      );
+
+      return res.status(500).json({
+        success: false,
+        message: "Não foi possível ler o documento. Tente novamente ou preencha os dados manualmente.",
+      });
+    }
+  }
+
+  async compare(
+    req: Request,
+    res: Response,
+  ) {
+    try {
+      const userId = req.user?.userId;
+
+      if (!userId) {
+        return res.status(401).json({
+          success: false,
+          message: "Utilizador não autenticado.",
+        });
+      }
+
+      const vehicleId = Number(req.params.id);
+
+      if (!Number.isInteger(vehicleId) || vehicleId <= 0) {
+        return res.status(400).json({
+          success: false,
+          message: "ID do veículo inválido.",
+        });
+      }
+
+      if (!req.file) {
+        throw new DocumentReadError("FILE_MISSING");
+      }
+
+      if (req.file.size === 0 || !isPdfBuffer(req.file.buffer)) {
+        throw new DocumentReadError("NOT_PDF");
+      }
+
+      const comparison =
+        await vehicleDocumentComparisonService.compare(
+          vehicleId,
+          userId,
+          req.file.buffer,
+        );
+
+      return res.status(200).json({
+        success: true,
+        comparison,
+      });
+    } catch (error) {
+      if (error instanceof ComparisonVehicleNotFoundError) {
+        return res.status(404).json({
+          success: false,
+          message: error.message,
+        });
+      }
+
+      if (error instanceof DocumentReadError) {
+        return res.status(error.status).json({
+          success: false,
+          code: error.code,
+          message: error.message,
+        });
+      }
+
+      console.error(
+        "Erro na comparação do documento:",
+        error instanceof Error ? error.name : "desconhecido",
+      );
+
+      return res.status(500).json({
+        success: false,
+        message: "Não foi possível comparar o documento. Tente novamente.",
+      });
+    }
+  }
 
   async upload(
     req: Request,
@@ -86,9 +218,24 @@ export class VehicleDocumentController {
         document,
       });
     } catch (error) {
+      // O documento não ficou associado a nada: não pode permanecer no disco.
+      if (req.file?.path) {
+        await fs.unlink(req.file.path).catch(() => {});
+      }
+
+      if (
+        error instanceof Error &&
+        error.message.includes("não pertence")
+      ) {
+        return res.status(404).json({
+          success: false,
+          message: "Veículo não encontrado.",
+        });
+      }
+
       console.error(
         "Erro ao enviar documento:",
-        error,
+        error instanceof Error ? error.message : "desconhecido",
       );
 
       return res.status(500).json({

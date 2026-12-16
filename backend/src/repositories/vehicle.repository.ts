@@ -1,5 +1,6 @@
 import { prisma } from "../lib/prisma";
 import { TrustState, ImmobilizerState, VehicleEventType, EventSource } from "../generated/prisma/enums";
+import type { VehicleProfileInput } from "../services/vehicle/vehicle-input";
 
 export class VehicleLockTimeoutError extends Error {
   constructor(vehicleId: number) {
@@ -22,26 +23,6 @@ function isPostgresCode(err: unknown, code: string): boolean {
 }
 
 export class VehicleRepository {
-  async create(
-    brand: string,
-    model: string,
-    plate: string,
-    color: string | undefined,
-    userId: number,
-    country?: string,
-  ) {
-    return prisma.vehicle.create({
-      data: {
-        brand,
-        model,
-        plate,
-        color,
-        userId,
-        country,
-      },
-    });
-  }
-
   async findByUserId(userId: number) {
     return prisma.vehicle.findMany({
       where: {
@@ -49,6 +30,16 @@ export class VehicleRepository {
       },
       orderBy: {
         createdAt: "desc",
+      },
+      include: {
+        device: {
+          select: {
+            serial: true,
+            lastContactAt: true,
+            lastGnssAt: true,
+            lastSyncAt: true,
+          },
+        },
       },
     });
   }
@@ -62,24 +53,63 @@ export class VehicleRepository {
         id: vehicleId,
         userId,
       },
+      include: {
+        device: {
+          select: {
+            serial: true,
+            lastContactAt: true,
+            lastGnssAt: true,
+            lastSyncAt: true,
+          },
+        },
+      },
     });
   }
 
   async updateByIdAndUserId(
     vehicleId: number,
     userId: number,
+    data: Partial<VehicleProfileInput>,
+    options: { resetVerification?: boolean } = {},
+  ) {
+    return prisma.vehicle.updateMany({
+      where: {
+        id: vehicleId,
+        userId,
+      },
+      data: options.resetVerification
+        ? {
+            ...data,
+            verificationStatus: "PENDING",
+            verificationDate: null,
+            verificationNotes: null,
+          }
+        : data,
+    });
+  }
+
+  async updateVerificationIfProfileUnchanged(
+    vehicleId: number,
+    userId: number,
+    profile: {
+      plate: string;
+      brand: string;
+      model: string;
+      color: string | null;
+      year: number | null;
+      country: string | null;
+    },
     data: {
-      brand?: string;
-      model?: string;
-      plate?: string;
-      color?: string;
-      country?: string | null;
+      verificationStatus: "VERIFIED" | "REJECTED";
+      verificationDate: Date;
+      verificationNotes: string;
     },
   ) {
     return prisma.vehicle.updateMany({
       where: {
         id: vehicleId,
         userId,
+        ...profile,
       },
       data,
     });

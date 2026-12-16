@@ -57,5 +57,22 @@ export async function resolveActiveSignals(vehicleId: number): Promise<TrustSign
     }
   }
 
+  // Uma declaração do utilizador mantém-se ativa até ser terminada: sem isto, o watchdog
+  // recalculava a confiança sem o sinal e baixava o estado por engano. Um THEFT_BUTTON
+  // do dispositivo fica de fora porque o avaliador de GNSS já o conta na sua janela temporal.
+  const lastTheft = await prisma.vehicleEvent.findFirst({
+    where: { vehicleId, type: "THEFT_BUTTON", source: "USER" },
+    orderBy: { id: "desc" },
+    select: { id: true },
+  });
+
+  if (lastTheft) {
+    const cleared = await prisma.vehicleEvent.findFirst({
+      where: { vehicleId, type: "THEFT_CLEARED", id: { gt: lastTheft.id } },
+      select: { id: true },
+    });
+    if (!cleared) active.push("THEFT_BUTTON");
+  }
+
   return active;
 }

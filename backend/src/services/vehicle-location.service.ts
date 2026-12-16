@@ -1,6 +1,17 @@
 
 import vehicleLocationRepository from "../repositories/vehicle-location.repository";
 import { VehicleRepository } from "../repositories/vehicle.repository";
+import { toLocationView } from "./location/location-view";
+
+const MAX_HISTORY_POINTS = 2000;
+const MAX_HISTORY_RANGE_MS = 31 * 24 * 60 * 60 * 1000;
+
+export class HistoryVehicleNotFoundError extends Error {
+  constructor() {
+    super("Veículo não encontrado.");
+    this.name = "HistoryVehicleNotFoundError";
+  }
+}
 
 interface CreateVehicleLocationData {
   vehicleId: number;
@@ -49,7 +60,8 @@ export class VehicleLocationService {
       throw new Error("Veículo não encontrado.");
     }
 
-    return vehicleLocationRepository.findLatestByVehicleId(vehicleId);
+    const row = await vehicleLocationRepository.findLatestByVehicleId(vehicleId);
+    return row ? toLocationView(row) : null;
   }
 
   async getLocationHistory(vehicleId: number, userId: number) {
@@ -62,7 +74,30 @@ export class VehicleLocationService {
       throw new Error("Veículo não encontrado.");
     }
 
-    return vehicleLocationRepository.findHistoryByVehicleId(vehicleId);
+    const rows = await vehicleLocationRepository.findHistoryByVehicleId(vehicleId);
+    return rows.map((row) => toLocationView(row));
+  }
+
+  async getLocationHistoryInRange(vehicleId: number, userId: number, from: Date, to: Date) {
+    if (!Number.isFinite(from.getTime()) || !Number.isFinite(to.getTime())) {
+      throw new Error("As datas do período são inválidas.");
+    }
+    if (from.getTime() >= to.getTime()) {
+      throw new Error("O início do período tem de ser anterior ao fim.");
+    }
+    if (to.getTime() - from.getTime() > MAX_HISTORY_RANGE_MS) {
+      throw new Error("O período não pode ser superior a 31 dias.");
+    }
+
+    const vehicle = await this.vehicleRepository.findByIdAndUserId(vehicleId, userId);
+    if (!vehicle) throw new HistoryVehicleNotFoundError();
+
+    const rows = await vehicleLocationRepository.findHistoryInRange(vehicleId, from, to, MAX_HISTORY_POINTS + 1);
+
+    return {
+      locations: rows.slice(0, MAX_HISTORY_POINTS).map((row) => toLocationView(row)),
+      truncated: rows.length > MAX_HISTORY_POINTS,
+    };
   }
 
   private validateCoordinates(latitude: number, longitude: number) {

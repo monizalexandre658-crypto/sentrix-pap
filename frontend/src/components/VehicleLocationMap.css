@@ -23,7 +23,7 @@
 
 .vehicle-location-heading p {
   margin: 0;
-  color: #777777;
+  color: #777777; color: light-dark(#676f83, #777777);
   line-height: 1.5;
 }
 
@@ -60,7 +60,7 @@
 
 .location-refresh-button:focus-visible,
 .location-retry-button:focus-visible {
-  outline: 3px solid #9cc2ff;
+  outline: 3px solid #9cc2ff; outline: 3px solid light-dark(#0061fd, #9cc2ff);
   outline-offset: 3px;
 }
 
@@ -81,13 +81,13 @@
 
 .location-refresh-success {
   color: #17633a;
-  border-color: #b8e2c8;
+  border-color: #b8e2c8; border-color: light-dark(#337d4f, #b8e2c8);
   background: #f0fbf4;
 }
 
 .location-refresh-error {
   color: #9f2424;
-  border-color: #e7b4b4;
+  border-color: #e7b4b4; border-color: light-dark(#c24040, #e7b4b4);
   background: #fff3f3;
 }
 
@@ -123,7 +123,7 @@
 
 .location-status-recent {
   color: #17633a;
-  border-color: #b8e2c8;
+  border-color: #b8e2c8; border-color: light-dark(#337d4f, #b8e2c8);
   background: #f0fbf4;
 }
 
@@ -133,7 +133,7 @@
 
 .location-status-stale {
   color: #805600;
-  border-color: #f0d69a;
+  border-color: #f0d69a; border-color: light-dark(#8b6715, #f0d69a);
   background: #fff9e9;
 }
 
@@ -143,7 +143,7 @@
 
 .location-status-invalid {
   color: #9f2424;
-  border-color: #e7b4b4;
+  border-color: #e7b4b4; border-color: light-dark(#c24040, #e7b4b4);
   background: #fff3f3;
 }
 
@@ -182,13 +182,13 @@
 
 .location-message p {
   margin: 0 0 12px;
-  color: #777777;
+  color: #777777; color: light-dark(#676f83, #777777);
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
 
 .location-error {
-  border-color: #e7b4b4;
+  border-color: #e7b4b4; border-color: light-dark(#c24040, #e7b4b4);
   background: #fff8f8;
 }
 
@@ -214,7 +214,7 @@
 }
 
 .location-data-item span {
-  color: #777777;
+  color: #777777; color: light-dark(#676f83, #777777);
   font-size: 14px;
 }
 
@@ -247,7 +247,7 @@
 .location-test-notice {
   color: #684b0b;
   background: #fff9e9;
-  border: 1px solid #f0dca7;
+  border: 1px solid #f0dca7; border: 1px solid light-dark(#866817, #f0dca7);
 }
 
 .location-test-notice strong {
@@ -292,68 +292,68 @@
 
 /* SENTRIX — modo escuro */
 :root[data-theme="dark"] .vehicle-location-section {
-  background: #292724;
-  border-color: #49453e;
-  color: #f0ede6;
+  background: #292724; background: light-dark(#ffffff, #292724);
+  border-color: #49453e; border-color: light-dark(#b3b8c4, #49453e);
+  color: #f0ede6; color: light-dark(#191c24, #f0ede6);
 }
 
 :root[data-theme="dark"] .vehicle-location-heading h2,
 :root[data-theme="dark"] .location-data-item strong,
 :root[data-theme="dark"] .location-message h3 {
-  color: #f0ede6;
+  color: #f0ede6; color: light-dark(#191c24, #f0ede6);
 }
 
 :root[data-theme="dark"] .vehicle-location-heading p,
 :root[data-theme="dark"] .location-data-item span,
 :root[data-theme="dark"] .location-message p {
-  color: #b9b0a2;
+  color: #b9b0a2; color: light-dark(#474f66, #b9b0a2);
 }
 
 :root[data-theme="dark"] .vehicle-map-wrapper {
-  background: #34312c;
-  border-color: #49453e;
+  background: #34312c; background: light-dark(#ffffff, #34312c);
+  border-color: #49453e; border-color: light-dark(#b3b8c4, #49453e);
 }
 
 :root[data-theme="dark"] .location-message {
-  background: #34312c;
+  background: #34312c; background: light-dark(#ffffff, #34312c);
   border-color: #625d54;
 }
 
 :root[data-theme="dark"] .location-data-item {
-  border-bottom-color: #49453e;
+  border-bottom-color: #49453e; border-bottom-color: light-dark(#b3b8c4, #49453e);
 }
 
 :root[data-theme="dark"] .location-disclaimer {
-  background: #34312c;
-  border-color: #49453e;
-  color: #d2cabc;
+  background: #34312c; background: light-dark(#ffffff, #34312c);
+  border-color: #49453e; border-color: light-dark(#b3b8c4, #49453e);
+  color: #d2cabc; color: light-dark(#343a4b, #d2cabc);
 }
 
 :root[data-theme="dark"] .location-test-notice,
 :root[data-theme="dark"] .location-status-stale {
-  background: #383023;
+  background: #383023; background: light-dark(#ffffff, #383023);
   border-color: #705b35;
-  color: #f0d49b;
+  color: #f0d49b; color: light-dark(#835e14, #f0d49b);
 }
 
 :root[data-theme="dark"] .location-refresh-success,
 :root[data-theme="dark"] .location-status-recent {
-  background: #24372b;
-  border-color: #365b45;
-  color: #b8e2c8;
+  background: #252628; background: light-dark(#ffffff, #252628);
+  border-color: #365b45; border-color: light-dark(#bfd9ca, #365b45);
+  color: #b8e2c8; color: light-dark(#147238, #b8e2c8);
 }
 
 :root[data-theme="dark"] .location-refresh-error,
 :root[data-theme="dark"] .location-status-invalid,
 :root[data-theme="dark"] .location-error {
-  background: #3a2623;
+  background: #3a2623; background: light-dark(#ffffff, #3a2623);
   border-color: #75413c;
-  color: #ffb9b0;
+  color: #ffb9b0; color: light-dark(#c41600, #ffb9b0);
 }
 
 :root[data-theme="dark"] .location-error h3,
 :root[data-theme="dark"] .location-error p {
-  color: #ffb9b0;
+  color: #ffb9b0; color: light-dark(#c41600, #ffb9b0);
 }
 
 :root[data-theme="dark"] .location-refresh-button,

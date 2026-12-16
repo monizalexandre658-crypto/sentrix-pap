@@ -1,0 +1,31 @@
+/* Verificação pública dos documentos: página escura (o tema da app), legível no telemóvel. */
+.vd-page { color: #e8eaf2; color: light-dark(#181b22, #e8eaf2); }
+.vd-page h1 { color: #ffffff; color: light-dark(#0a0c0f, #ffffff); }
+.vd-page .vr-eyebrow { font-family: inherit; font-size: 0.85rem; letter-spacing: 0.01em; text-transform: none; color: rgba(232, 234, 242, 0.72); color: light-dark(rgba(24, 27, 34, 0.828), rgba(232, 234, 242, 0.72)); }
+.vd-page .vr-warn { margin: 6px 0 0; color: #fcd34d; color: light-dark(#b45309, #fcd34d); }
+.vd-page .vr-verdict { background: rgba(13, 14, 16, 0.8); background: light-dark(rgba(250, 250, 252, 0.8), rgba(13, 14, 16, 0.8)); }
+.vd-page .vr-ok { border-color: rgba(74, 222, 128, 0.5); border-color: light-dark(rgba(22, 163, 74, 0.5), rgba(74, 222, 128, 0.5)); }
+.vd-page .vr-ok strong { color: #4ade80; color: light-dark(#15803d, #4ade80); }
+.vd-page .vr-bad { border-color: rgba(248, 113, 113, 0.55); border-color: light-dark(rgba(220, 38, 38, 0.55), rgba(248, 113, 113, 0.55)); }
+.vd-page .vr-bad strong { color: #f87171; color: light-dark(#b91c1c, #f87171); }
+.vd-page .vr-foot { color: rgba(232, 234, 242, 0.72); color: light-dark(rgba(24, 27, 34, 0.828), rgba(232, 234, 242, 0.72)); }
+.vd-facts {
+  display: grid;
+  margin: 0;
+  border: 1px solid rgba(148, 190, 255, 0.15); border: 1px solid light-dark(rgba(30, 107, 255, 0.15), rgba(148, 190, 255, 0.15));
+  border-radius: 10px;
+}
+.vd-facts > div {
+  display: grid;
+  grid-template-columns: minmax(120px, 34%) minmax(0, 1fr);
+  gap: 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid rgba(148, 190, 255, 0.12); border-bottom: 1px solid light-dark(rgba(30, 107, 255, 0.12), rgba(148, 190, 255, 0.12));
+}
+.vd-facts > div:last-child { border-bottom: 0; }
+.vd-facts dt { font-size: 0.85rem; color: rgba(232, 234, 242, 0.6); color: light-dark(rgba(24, 27, 34, 0.69), rgba(232, 234, 242, 0.6)); }
+.vd-facts dd { margin: 0; min-width: 0; color: #ffffff; color: light-dark(#0a0c0f, #ffffff); overflow-wrap: anywhere; }
+.vd-hash { font-family: var(--sx-mono); font-size: 0.8rem; overflow-wrap: anywhere; }
+@media (max-width: 480px) {
+  .vd-facts > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}

@@ -5,9 +5,11 @@ import { getRedis } from "../lib/redis";
 
 // Limite de pedidos: 60 por minuto por IP, com armazenamento Redis partilhado.
 // Trust proxy está desactivado neste projecto — req.ip é o IP da ligação directa.
+const configuredLimit = Number(process.env.VEHICLE_RATE_LIMIT_PER_MIN);
+
 const limiter = rateLimit({
   windowMs: 60 * 1_000,
-  limit: 60,
+  limit: Number.isInteger(configuredLimit) && configuredLimit > 0 ? configuredLimit : 60,
   standardHeaders: true,
   legacyHeaders: false,
   // passOnStoreError: false — se o store (Redis) falhar, next(err) é chamado.

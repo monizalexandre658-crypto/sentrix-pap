@@ -32,3 +32,18 @@ Thumbs.db
 .agents/
 .claude/
 .windsurf/
+
+# ── Repositório público: nada de chaves nem ficheiros gerados ───────────────
+# Chaves e configuração do Firebase/Google (contas de serviço e clientes Android)
+*firebase-adminsdk*.json
+google-services.json
+GoogleService-Info.plist
+# Chaves de assinatura e certificados próprios
+*.keystore
+*.jks
+keystore.properties
+# APK e pacotes compilados
+*.apk
+*.aab
+# Dependências do ESP-IDF descarregadas automaticamente (voltam a ser descarregadas na compilação)
+firmware/managed_components/

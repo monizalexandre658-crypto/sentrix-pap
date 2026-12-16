@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SentriX (versão release, para distribuir): só HTTPS. A versão debug substitui este ficheiro por
+     src/debug/res/xml/network_security_config.xml, que também deixa ligar ao PC de casa. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+</network-security-config>

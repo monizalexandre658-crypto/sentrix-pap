@@ -8,6 +8,8 @@ const POSITION_ID_PATTERN = /^[a-zA-Z0-9_\-]{1,64}$/;
 const MAX_PAST_MS = 72 * 60 * 60 * 1000;   // 72 hours
 const MAX_FUTURE_MS = 5 * 60 * 1000;        // 5 minutes
 const HEARTBEAT_MAX_PAST_MS = 15 * 60 * 1000; // 15 minutes
+// Exige fuso horário explícito: sem ele a data dependeria do fuso do servidor.
+const ISO_8601_WITH_ZONE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,9})?)?(Z|[+-]\d{2}:\d{2})$/;
 
 export function validateDeviceTimestamp(
   raw: unknown,
@@ -19,8 +21,7 @@ export function validateDeviceTimestamp(
 
   const ts = new Date(raw);
 
-  
-  if (isNaN(ts.getTime())) {
+  if (!ISO_8601_WITH_ZONE.test(raw) || isNaN(ts.getTime())) {
     return { ok: false, code: "VALIDATION_ERROR", message: "deviceTimestamp é uma data inválida." };
   }
 
@@ -165,6 +166,16 @@ const VALID_VEHICLE_EVENT_TYPES = new Set([
   "OWNER_AUTHORIZED", "OWNER_NOT_AUTHORIZED", "TAMPER_DETECTED",
   "POWER_LOST", "POWER_RECOVERED", "COMMUNICATION_LOST", "COMMUNICATION_RECOVERED",
   "BACKUP_ACTIVE", "THEFT_BUTTON", "TRUST_STATE_CHANGED",
+  // Bloqueio de sinal detetado pelo dispositivo (firmware: lib/sxnet/sxn_jamming).
+  "JAMMING_SUSPECTED", "JAMMING_CLEARED",
+  // Sensores do veículo (firmware: lib/sxsense).
+  "ACCESS_SUSPECTED", "OBD_SESSION_DETECTED",
+  // Telemóvel do dono como chave (firmware: lib/sxkey).
+  "IGNITION_WITHOUT_KEY", "PHONE_FORGOTTEN", "PHONE_LEFT_MOVING", "RELAY_SUSPECTED", "MOVING_WITHOUT_KEY",
+  // "Ninguém fica para trás": radar no habitáculo (firmware: lib/sxsense, ocupante).
+  "OCCUPANT_LEFT_BEHIND", "OCCUPANT_CLEARED",
+  // Imobilizador (só o arranque): o relé foi bloqueado ou desbloqueado (firmware: lib/sxsense, sxs_immob).
+  "IMMOBILIZER_LOCKED", "IMMOBILIZER_UNLOCKED",
 ]);
 
 const EVENT_ID_PATTERN = /^[^\s]{1,128}$/;
@@ -229,4 +240,94 @@ export function validateDiscardedPositions(raw: unknown): ValidationResult {
     return { ok: false, code: "VALIDATION_ERROR", message: "discardedPositions deve ser um inteiro entre 0 e 1 000 000." };
   }
   return { ok: true };
+}
+
+// ── Relatório de saúde (opcional, no heartbeat) ──────────────────────────────
+// O firmware envia de hora a hora (30 min nos modos sensíveis) o intervalo até ao próximo relatório e
+// alguns indicadores. O intervalo serve ao watchdog para saber quando o silêncio já é anormal.
+// Campos desconhecidos são ignorados (versões novas do firmware não partem o servidor antigo).
+
+export const REPORT_INTERVAL_MIN_SEC = 5 * 60;      // 5 min
+export const REPORT_INTERVAL_MAX_SEC = 6 * 60 * 60; // 6 h
+
+export interface DeviceHealth {
+  supplyMv?: number;        // tensão da alimentação do veículo
+  batteryMv?: number;       // bateria de reserva do dispositivo
+  csq?: number;             // qualidade do sinal móvel (0–31; 99 = desconhecida)
+  registered?: boolean;     // registado na rede móvel
+  gnssFix?: boolean;        // tem posição GNSS válida neste momento
+  gnssSatellites?: number;
+  pendingEvents?: number;   // eventos na caixa negra por enviar
+  pendingPositions?: number;
+  storageUsedPct?: number;
+  uptimeSec?: number;
+  bootCount?: number;
+  firmwareVersion?: string;
+  mode?: string;            // modo de contexto atual (estacionado, em andamento, …)
+}
+
+export interface HeartbeatReport {
+  reportIntervalSec?: number;
+  health?: DeviceHealth;
+}
+
+type IntRule = [key: keyof DeviceHealth, min: number, max: number];
+const HEALTH_INT_RULES: IntRule[] = [
+  ["supplyMv", 0, 60_000],
+  ["batteryMv", 0, 60_000],
+  ["csq", 0, 99],
+  ["gnssSatellites", 0, 128],
+  ["pendingEvents", 0, 10_000_000],
+  ["pendingPositions", 0, 10_000_000],
+  ["storageUsedPct", 0, 100],
+  ["uptimeSec", 0, 10 * 365 * 24 * 3600],
+  ["bootCount", 0, 4_294_967_295],
+];
+const HEALTH_TEXT = /^[A-Za-z0-9._+-]{1,32}$/;
+
+export function validateHeartbeatReport(
+  body: Record<string, unknown> | undefined,
+): { ok: true; data: HeartbeatReport } | { ok: false; code: string; message: string } {
+  const data: HeartbeatReport = {};
+  const fail = (message: string) => ({ ok: false as const, code: "VALIDATION_ERROR", message });
+
+  const rawInterval = body?.reportIntervalSec;
+  if (rawInterval !== undefined) {
+    if (typeof rawInterval !== "number" || !Number.isInteger(rawInterval)
+        || rawInterval < REPORT_INTERVAL_MIN_SEC || rawInterval > REPORT_INTERVAL_MAX_SEC) {
+      return fail(`reportIntervalSec deve ser um inteiro entre ${REPORT_INTERVAL_MIN_SEC} e ${REPORT_INTERVAL_MAX_SEC}.`);
+    }
+    data.reportIntervalSec = rawInterval;
+  }
+
+  const rawHealth = body?.health;
+  if (rawHealth !== undefined) {
+    if (rawHealth === null || typeof rawHealth !== "object" || Array.isArray(rawHealth)) {
+      return fail("health deve ser um objeto.");
+    }
+    const h = rawHealth as Record<string, unknown>;
+    const out: DeviceHealth = {};
+    for (const [key, min, max] of HEALTH_INT_RULES) {
+      const v = h[key];
+      if (v === undefined) continue;
+      if (typeof v !== "number" || !Number.isInteger(v) || v < min || v > max) {
+        return fail(`health.${key} deve ser um inteiro entre ${min} e ${max}.`);
+      }
+      (out as Record<string, unknown>)[key] = v;
+    }
+    for (const key of ["registered", "gnssFix"] as const) {
+      const v = h[key];
+      if (v === undefined) continue;
+      if (typeof v !== "boolean") return fail(`health.${key} deve ser verdadeiro ou falso.`);
+      out[key] = v;
+    }
+    for (const key of ["firmwareVersion", "mode"] as const) {
+      const v = h[key];
+      if (v === undefined) continue;
+      if (typeof v !== "string" || !HEALTH_TEXT.test(v)) return fail(`health.${key} inválido (1–32 caracteres [A-Za-z0-9._+-]).`);
+      out[key] = v;
+    }
+    data.health = out;
+  }
+  return { ok: true, data };
 }

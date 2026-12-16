@@ -30,7 +30,7 @@ export async function deviceAuthMiddleware(
   // Hash the token to look up in DB — token is never stored in plain text
   const tokenHash = createHash("sha256").update(token).digest("hex");
 
-  let device: { id: number; serial: string; vehicleId: number } | null;
+  let device: { id: number; serial: string; vehicleId: number | null } | null;
 
   try {
     device = await prisma.device.findUnique({
@@ -44,6 +44,12 @@ export async function deviceAuthMiddleware(
   }
 
   if (!device) {
+    res.status(401).json({ success: false, message: "Token inválido." });
+    return;
+  }
+
+  // A device without a vehicle association cannot perform telemetry operations.
+  if (device.vehicleId === null) {
     res.status(401).json({ success: false, message: "Token inválido." });
     return;
   }

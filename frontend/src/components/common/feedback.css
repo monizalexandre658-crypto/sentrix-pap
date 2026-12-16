@@ -1,0 +1,96 @@
+/* ── Skeleton e toast (componentes comuns da app, da administração e da área do instalador) ── */
+.sx-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Skeleton: barras com um brilho que passa devagar. Sem animação para quem a desliga no sistema. */
+.sx-skeleton { display: flex; flex-direction: column; gap: 10px; width: 100%; min-width: 0; }
+.sx-skeleton-card { gap: 12px; }
+.sx-skel-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; }
+.sx-skel-lines { display: flex; flex: 1; flex-direction: column; gap: 8px; min-width: 0; }
+.sx-skel-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--sx-border, rgba(255, 255, 255, 0.08)); border: 1px solid var(--sx-border, light-dark(rgba(16, 24, 40, 0.088), rgba(255, 255, 255, 0.08)));
+  border-radius: var(--sx-radius-lg, 14px);
+  background: rgba(17, 18, 20, 0.78); background: light-dark(rgba(255, 255, 255, 0.78), rgba(17, 18, 20, 0.78));
+}
+.sx-skel-bar, .sx-skel-dot {
+  display: block;
+  height: 12px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.05) 25%, rgba(148, 190, 255, 0.13) 50%, rgba(255, 255, 255, 0.05) 75%); background: linear-gradient(90deg, light-dark(rgba(16, 24, 40, 0.045), rgba(255, 255, 255, 0.05)) 25%, light-dark(rgba(30, 107, 255, 0.13), rgba(148, 190, 255, 0.13)) 50%, light-dark(rgba(16, 24, 40, 0.045), rgba(255, 255, 255, 0.05)) 75%);
+  background-size: 200% 100%;
+  animation: sx-shimmer 1.4s ease-in-out infinite;
+}
+.sx-skel-dot { flex: none; width: 34px; height: 34px; border-radius: 50%; }
+.sx-skel-title { width: 55%; height: 15px; }
+.sx-skel-short { width: 38%; }
+@keyframes sx-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+
+/* Toast: em baixo ao centro no telemóvel, em cima à direita no computador; nunca debaixo das zonas do sistema. */
+.sx-toaster {
+  position: fixed;
+  z-index: 9000;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(420px, calc(100vw - 32px));
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.sx-toast-region { display: flex; flex-direction: column; gap: 8px; }
+.sx-toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 12px 12px 14px;
+  border: 1px solid var(--sx-border-2, rgba(255, 255, 255, 0.14)); border: 1px solid var(--sx-border-2, light-dark(rgba(16, 24, 40, 0.154), rgba(255, 255, 255, 0.14)));
+  border-left: 3px solid var(--sx-blue, #1e6bff);
+  border-radius: 12px;
+  background: rgba(17, 18, 20, 0.96); background: light-dark(rgba(255, 255, 255, 0.96), rgba(17, 18, 20, 0.96));
+  box-shadow: var(--sx-shadow, 0 4px 24px rgba(0, 0, 0, 0.5)); box-shadow: var(--sx-shadow, 0 4px 24px light-dark(rgba(0, 0, 0, 0.175), rgba(0, 0, 0, 0.5)));
+  color: var(--sx-text, #e8eaf2); color: var(--sx-text, light-dark(#181b22, #e8eaf2));
+  pointer-events: auto;
+  animation: sx-toast-in 0.18s ease-out;
+}
+.sx-toast > svg { flex: none; margin-top: 1px; color: #7dd3fc; color: light-dark(#0369a1, #7dd3fc); }
+.sx-toast p { flex: 1; min-width: 0; margin: 0; font-size: 13.5px; line-height: 1.45; overflow-wrap: anywhere; }
+.sx-toast-success { border-left-color: var(--sx-ok, #22c55e); border-left-color: var(--sx-ok, light-dark(#16a34a, #22c55e)); }
+.sx-toast-success > svg { color: #4ade80; color: light-dark(#15803d, #4ade80); }
+.sx-toast-error { border-left-color: var(--sx-alert, #ef4444); border-left-color: var(--sx-alert, light-dark(#dc2626, #ef4444)); }
+.sx-toast-error > svg { color: #f87171; color: light-dark(#b91c1c, #f87171); }
+.sx-toast-close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin: -4px -4px 0 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--sx-text-2, rgba(232, 234, 242, 0.55)); color: var(--sx-text-2, light-dark(rgba(24, 27, 34, 0.632), rgba(232, 234, 242, 0.55)));
+  cursor: pointer;
+}
+.sx-toast-close:hover { background: rgba(255, 255, 255, 0.08); background: light-dark(rgba(16, 24, 40, 0.072), rgba(255, 255, 255, 0.08)); color: var(--sx-text, #e8eaf2); color: var(--sx-text, light-dark(#181b22, #e8eaf2)); }
+.sx-toast-close:focus-visible { outline: 2px solid #7dd3fc; outline: 2px solid light-dark(#0284c7, #7dd3fc); outline-offset: 1px; }
+@keyframes sx-toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+@media (min-width: 760px) {
+  .sx-toaster { top: calc(env(safe-area-inset-top, 0px) + 16px); right: 16px; bottom: auto; left: auto; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sx-skel-bar, .sx-skel-dot { animation: none; background: rgba(255, 255, 255, 0.07); background: light-dark(rgba(16, 24, 40, 0.063), rgba(255, 255, 255, 0.07)); }
+  .sx-toast { animation: none; }
+}

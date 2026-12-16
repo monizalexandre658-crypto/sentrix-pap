@@ -1,0 +1,82 @@
+# SentriX — publicação num servidor Linux (VPS) com HTTPS automático.
+#
+#   app.<DOMINIO>  → aplicação web (frontend compilado)
+#   api.<DOMINIO>  → API (backend), usada pela app e pelos dispositivos
+#
+# Só as portas 80 e 443 ficam abertas para a internet (Caddy). PostgreSQL e Redis ficam na rede interna.
+# Segredos: no ficheiro deploy/.env (NUNCA no repositório). Ver deploy/README.md.
+
+services:
+  caddy:
+    image: caddy:2.8
+    restart: unless-stopped
+    # 8443: administração, só em 127.0.0.1 (fora da internet); entra-se por túnel SSH (ver Caddyfile).
+    ports: ["80:80", "443:443", "443:443/udp", "127.0.0.1:8443:8443"]
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ../frontend/dist:/srv/frontend:ro
+      - ../frontend/dist-admin:/srv/admin:ro
+      - ./downloads:/srv/downloads:ro      # APK para download (npm run publish:apk)
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [backend]
+
+  backend:
+    build: ../backend
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      PORT: "3000"
+      TRUST_PROXY: "1"            # um proxy à frente (Caddy): o limite por IP usa o IP real
+      CORS_ORIGIN: https://app.${DOMAIN}
+      # Link e QR dos relatórios enviados por email (o site que o contacto de emergência abre).
+      PUBLIC_APP_URL: https://app.${DOMAIN}
+      DATABASE_URL: postgresql://sentrix:${POSTGRES_PASSWORD}@postgres:5432/sentrix?schema=public
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379
+    volumes:
+      - uploads:/app/uploads
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 40s
+      retries: 3
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+
+  postgres:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: sentrix
+      POSTGRES_USER: sentrix
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sentrix -d sentrix"]
+      interval: 10s
+      retries: 10
+
+  redis:
+    image: redis:7.4
+    restart: unless-stopped
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD}", "--appendonly", "yes"]
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$${REDIS_PASSWORD}\" ping | grep PONG"]
+      interval: 10s
+      retries: 10
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+
+volumes:
+  caddy_data:
+  caddy_config:
+  pgdata:
+  redisdata:
+  uploads:

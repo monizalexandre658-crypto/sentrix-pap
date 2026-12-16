@@ -2,19 +2,38 @@
 import type { FormEvent } from "react";
 import "./Login.css";
 import { API_URL } from "../services/api";
+import sentrixLogo from "../assets/sentrix-logo.png";
+import GoogleSignIn from "../components/GoogleSignIn";
+import PasswordRecovery from "../components/PasswordRecovery";
+
+interface LoginProps {
+  onVerificationRequired: (userId: number, email: string, token: string) => void;
+  onPinRequired: (token: string) => void;
+  onLoginSuccess: () => void;
+  onRegister: () => void;
+  onBack?: () => void;
+  sessionExpired?: boolean;
+  verifiedJustNow?: boolean;
+  onVerifiedJustNowSeen?: () => void;
+}
 
 type LoginResponse = {
   token?: string;
-  user?: unknown;
+  userId?: number;
+  user?: { id?: number };
+  requiresVerification?: boolean;
+  requiresPin?: boolean;
   message?: string;
 };
 
-function Login() {
+function Login({ onVerificationRequired, onPinRequired, onLoginSuccess, onRegister, onBack, sessionExpired, verifiedJustNow, onVerifiedJustNowSeen }: LoginProps) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [recovering, setRecovering] = useState(false);
+  const [passwordChanged, setPasswordChanged] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -54,7 +73,20 @@ function Login() {
       }
 
       localStorage.setItem("sentrix_token", data.token);
-      window.location.reload();
+
+      const userId = data.userId ?? data.user?.id ?? 0;
+
+      if (data.requiresVerification) {
+        onVerificationRequired(userId, email.trim(), data.token);
+        return;
+      }
+
+      if (data.requiresPin) {
+        onPinRequired(data.token);
+        return;
+      }
+
+      onLoginSuccess();
     } catch (error) {
       if (
         error instanceof TypeError &&
@@ -78,16 +110,6 @@ function Login() {
   return (
     <main className="login-page">
       <section className="login-brand-panel" aria-label="SentriX">
-        <div className="login-brand-top">
-          <div className="login-wordmark" aria-label="SentriX">
-            <span className="login-wordmark-name">SENTRIX</span>
-            <span className="login-wordmark-dot" />
-          </div>
-
-          <span className="login-brand-caption">
-            SEGURANÇA AUTOMÓVEL INTELIGENTE
-          </span>
-        </div>
 
         <div className="login-brand-message">
           <span className="login-eyebrow">
@@ -108,6 +130,12 @@ function Login() {
           </p>
         </div>
 
+        {/* O logótipo SENTRIX, como na página inicial; o radar do fundo animado centra-se nele. */}
+        <div className="login-scope" data-radar-anchor aria-hidden="true">
+          <div className="login-scope-glow" />
+          <img src={sentrixLogo} alt="" className="login-scope-logo" />
+        </div>
+
         <div className="login-brand-bottom">
           <span className="login-status-dot" />
           <span>TECNOLOGIA AO SERVIÇO DA SUA SEGURANÇA</span>
@@ -116,25 +144,58 @@ function Login() {
 
       <section className="login-access-panel">
         <div className="login-access-content">
-          <div className="login-mobile-brand">
-            <div className="login-wordmark" aria-label="SentriX">
-              <span className="login-wordmark-name">SENTRIX</span>
-              <span className="login-wordmark-dot" />
-            </div>
+          {onBack && (
+            <button type="button" className="login-back-btn" onClick={onBack} aria-label="Voltar à página inicial">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M10 12L6 8l4-4" />
+              </svg>
+              Voltar
+            </button>
+          )}
+
+          <div className="login-form-logo-wrap">
+            <img src={sentrixLogo} alt="SENTRIX" className="login-form-logo-img" />
           </div>
 
+          {recovering ? (
+            <PasswordRecovery
+              initialEmail={email}
+              onCancel={() => setRecovering(false)}
+              onDone={(recoveredEmail) => {
+                setEmail(recoveredEmail);
+                setPassword("");
+                setError("");
+                setPasswordChanged(true);
+                setRecovering(false);
+              }}
+            />
+          ) : (
+          <>
           <div className="login-heading">
-            <span className="login-eyebrow login-eyebrow-light">
-              ÁREA RESERVADA
-            </span>
+            <h2>Entrar na sua conta</h2>
 
-            <h2>Bem-vindo de volta.</h2>
-
-            <p>
-              Entre na sua conta para acompanhar e gerir
-              a segurança do seu veículo.
-            </p>
+            <p>Acompanhe e gira a segurança do seu veículo.</p>
           </div>
+
+          {sessionExpired && (
+            <div className="login-session-notice" role="status">
+              A sua sessão expirou. Inicie sessão novamente para continuar.
+            </div>
+          )}
+
+          {verifiedJustNow && (
+            <div className="login-verified-notice" role="status">
+              Email verificado com sucesso. Inicie sessão para continuar.
+              <button type="button" onClick={onVerifiedJustNowSeen} aria-label="Fechar aviso" className="login-verified-close">×</button>
+            </div>
+          )}
+
+          {passwordChanged && (
+            <div className="login-verified-notice" role="status">
+              Palavra-passe alterada. Inicie sessão com a nova palavra-passe.
+              <button type="button" onClick={() => setPasswordChanged(false)} aria-label="Fechar aviso" className="login-verified-close">×</button>
+            </div>
+          )}
 
           <form className="login-form" onSubmit={handleSubmit}>
             <div className="login-field">
@@ -145,7 +206,7 @@ function Login() {
                 name="email"
                 type="email"
                 autoComplete="email"
-                placeholder="exemplo@email.com"
+                placeholder="Endereço de email"
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 required
@@ -162,7 +223,7 @@ function Login() {
                   name="password"
                   type={showPassword ? "text" : "password"}
                   autoComplete="current-password"
-                  placeholder="Introduza a sua palavra-passe"
+                  placeholder="Palavra-passe"
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
                   required
@@ -184,6 +245,14 @@ function Login() {
                   {showPassword ? "Ocultar" : "Mostrar"}
                 </button>
               </div>
+              <button
+                type="button"
+                className="login-forgot-link"
+                onClick={() => { setError(""); setPasswordChanged(false); setRecovering(true); }}
+                disabled={loading}
+              >
+                Esqueceu-se da palavra-passe?
+              </button>
             </div>
 
             {error && (
@@ -211,12 +280,20 @@ function Login() {
             </button>
 
             <p className="login-security-note">
-              <span className="login-lock-mark" aria-hidden="true">
-                ◈
-              </span>
-              Acesso reservado à sua conta SentriX.
+              Acesso só com a sua conta SentriX.
             </p>
           </form>
+
+          <GoogleSignIn onPinRequired={onPinRequired} onSuccess={onLoginSuccess} disabled={loading} />
+
+          <div className="login-register-link">
+            <span className="login-register-question">Não tem conta?</span>{" "}
+            <button type="button" onClick={onRegister}>
+              Criar conta
+            </button>
+          </div>
+          </>
+          )}
 
           <footer className="login-footer">
             <span>© {new Date().getFullYear()} SentriX</span>

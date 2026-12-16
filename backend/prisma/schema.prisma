@@ -15,6 +15,12 @@ enum VerificationStatus {
   REJECTED
 }
 
+enum UserRole {
+  USER
+  INSTALLER
+  ADMIN
+}
+
 enum DocumentType {
   VEHICLE_REGISTRATION
 }
@@ -37,6 +43,35 @@ enum VehicleEventType {
   BACKUP_ACTIVE
   THEFT_BUTTON
   TRUST_STATE_CHANGED
+  THEFT_CLEARED
+  // Bloqueio de sinal detetado pelo próprio dispositivo (metadata.extra.level / maxLevel)
+  JAMMING_SUSPECTED
+  JAMMING_CLEARED
+  // Mudança do modo de vigilância (dono, ou o sistema quando o prazo acaba)
+  MODE_CHANGED
+  // Sensores do veículo (etapa 4): porta aberta suspeita (queda de tensão) e diagnóstico sensível pela OBD
+  ACCESS_SUSPECTED
+  OBD_SESSION_DETECTED
+  // Telemóvel do dono como chave (firmware: lib/sxkey)
+  IGNITION_WITHOUT_KEY
+  PHONE_FORGOTTEN
+  PHONE_LEFT_MOVING
+  RELAY_SUSPECTED
+  MOVING_WITHOUT_KEY
+  // "Ninguém fica para trás": radar no habitáculo sente alguém (respiração) depois de o dono sair e trancar.
+  // metadata.extra: tempC (temperatura do habitáculo), confidence (0–100), trigger; CLEARED: reason.
+  OCCUPANT_LEFT_BEHIND
+  OCCUPANT_CLEARED
+  IMMOBILIZER_REQUESTED
+  IMMOBILIZER_LOCKED
+  IMMOBILIZER_UNLOCKED
+}
+
+// Modo de vigilância escolhido pelo dono. "Em andamento" não é um modo: é detetado pelo dispositivo.
+enum VehicleMode {
+  PROTECTED
+  WORKSHOP
+  LONG_ABSENCE
 }
 
 enum ImmobilizerState {
@@ -68,9 +103,138 @@ model User {
   email        String   @unique
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
-  passwordHash String
+  passwordHash String?
 
-  vehicles Vehicle[]
+  emailVerified  Boolean @default(false)
+  phone          String?
+  phoneEmergency String?
+  // Email do contacto de emergência: recebe os relatórios de roubo em PDF. Obrigatório nas contas novas;
+  // as contas antigas preenchem-no no próximo login.
+  emergencyEmail String?
+  pinHash        String?
+  // PIN de coação: parece funcionar como o PIN normal, mas ativa um alerta silencioso aos guardiões.
+  duressPinHash  String?
+  googleId       String? @unique
+  authProvider   String  @default("email")
+
+  // Papel na plataforma. ADMIN dá acesso a /api/admin; só se atribui no servidor, nunca pela API.
+  role        UserRole  @default(USER)
+  // Conta suspensa por um administrador: não entra nem usa a API até ser reativada.
+  suspendedAt DateTime?
+
+  // Instaladores (criados pela administração em /admin → Instaladores): nome e apelido em separado, morada
+  // da ficha de pessoal e quem os registou. O email é do domínio dos instaladores (só serve para entrar).
+  firstName          String?
+  lastName           String?
+  address            String?
+  postalCode         String?
+  locality           String?
+  createdById        Int?
+  createdBy          User?     @relation("StaffCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  createdStaff       User[]    @relation("StaffCreatedBy")
+  // Palavra-passe gerada pela administração: na entrada seguinte o instalador tem de a trocar (e definir o PIN).
+  mustChangePassword Boolean   @default(false)
+  passwordChangedAt  DateTime?
+  // Dois fatores (só administração): segredo TOTP cifrado (secret-box), quando foi ativado, códigos de recuperação
+  // (só o SHA-256, cada um serve uma vez) e o último passo de 30 s usado (o mesmo código não serve duas vezes).
+  totpSecret          String?
+  totpEnabledAt       DateTime?
+  totpRecoveryHashes  String[]  @default([])
+  totpLastStep        Int?
+
+  vehicles              Vehicle[]
+  emailVerifications    EmailVerification[]
+  outboxEmails          OutboxEmail[]
+  guardians             Guardian[]
+  alertEscalations      AlertEscalation[]
+  assignedIncidents     Incident[]            @relation("IncidentAssignee")
+  incidentNotes         IncidentNote[]
+  installations         Installation[]        @relation("InstallationInstaller")
+  // Instalações feitas no carro deste cliente (tarefas atribuídas pela administração).
+  customerInstallations Installation[]        @relation("InstallationCustomer")
+  // Encomendas feitas por este cliente (Fase C) e os seus locais guardados no RouteGuard.
+  customerOrders        Order[]               @relation("OrderCustomer")
+  savedPlaces           SavedPlace[]
+  // Foto de perfil (F6.2): só contas da equipa (instaladores). Numa tabela própria para não pesar nas leituras da conta.
+  staffPhoto            StaffPhoto?
+  // Pedidos de marcação de instalação feitos pelo cliente na app (F7).
+  bookings              InstallationBooking[] @relation("BookingCustomer")
+  // Fase B: visitas de assistência (anomalia no dispositivo), como cliente e como técnico.
+  serviceVisits         ServiceVisit[]        @relation("ServiceVisitCustomer")
+  assignedVisits        ServiceVisit[]        @relation("ServiceVisitInstaller")
+  // "Ninguém fica para trás" e notificações push.
+  occupantAlerts        OccupantAlert[]
+  pushTokens            PushToken[]
+}
+
+// Pessoas de confiança que o dono escolhe (máx. 3): recebem os alertas que o dono não confirma a tempo
+// e os alertas silenciosos do PIN de coação.
+model Guardian {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  email     String
+  createdAt DateTime @default(now())
+
+  @@unique([userId, email])
+}
+
+enum EmailDeliveryStatus {
+  QUEUED
+  SENDING
+  ACCEPTED_BY_PROVIDER
+  DELIVERY_CONFIRMED
+  DELIVERY_FAILED
+  DELIVERY_UNKNOWN
+  BOUNCED
+  COMPLAINT
+}
+
+model EmailVerification {
+  id             Int       @id @default(autoincrement())
+  userId         Int
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  codeHash       String
+  expiresAt      DateTime
+  usedAt         DateTime?
+  attempts       Int       @default(0)
+  isResend       Boolean   @default(false)
+  idempotencyKey String?
+  createdAt      DateTime  @default(now())
+
+  outboxEmails OutboxEmail[]
+
+  @@index([userId])
+  @@index([userId, idempotencyKey])
+}
+
+model OutboxEmail {
+  id                 Int                 @id @default(autoincrement())
+  userId             Int
+  user               User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  verificationId     Int?
+  verification       EmailVerification?  @relation(fields: [verificationId], references: [id], onDelete: SetNull)
+  toAddress          String
+  subject            String
+  htmlBody           String
+  status             EmailDeliveryStatus @default(QUEUED)
+  attempts           Int                 @default(0)
+  maxAttempts        Int                 @default(3)
+  lastAttemptAt      DateTime?
+  nextAttemptAt      DateTime?
+  providerMessageId  String?             @unique
+  errorCode          String?
+  errorMessage       String?
+  lockedUntil        DateTime?
+  lastWebhookEventId String?
+  // Anexos (PDF dos relatórios): [{ filename, contentType, contentBase64 }]. null = sem anexos.
+  attachments        Json?
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+
+  @@index([status, nextAttemptAt])
+  @@index([userId])
 }
 
 model Vehicle {
@@ -80,6 +244,8 @@ model Vehicle {
   plate     String   @unique
   country   String?
   color     String?
+  nickname  String?
+  year      Int?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -93,10 +259,100 @@ model Vehicle {
   userId Int
   user   User @relation(fields: [userId], references: [id])
 
-  device    Device?
-  documents VehicleDocument[]
-  events    VehicleEvent[]
-  locations VehicleLocation[]
+  device            Device?
+  modeState         VehicleModeState?
+  documents         VehicleDocument[]
+  events            VehicleEvent[]
+  locations         VehicleLocation[]
+  phoneKeys         PhoneKey[]
+  alertEscalations  AlertEscalation[]
+  eventSeals        EventSeal[]
+  occurrenceReports OccurrenceReport[]
+  incidents         Incident[]
+  installations     Installation[]
+  subscription      Subscription?
+  serviceVisits     ServiceVisit[]
+  occupantAlerts    OccupantAlert[]
+
+  // "Ninguém fica para trás": ligado por defeito; só o dono o desliga (com o PIN).
+  occupantProtection          Boolean   @default(true)
+  occupantProtectionChangedAt DateTime?
+}
+
+// Caixa negra verificável: cada evento do veículo é selado numa cadeia de hashes (por veículo, pela ordem de
+// selagem seq). hash = SHA-256(prevHash + "\n" + forma canónica do evento) — ver src/lib/event-chain.ts.
+// eventId NÃO tem chave estrangeira de propósito: apagar um evento deixa o selo, e a verificação mostra a falta.
+model EventSeal {
+  id        Int      @id @default(autoincrement())
+  vehicleId Int
+  vehicle   Vehicle  @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  seq       Int
+  eventId   Int      @unique
+  prevHash  String
+  hash      String
+  sealedAt  DateTime @default(now())
+
+  @@unique([vehicleId, seq])
+}
+
+// Relatório de ocorrência: um troço contínuo da cadeia (fromSeq..toSeq), assinado pelo servidor (Ed25519).
+// token é o identificador público (link e QR); o QR leva também o headHash, que fica no papel fora do servidor.
+model OccurrenceReport {
+  id          Int       @id @default(autoincrement())
+  token       String    @unique
+  vehicleId   Int
+  vehicle     Vehicle   @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  userId      Int
+  periodStart DateTime
+  periodEnd   DateTime
+  fromSeq     Int
+  toSeq       Int
+  prevHash    String
+  headHash    String
+  signature   String
+  signerKeyId String
+  createdAt   DateTime  @default(now())
+  revokedAt   DateTime?
+
+  @@index([vehicleId])
+}
+
+// Telemóveis do dono autorizados como chave (máx. 4 ativos, como no firmware). keyIndex é o número que o
+// dispositivo e a app usam (1..255, nunca reutilizado no mesmo veículo). Os dois segredos de 32 bytes vão
+// cifrados (AES-256-GCM, lib/secret-box); só são mostrados à app uma vez, no registo.
+model PhoneKey {
+  id                Int       @id @default(autoincrement())
+  vehicleId         Int
+  vehicle           Vehicle   @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  keyIndex          Int
+  label             String
+  presenceSecretEnc String
+  authSecretEnc     String
+  createdAt         DateTime  @default(now())
+  revokedAt         DateTime?
+  revokedReason     String?
+
+  @@unique([vehicleId, keyIndex])
+  @@index([vehicleId, revokedAt])
+}
+
+// Cadeia de avisos: um alerta importante vai ao dono; se não o confirmar na aplicação em 10 min, vai aos
+// guardiões. O PIN de coação cria uma linha já escalada (os guardiões recebem logo).
+model AlertEscalation {
+  id             Int       @id @default(autoincrement())
+  vehicleId      Int
+  vehicle        Vehicle   @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  userId         Int
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind           String
+  eventDbId      Int?
+  occurredAt     DateTime
+  createdAt      DateTime  @default(now())
+  acknowledgedAt DateTime?
+  escalatedAt    DateTime?
+
+  @@index([acknowledgedAt, escalatedAt, createdAt])
+  @@index([vehicleId])
 }
 
 model Device {
@@ -108,11 +364,148 @@ model Device {
   tokenHash     String?   @unique
   lastContactAt DateTime?
   lastGnssAt    DateTime?
+  lastSyncAt    DateTime?
 
-  vehicleId Int     @unique
-  vehicle   Vehicle @relation(fields: [vehicleId], references: [id])
+  claimCodeHash      String?   @unique
+  claimCodeIssuedAt  DateTime?
+  claimCodeExpiresAt DateTime?
+  claimCodeUsedAt    DateTime?
+
+  // Enviado ao cliente (ainda sem veículo). Nulo e sem veículo = em stock.
+  shippedAt        DateTime?
+  shippedReference String?
+
+  vehicleId Int?     @unique
+  vehicle   Vehicle? @relation(fields: [vehicleId], references: [id])
 
   locations VehicleLocation[]
+
+  // V6.5 — sessões do dispositivo, revogação de chaves e caixa de entrada de envelopes
+  keys             DeviceKey[]
+  session          DeviceSession?
+  sessionEpochs    DeviceSessionEpoch[]
+  envelopes        DeviceEnvelope[]
+  bootSessionFloor DeviceBootSessionFloor?
+  installations    Installation[]
+}
+
+// Maior J dedicado (sessão da caixa negra) visto de cada dispositivo. Serve para o
+// bbSessionFloor da concessão de recuperação. Só sobe (GREATEST).
+model DeviceBootSessionFloor {
+  deviceId     Int      @id
+  maxDedicated BigInt   @default(0)
+  updatedAt    DateTime @updatedAt
+
+  device Device @relation(fields: [deviceId], references: [id], onDelete: Restrict)
+}
+
+// Chave do dispositivo. A revogação é uma escrita nesta linha: os pedidos leem-na com
+// FOR SHARE dentro da sua transação, por isso a ordem entre pedido e revogação é a dos bloqueios.
+model DeviceKey {
+  id                Int       @id @default(autoincrement())
+  deviceId          Int
+  keyId             Int
+  publicKey         String?
+  revoked           Boolean   @default(false)
+  revokedAt         DateTime?
+  revocationVersion Int       @default(0)
+  createdAt         DateTime  @default(now())
+
+  device Device @relation(fields: [deviceId], references: [id], onDelete: Restrict) // I7: a evidência não se apaga com o dispositivo
+
+  @@unique([deviceId, keyId])
+}
+
+// Sessão ativa (época) do dispositivo. sessionVersion sobe em cada HELLO aceite e serve para
+// decidir "antes ou depois da substituição" sem depender dos relógios das instâncias.
+model DeviceSession {
+  deviceId             Int       @id
+  activeEpoch          BigInt
+  activeSaltHash       String
+  sessionVersion       Int       @default(1)
+  cloneSuspected       Boolean   @default(false)
+  lastAdvancedEpoch    BigInt?
+  lastAdvanceUncertain Boolean   @default(false)
+  alternationCount     Int       @default(0)
+  alternationFirstAt   DateTime?
+  alternationConns     String[]  @default([])
+  updatedAt            DateTime  @updatedAt
+
+  device Device @relation(fields: [deviceId], references: [id], onDelete: Restrict)
+}
+
+model DeviceSessionEpoch {
+  id                  Int      @id @default(autoincrement())
+  deviceId            Int
+  epoch               BigInt
+  saltHash            String
+  acceptedAtVersion   Int
+  supersededAtVersion Int?
+  maxCtr              BigInt   @default(-1)
+  createdAt           DateTime @default(now())
+
+  device Device @relation(fields: [deviceId], references: [id], onDelete: Restrict)
+
+  @@unique([deviceId, epoch])
+}
+
+// Caixa de entrada: cada envelope recebido fica guardado com a sua classificação.
+// Só CURRENT produz efeitos; as restantes classes são evidência.
+model DeviceEnvelope {
+  id                    Int      @id @default(autoincrement())
+  deviceId              Int
+  epoch                 BigInt
+  ctr                   BigInt
+  contentHash           String
+  classification        String
+  processedAtVersion    Int
+  connectionId          String
+  connectionAuthVersion Int
+  // Evidência: os bytes exatos que o dispositivo assinou e a assinatura (ECDSA P-256, DER).
+  signedBytes           Bytes?
+  signature             Bytes?
+  receivedAt            DateTime @default(now())
+
+  device Device @relation(fields: [deviceId], references: [id], onDelete: Restrict)
+
+  @@unique([deviceId, epoch, ctr])
+  @@index([deviceId, classification])
+}
+
+// Modo atual de cada veículo (sem linha = PROTECTED, versão 0). O histórico fica nos eventos MODE_CHANGED.
+// version sobe a cada mudança; o dispositivo diz qual aplicou (deviceAppliedVersion).
+model VehicleModeState {
+  vehicleId Int     @id
+  vehicle   Vehicle @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+
+  mode      VehicleMode @default(PROTECTED)
+  version   Int         @default(1)
+  since     DateTime    @default(now())
+  expiresAt DateTime?
+
+  // Zona opcional da oficina (círculo). zoneOutside: última posição conhecida fora da zona.
+  zoneLat     Float?
+  zoneLon     Float?
+  zoneRadiusM Int?
+  zoneOutside Boolean @default(false)
+
+  deviceAppliedVersion Int?
+  deviceAppliedAt      DateTime?
+
+  // PIN de coação usado: o dispositivo passa a modo roubo, mas a aplicação continua a mostrar o modo pedido.
+  duressActive Boolean   @default(false)
+  duressSince  DateTime?
+
+  // Imobilizador (só o arranque): o que o servidor pede ao dispositivo. immobReason: OWNER ou THEFT.
+  // O dispositivo só liga o bloqueio com o carro parado e desligado (regras no firmware, lib/sxsense/sxs_immob).
+  immobRequested      Boolean @default(false)
+  immobReason         String?
+  immobVersion        Int     @default(0)
+  immobAppliedVersion Int?
+
+  updatedAt DateTime @updatedAt
+
+  @@index([expiresAt])
 }
 
 model VehicleDocument {
@@ -178,9 +571,540 @@ model VehicleLocation {
   hdop       Float?
   satellites Int?
 
-  createdAt DateTime @default(now())
+  receivedAt DateTime @default(now())
+  createdAt  DateTime @default(now())
 
   @@unique([deviceId, positionId])
   @@index([vehicleId, createdAt])
   @@index([vehicleId, deviceTimestamp])
+}
+
+model AuditLog {
+  id Int @id @default(autoincrement())
+
+  action  String
+  outcome String
+
+  // Sem chaves estrangeiras: o registo tem de sobreviver à eliminação do utilizador ou do veículo.
+  userId    Int?
+  vehicleId Int?
+  deviceId  Int?
+
+  metadata Json?
+
+  createdAt DateTime @default(now())
+
+  @@index([action, createdAt])
+  @@index([userId, createdAt])
+  @@index([vehicleId, createdAt])
+}
+
+// ── Ocorrências (F4) ─────────────────────────────────────────────────────────────
+// Abre-se sozinha quando um veículo sai do estado NORMAL (sincronização na administração) e só fecha
+// por uma pessoa da equipa, com conclusão. O estado do veículo nunca é alterado a partir daqui.
+enum IncidentStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+}
+
+enum IncidentSeverity {
+  WARNING // SUSPEITO
+  CRITICAL // CRITICO
+  THEFT // ROUBO_PROVAVEL
+}
+
+enum IncidentNoteKind {
+  NOTE // observação
+  INTERVENTION // intervenção (contacto, deslocação, polícia, …)
+  SYSTEM // registo automático (abertura, agravamento, atribuição, resolução)
+}
+
+model Incident {
+  id        Int     @id @default(autoincrement())
+  vehicleId Int
+  vehicle   Vehicle @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+
+  severity      IncidentSeverity
+  status        IncidentStatus   @default(OPEN)
+  trustState    TrustState
+  openedAt      DateTime
+  // Evento que a originou (VehicleEvent), sem chave estrangeira: o histórico não depende dele.
+  sourceEventId Int?
+
+  assigneeId Int?
+  assignee   User? @relation("IncidentAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+
+  resolvedAt   DateTime?
+  resolvedById Int?
+  resolution   String?
+
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+  notes     IncidentNote[]
+
+  @@index([status, openedAt])
+  @@index([vehicleId])
+}
+
+model IncidentNote {
+  id         Int              @id @default(autoincrement())
+  incidentId Int
+  incident   Incident         @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  authorId   Int?
+  author     User?            @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  kind       IncidentNoteKind
+  text       String
+  createdAt  DateTime         @default(now())
+
+  @@index([incidentId, createdAt])
+}
+
+// ── Instalações (F6) ─────────────────────────────────────────────────────────────
+// Registo da montagem de um dispositivo num carro, feito pelo instalador. Uma instalação concluída é
+// prova: o dispositivo deixa de se poder eliminar (onDelete: Restrict).
+enum InstallationStatus {
+  // Tarefa criada pela administração e atribuída a um instalador (ainda sem resposta).
+  ASSIGNED
+  // O instalador aceitou a tarefa; ainda não começou a montagem.
+  ACCEPTED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+model Installation {
+  id     Int    @id @default(autoincrement())
+  // Número único, legível: INST-<ano>-<id com 6 dígitos>.
+  number String @unique
+
+  deviceId  Int
+  device    Device   @relation(fields: [deviceId], references: [id], onDelete: Restrict)
+  // Veículo na plataforma, se o dispositivo já estiver associado; senão só os dados escritos pelo instalador.
+  vehicleId Int?
+  vehicle   Vehicle? @relation(fields: [vehicleId], references: [id], onDelete: SetNull)
+
+  plate         String
+  brand         String
+  model         String
+  mountLocation String
+  notes         String?
+
+  installerId Int?
+  installer   User? @relation("InstallationInstaller", fields: [installerId], references: [id], onDelete: SetNull)
+
+  // ── Tarefa atribuída pela administração (Fase 0 do circuito sem papel) ──
+  // Cliente: a conta, se existir; nome, telefone e email para contacto (o instalador só os vê enquanto a tarefa
+  // está aberta). Morada da instalação com coordenadas (pesquisada com o RouteGuard).
+  customerUserId      Int?
+  customer            User?     @relation("InstallationCustomer", fields: [customerUserId], references: [id], onDelete: SetNull)
+  customerName        String?
+  customerPhone       String?
+  customerEmail       String?
+  address             String?
+  postalCode          String?
+  locality            String?
+  latitude            Float?
+  longitude           Float?
+  scheduledStart      DateTime?
+  scheduledEnd        DateTime?
+  taskNotes           String?
+  assignedById        Int?
+  assignedByName      String?
+  assignedAt          DateTime?
+  // Resposta do instalador: aceitou (respondedAt com estado ACCEPTED) ou recusou (com motivo, volta à administração).
+  respondedAt         DateTime?
+  declineReason       String?
+  // Email de aviso ao instalador posto na fila de envio.
+  installerNotifiedAt DateTime?
+
+  // ── Aceitação do cliente (Fase A): confirmada na app com o PIN, depois de concluída ──
+  // Com a posição GNSS do próprio dispositivo nesse momento (a última recebida), se houver.
+  customerAcceptedAt   DateTime?
+  customerAcceptedById Int?
+  acceptLatitude       Float?
+  acceptLongitude      Float?
+  acceptPositionAt     DateTime?
+  installerName        String
+
+  status     InstallationStatus @default(IN_PROGRESS)
+  // Lista de verificação da montagem: { power: true, gnssAntenna: true, … }
+  checklist  Json?
+  // Último teste final: resultado e as verificações usadas.
+  testAt     DateTime?
+  testPassed Boolean?
+  testResult Json?
+
+  startedAt   DateTime             @default(now())
+  completedAt DateTime?
+  cancelledAt DateTime?
+  createdAt   DateTime             @default(now())
+  updatedAt   DateTime             @updatedAt
+  // Pedido de marcação do cliente que deu origem a esta tarefa (F7), se houver.
+  booking     InstallationBooking?
+  // Assinatura do cliente feita no telemóvel do técnico ao concluir (vai para o certificado).
+  signature   InstallationSignature?
+  // Encomenda criada ao confirmar a marcação (pagamento no dia), se houver.
+  order       Order?
+
+  @@index([deviceId])
+  @@index([installerId, startedAt])
+  @@index([status, startedAt])
+  @@index([status, scheduledStart])
+  @@index([customerUserId])
+}
+
+// Assinatura manuscrita do cliente, feita com o dedo no telemóvel do técnico ao concluir a instalação. Tabela à
+// parte (como StaffPhoto) para a imagem não ser lida nas listas. Vai para o certificado em PDF; quando o cliente
+// confirma na app, o hash da imagem fica dentro do documento assinado.
+model InstallationSignature {
+  installationId Int          @id
+  installation   Installation @relation(fields: [installationId], references: [id], onDelete: Cascade)
+  // PNG (confirmado pelos primeiros bytes)
+  data           Bytes
+  signerName     String
+  signedAt       DateTime
+}
+
+// ── F7: encomenda e marcação online (pagamento na instalação) ────────────────
+// O cliente pede a instalação na app: escolhe uma vaga (dia e intervalo), indica o carro e a morada. A
+// administração confirma (escolhe o dispositivo e o técnico: cria a tarefa de instalação, que avisa o técnico e
+// o cliente) ou recusa com motivo. O pagamento é feito ao técnico no dia; o comprovativo segue o fluxo das
+// encomendas (Fase C).
+enum BookingStatus {
+  REQUESTED
+  CONFIRMED
+  DECLINED
+  CANCELLED
+}
+
+model InstallationBooking {
+  id     Int    @id @default(autoincrement())
+  // Número legível: MAR-<ano>-<id com 6 dígitos>
+  number String @unique
+
+  userId Int
+  user   User          @relation("BookingCustomer", fields: [userId], references: [id], onDelete: Cascade)
+  status BookingStatus @default(REQUESTED)
+
+  slotStart DateTime
+  slotEnd   DateTime
+
+  plate String
+  brand String
+  model String
+
+  address    String
+  postalCode String
+  locality   String
+  latitude   Float?
+  longitude  Float?
+  phone      String
+  notes      String?
+
+  // Por agora só "ON_INSTALLATION" (paga ao técnico no dia).
+  paymentMethod String @default("ON_INSTALLATION")
+  // Preços mostrados ao cliente quando pediu (cêntimos, IVA incluído): mudar a tabela depois não muda este pedido.
+  quotedDeviceCents       Int?
+  quotedInstallationCents Int?
+  // Anuidade a partir do 2.º ano que o cliente viu ao pedir; sem isto a instalação não cria subscrição.
+  quotedAnnualCents       Int?
+
+  // Confirmado: a tarefa de instalação criada a partir do pedido.
+  installationId Int?          @unique
+  installation   Installation? @relation(fields: [installationId], references: [id], onDelete: SetNull)
+
+  decidedById   Int?
+  decidedAt     DateTime?
+  declineReason String?
+  cancelledAt   DateTime?
+  // O cliente eliminou-o da sua lista (só pedidos terminados). O registo fica para a administração.
+  hiddenByCustomerAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status, slotStart])
+  @@index([userId, createdAt])
+}
+
+// ── Processo digital do dispositivo (circuito sem papel) ─────────────────────
+// Documentos emitidos pelo SentriX, assinados (Ed25519, a mesma chave dos relatórios) e encadeados por
+// dispositivo: hash = SHA-256(prevHash + nova linha + forma canónica do conteúdo). Alterar ou apagar um documento parte a
+// cadeia. Sem chaves estrangeiras de propósito (como nos selos da caixa negra): apagar uma conta, um veículo ou
+// uma instalação não apaga a prova. Nenhum destes documentos é uma fatura (o SentriX não está certificado pela AT).
+enum SignedDocumentKind {
+  INSTALLATION_CERTIFICATE
+  WARRANTY
+  ORDER_RECEIPT
+}
+
+model SignedDocument {
+  id     Int                @id @default(autoincrement())
+  // Token público (22 caracteres base64url) para a página de verificação /documento/<token>.
+  token  String             @unique
+  kind   SignedDocumentKind
+  // Número legível: CERT-…, GAR-…, CMP-…
+  number String             @unique
+
+  deviceId       Int?
+  vehicleId      Int?
+  userId         Int?
+  installationId Int?
+  orderId        Int?
+
+  payload     Json
+  payloadHash String
+  prevHash    String
+  signature   String
+  signerKeyId String
+
+  createdAt DateTime  @default(now())
+  revokedAt DateTime?
+
+  @@index([deviceId, id])
+  @@index([userId, createdAt])
+  @@index([installationId])
+}
+
+// ── Encomendas (Fase C do circuito sem papel) ────────────────────────────────
+// Registo comercial da venda. O SentriX NÃO emite faturas (não é um programa certificado pela AT): emite um
+// comprovativo assinado com a menção "não serve de fatura" e guarda só a referência da fatura emitida fora.
+model Order {
+  id     Int    @id @default(autoincrement())
+  // Número legível: ENC-<ano>-<id com 6 dígitos>
+  number String @unique
+
+  customerUserId Int?
+  customer       User?   @relation("OrderCustomer", fields: [customerUserId], references: [id], onDelete: SetNull)
+  customerName   String
+  customerEmail  String?
+  customerPhone  String?
+
+  // [{ description, quantity, unitCents }] e o total em cêntimos.
+  items            Json
+  totalCents       Int
+  // Séries dos dispositivos vendidos (texto: a venda fica registada mesmo que o dispositivo seja apagado).
+  deviceSerials    String[]
+  paymentMethod    String?
+  paidAt           DateTime?
+  // Fatura emitida por um programa certificado (fora do SentriX): só a referência.
+  invoiceReference String?
+  invoiceIssuedAt  DateTime?
+  notes            String?
+
+  // Encomenda de uma marcação: criada ao confirmar, por pagar. Quem registou o pagamento e quando (a transferência
+  // fica registada pelo técnico e só passa a paga quando a administração confirma o dinheiro na conta).
+  installationId        Int?          @unique
+  installation          Installation? @relation(fields: [installationId], references: [id], onDelete: SetNull)
+  paymentRecordedAt     DateTime?
+  paymentRecordedByName String?
+  // Cancelada por pagar: com a instalação (sem motivo) ou pela administração (com motivo e quem).
+  cancelledAt           DateTime?
+  cancelReason          String?
+  cancelledByName       String?
+  // Eliminada da lista da administração (só canceladas e sem fatura). O registo e a auditoria ficam.
+  deletedAt             DateTime?
+  // Encomenda de renovação da anuidade.
+  subscriptionId        Int?
+  subscription          Subscription? @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
+  paymentProof          PaymentProof?
+
+  createdById   Int
+  createdByName String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([customerUserId])
+  @@index([createdAt])
+}
+
+// Comprovativo do pagamento enviado pelo cliente (imagem ou PDF). Tabela à parte para o ficheiro não ser lido nas
+// listas. Só o veem o próprio cliente e a administração, com sessão.
+model PaymentProof {
+  orderId    Int      @id
+  order      Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  data       Bytes
+  // image/jpeg, image/png, image/webp ou application/pdf (confirmado pelos primeiros bytes)
+  mime       String
+  uploadedAt DateTime
+}
+
+// Anuidade do serviço de um veículo. Começa quando o cliente confirma a instalação (1.º ano incluído). Renova-se com
+// uma encomenda paga (sem débito automático). Depois da tolerância limita só o histórico e os relatórios.
+model Subscription {
+  id            Int       @id @default(autoincrement())
+  vehicleId     Int       @unique
+  vehicle       Vehicle   @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  annualCents   Int
+  startedAt     DateTime
+  paidUntil     DateTime
+  // Avisos já enviados neste período (0 a 5).
+  reminderStage Int       @default(0)
+  // Renovação cancelada pela administração: sem mais avisos.
+  cancelledAt   DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  orders        Order[]
+
+  @@index([paidUntil])
+}
+
+// Tabela de preços das marcações (uma só linha, id = 1). Cêntimos, IVA incluído. Sem linha, não há preços definidos.
+model PriceTable {
+  id                Int      @id @default(1)
+  deviceCents       Int
+  installationCents Int
+  // Anuidade a partir do 2.º ano (null = sem anuidade).
+  annualCents       Int?
+  // Para onde o cliente paga. Só muda com o PIN do administrador.
+  iban              String?
+  ibanHolder        String?
+  mbwayPhone        String?
+  updatedByName     String
+  updatedAt         DateTime @updatedAt
+}
+
+// ── RouteGuard: locais guardados (Casa, Trabalho e outros), sincronizados entre dispositivos ──
+model SavedPlace {
+  id          Int      @id @default(autoincrement())
+  userId      Int
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // "home" | "work" | "custom"
+  kind        String
+  label       String
+  pointLabel  String
+  pointDetail String?
+  latitude    Float
+  longitude   Float
+  // Ordem em que aparecem.
+  position    Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([userId, position])
+}
+
+// ── F6.2: foto de perfil do instalador ─────────────────────────────────────
+// Mostrada na ficha (administração) e ao cliente da instalação, para saber quem lhe vai bater à porta.
+// Imagem pequena (o painel reduz para 512 px antes de enviar; o servidor aceita até 400 KB e confirma o formato).
+model StaffPhoto {
+  userId    Int      @id
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  data      Bytes
+  // image/jpeg, image/png ou image/webp (confirmado pelos primeiros bytes do ficheiro)
+  mime      String
+  updatedAt DateTime @updatedAt
+}
+
+// ── Visitas de assistência (fase B) ──────────────────────────────────────────────
+// O dono pede a visita de um técnico quando o dispositivo tem uma anomalia física que o SentriX não resolve sozinho.
+// Escolhe dia e hora nas mesmas vagas das instalações (os técnicos são os mesmos); a administração confirma com um
+// técnico ou recusa, e no fim dá a visita como feita. Sem encomenda nem preço: não se cobra nada daqui.
+enum ServiceVisitStatus {
+  REQUESTED
+  CONFIRMED
+  DECLINED
+  CANCELLED
+  DONE
+}
+
+model ServiceVisit {
+  id     Int    @id @default(autoincrement())
+  // Número legível: ASS-<ano>-<id com 6 dígitos>
+  number String @unique
+
+  userId    Int
+  user      User               @relation("ServiceVisitCustomer", fields: [userId], references: [id], onDelete: Cascade)
+  vehicleId Int
+  vehicle   Vehicle            @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  // Dispositivo no momento do pedido, sem chave estrangeira (o registo sobrevive à troca do dispositivo).
+  deviceId  Int?
+  status    ServiceVisitStatus @default(REQUESTED)
+
+  // Anomalias abertas quando o cliente pediu (códigos de services/device-health/device-anomaly.ts).
+  anomalyCodes String[] @default([])
+
+  slotStart  DateTime
+  slotEnd    DateTime
+  address    String
+  postalCode String
+  locality   String
+  phone      String
+  notes      String?
+
+  // Técnico escolhido pela administração ao confirmar.
+  installerId Int?
+  installer   User? @relation("ServiceVisitInstaller", fields: [installerId], references: [id], onDelete: SetNull)
+
+  decidedById   Int?
+  decidedAt     DateTime?
+  declineReason String?
+  cancelledAt   DateTime?
+  completedAt   DateTime?
+  // O que se fez na visita (fica para o histórico do dispositivo).
+  resultNotes   String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status, slotStart])
+  @@index([vehicleId, createdAt])
+  @@index([installerId, slotStart])
+}
+
+// ── "Ninguém fica para trás" ─────────────────────────────────────────────────────────────────────────────
+// Alguém (criança, idoso, animal) ficou no carro depois de o dono sair. Escada de avisos: dono (push + email)
+// → guardiões (2 min sem resposta) → emergência (temperatura perigosa ou 5 min sem resposta: pede para ligar
+// 112, com a localização e o hospital mais próximo). O SentriX não contacta as autoridades.
+enum OccupantAlertStep {
+  OWNER
+  GUARDIANS
+  EMERGENCY
+}
+
+enum OccupantAlertOutcome {
+  RESCUED          // o dono diz que já foi buscar
+  FALSE_ALARM      // o dono diz que não estava ninguém
+  OWNER_RETURNED   // o telemóvel do dono voltou ao carro (dispositivo)
+  SENSOR_CLEARED   // o radar deixou de sentir presença (dispositivo)
+}
+
+model OccupantAlert {
+  id                  Int                   @id @default(autoincrement())
+  vehicleId           Int
+  vehicle             Vehicle               @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  userId              Int
+  user                User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  deviceId            Int?
+  eventDbId           Int?
+  detectedAt          DateTime
+  step                OccupantAlertStep     @default(OWNER)
+  cabinTempC          Float?
+  maxCabinTempC       Float?
+  lastReadingAt       DateTime?
+  // Atrasado: o evento chegou da caixa negra muito depois de acontecer; avisa o dono mas não escala.
+  late                Boolean               @default(false)
+  ownerNotifiedAt     DateTime?
+  guardiansNotifiedAt DateTime?
+  emergencyNotifiedAt DateTime?
+  resolvedAt          DateTime?
+  outcome             OccupantAlertOutcome?
+  createdAt           DateTime              @default(now())
+
+  @@index([resolvedAt, step])
+  @@index([vehicleId, createdAt])
+}
+
+// Notificações push (Firebase Cloud Messaging) para a app Android do dono.
+model PushToken {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token      String   @unique
+  platform   String   @default("android")
+  createdAt  DateTime @default(now())
+  lastSeenAt DateTime @default(now())
+
+  @@index([userId])
 }

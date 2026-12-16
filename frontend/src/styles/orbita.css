@@ -1,0 +1,186 @@
+/* Design premium (dez. 2026): grafite, alumínio e o azul só na marca. O emblema e o logótipo são os de sempre.
+   Importado em último lugar (main.tsx). Para voltar ao design anterior basta tirar esse import;
+   a cópia integral do frontend anterior está em sentrix-backups/frontend-antes-premium-20261209. */
+
+:root {
+  --sx-bg: #0b0d10;
+  --sx-bg-2: #111418;
+  --sx-surface: #111418;
+  --sx-surface-2: #171b20;
+  --sx-border: #23272d;
+  --sx-border-2: #2c3138;
+  --sx-text: #f2f3f5;
+  --sx-text-2: #a9aeb6;
+  --sx-text-3: #7d838c;
+  --sx-blue: #1f6bff;
+  --sx-blue-hover: #1557e0;
+  --sx-blue-glow: transparent;
+  --sx-blue-light: rgba(31, 107, 255, 0.12);
+  --sx-ok: #4cc38a;
+  --sx-warn: #e8a33d;
+  --sx-alert: #f07a3a;
+  --sx-critical: #f0443a;
+  --sx-unknown: #7d838c;
+  --sx-radius: 2px;
+  --sx-radius-lg: 2px;
+  --sx-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --sx-shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.45);
+
+  --sx-cyan: #8fb3ff;
+  --sx-glass: rgba(17, 20, 24, 0.96);
+  --sx-glass-strong: #0b0d10;
+  --sx-hair: #23272d;
+  --sx-hair-strong: #2c3138;
+  --sx-grad: #1f6bff;
+  --sx-glow: none;
+  --sx-muted: #a9aeb6;
+  --sx-faint: #7d838c;
+
+  --sx-display: 'Archivo', 'Inter', Arial, sans-serif;
+}
+
+/* O admin já é grafite: só alinha o azul com o da marca. */
+.adm-shell {
+  --adm-accent: #1f6bff;
+  --adm-accent-soft: rgba(31, 107, 255, 0.14);
+  --adm-steel: #8fb3ff;
+}
+
+/* ── Sem vidro, sem brilho, sem néon ── */
+*,
+*::before,
+*::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  text-shadow: none !important;
+}
+
+/* O fundo animado (aurora, radar) fica desligado; o componente continua no código. */
+.tech-bg { display: none !important; }
+body { background: var(--sx-bg); }
+
+/* Títulos com gradiente passam a texto liso. */
+.login-brand-message h1 span,
+.register-brand-title span,
+.vehicle-count-number {
+  background: none !important;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  color: inherit !important;
+  -webkit-text-fill-color: currentColor;
+}
+
+/* ── Letra de marca: Archivo larga nos títulos ── */
+.cc-dialog-header h2,
+.cc-map-empty h3,
+.tx-drawer-header h2,
+.tx-identity-name,
+.adm-brand-name,
+.adm-heading h1,
+.adm-denied h1,
+.adm-gate h1,
+.adm-inc-title,
+.adm-map-headline,
+.adm-status-text strong,
+.login-brand-message h1,
+.register-brand-title,
+.dashboard-welcome h1 {
+  font-family: var(--sx-display);
+  font-stretch: 125%;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+/* Números medidos em mono, com algarismos de largura fixa. */
+.adm-stat-value,
+.adm-instr-stat strong {
+  font-family: var(--sx-mono);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── O carro no mapa: um carro visto de cima, com a cor do estado de confiança ── */
+.cc-maplibre-marker {
+  width: 22px;
+  height: 40px;
+  border: 0;
+  border-radius: 0;
+  background: var(--sx-car, #f2f3f5);
+  box-shadow: none;
+  filter: drop-shadow(0 0 1px #0b0d10) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.7));
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 40'%3E%3Cpath fill-rule='evenodd' d='M8 1H14Q21 1 21 8V32Q21 39 14 39H8Q1 39 1 32V8Q1 1 8 1ZM5 10H17L15.5 16H6.5ZM6 29H16L17 33H5Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 40'%3E%3Cpath fill-rule='evenodd' d='M8 1H14Q21 1 21 8V32Q21 39 14 39H8Q1 39 1 32V8Q1 1 8 1ZM5 10H17L15.5 16H6.5ZM6 29H16L17 33H5Z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+[data-trust="SUSPEITO"] .cc-maplibre-marker { --sx-car: #e8a33d; }
+[data-trust="CRITICO"] .cc-maplibre-marker { --sx-car: #f07a3a; }
+[data-trust="ROUBO_PROVAVEL"] .cc-maplibre-marker { --sx-car: #f0443a; }
+
+/* Posição antiga: o carro fica esbatido, porque não sabemos onde está agora (o aviso no mapa explica).
+   Usa a cor e não a opacidade, porque o MapLibre controla a opacidade do marcador. */
+.cc-maplibre-marker[data-state="stale"] {
+  border-style: none;
+  box-shadow: none;
+  background: color-mix(in srgb, var(--sx-car, #f2f3f5) 55%, #0b0d10);
+}
+
+/* ── Botões: a ação principal é clara sobre grafite; o azul fica para a marca ── */
+.cc-primary-button,
+.primary-button,
+.btn-primary,
+.btn-primary-sm,
+.login-submit {
+  background: #f2f3f5 !important;
+  color: #0b0d10 !important;
+  border-color: #f2f3f5 !important;
+  box-shadow: none !important;
+  font-weight: 600;
+}
+
+.cc-primary-button:hover:not(:disabled),
+.primary-button:hover:not(:disabled),
+.btn-primary:hover:not(:disabled),
+.btn-primary-sm:hover:not(:disabled),
+.login-submit:hover:not(:disabled) {
+  background: #ffffff !important;
+}
+
+.cc-primary-button:disabled,
+.primary-button:disabled,
+.btn-primary:disabled,
+.btn-primary-sm:disabled,
+.login-submit:disabled {
+  background: #2c3138 !important;
+  border-color: #2c3138 !important;
+  color: #7d838c !important;
+}
+
+/* Interruptor 2D/3D: o selecionado é claro, não azul. */
+.cc-segmented button[aria-pressed="true"] {
+  background: #f2f3f5;
+  color: #0b0d10;
+}
+
+/* Botões redondos do mapa: SOS é o único vermelho cheio; Declarar roubo é uma ação, não um alarme. */
+.tx-round {
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+}
+
+.tx-round-sos {
+  background: #c4211a;
+  color: #ffffff;
+}
+
+.tx-round-theft {
+  background: #111418;
+  color: #f2f3f5;
+  border: 2px solid #c4211a;
+}
+
+/* Assistente: botão plano de grafite. */
+.sx-ai-fab {
+  background: #111418 !important;
+  border: 1px solid #2c3138 !important;
+  border-radius: 2px;
+  color: #f2f3f5;
+}

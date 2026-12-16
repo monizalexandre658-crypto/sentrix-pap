@@ -1,0 +1,76 @@
+.vr-page {
+  max-width: 56rem;
+  margin: 0 auto;
+  padding: 32px max(16px, env(safe-area-inset-left, 0px)) 48px max(16px, env(safe-area-inset-right, 0px));
+  color: var(--text-primary);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.vr-page h1 { font-size: 1.6rem; margin: 0; text-wrap: balance; }
+.vr-eyebrow { margin: 0 0 4px; font-family: var(--sx-mono); font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; color: var(--sx-cyan); }
+.vr-muted { color: var(--text-secondary); margin: 4px 0 0; }
+.vr-verdict { border-radius: 10px; padding: 16px 18px; border: 1px solid var(--border-color); background: var(--sx-glass); }
+.vr-verdict strong { font-size: 1.4rem; display: block; margin-bottom: 4px; }
+.vr-verdict p { margin: 6px 0 0; max-width: 66ch; }
+.vr-ok { border-color: var(--success-border); background: var(--success-bg); }
+.vr-ok strong { color: var(--success-text); }
+.vr-bad { border-color: var(--error-border); background: var(--error-bg); }
+.vr-bad strong { color: var(--error-text); }
+.vr-warn, .vr-sig { font-size: .9rem; color: var(--text-secondary); }
+.vr-table-wrap { overflow-x: auto; border: 1px solid var(--border-color); border-radius: 10px; }
+.vr-table { width: 100%; border-collapse: collapse; font-size: .92rem; min-width: 560px; }
+.vr-table th, .vr-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--sx-hair); vertical-align: top; }
+.vr-table th { font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; color: var(--text-secondary); }
+.vr-num { font-family: var(--sx-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.vr-row-bad td { background: var(--error-bg); }
+.vr-tag { margin-left: 8px; font-size: .75rem; color: var(--text-secondary); border: 1px solid var(--border-color); border-radius: 4px; padding: 0 4px; }
+.vr-foot { font-size: .85rem; color: var(--text-secondary); }
+.vr-foot p { max-width: 70ch; margin: 6px 0; }
+
+/* Diálogo do relatório (painel do dono) */
+.rp-result { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.rp-qr { background: #fff; border-radius: 8px; padding: 6px; max-width: 100%; height: auto; }
+.rp-meta { margin: 0; color: var(--text-secondary); font-size: .9rem; }
+.rp-result .cc-field { width: 100%; }
+.rp-hash { font-family: var(--sx-mono); }
+.rp-history { margin-top: 12px; font-size: .9rem; }
+.rp-history ul { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-direction: column; gap: 6px; }
+.rp-history li { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.rp-revoked { color: var(--text-secondary); font-style: italic; }
+
+/* Relatório verificável ligado ao roubo (passo depois de declarar e aviso no diálogo). */
+.rp-theft-lead { padding: 8px 10px; border-left: 3px solid #f87171; border-left: 3px solid light-dark(#dc2626, #f87171); border-radius: 4px; background: rgba(127, 29, 29, 0.18); }
+.rp-next-step { margin-top: 12px; padding: 10px 12px; border: 1px solid rgba(248, 113, 113, 0.55); border: 1px solid light-dark(rgba(220, 38, 38, 0.55), rgba(248, 113, 113, 0.55)); border-radius: 8px; }
+.rp-next-title { margin: 0 0 4px; font-weight: 700; }
+.rp-next-step .cc-dialog-note { margin: 0; }
+
+/* Cores próprias da verificação (relatório e documento). Antes vinham de variáveis globais que as páginas do PIN e
+   do email mudam conforme o modo do sistema do telemóvel: com o telemóvel em escuro e a SentriX em claro, o texto
+   ficava quase branco sobre branco. Aqui o escuro é o de sempre e o claro tem texto preto, Íntegro verde e
+   Alterado vermelho, como no escuro. */
+.vr-page {
+  --text-primary: #e8eaf2;
+  --text-secondary: rgba(232, 234, 242, 0.72);
+  --border-color: rgba(148, 190, 255, 0.18);
+  --success-border: rgba(74, 222, 128, 0.5);
+  --success-bg: rgba(34, 197, 94, 0.1);
+  --success-text: #4ade80;
+  --error-border: rgba(248, 113, 113, 0.55);
+  --error-bg: rgba(239, 68, 68, 0.1);
+  --error-text: #f87171;
+  --sx-cyan: #38bdf8;
+}
+html:root[data-sx-theme="light"] .vr-page {
+  --text-primary: #0a0c0f;
+  --text-secondary: rgba(10, 12, 15, 0.72);
+  --border-color: rgba(16, 24, 40, 0.14);
+  --success-border: rgba(22, 163, 74, 0.45);
+  --success-bg: rgba(22, 163, 74, 0.08);
+  --success-text: #166534;
+  --error-border: rgba(220, 38, 38, 0.45);
+  --error-bg: rgba(220, 38, 38, 0.07);
+  --error-text: #b91c1c;
+  --sx-cyan: #0369a1;
+}
+.vr-table td { color: var(--text-primary); }

@@ -48,6 +48,9 @@ bool sync_init();
 // On return, stats is filled with the cycle's outcome.
 SyncResult sync_run(SyncStats* stats);
 
+// Token do dispositivo (lido do NVS em sync_init). Nunca escrever em registos.
+const char* sync_device_token();
+
 // Returns true if we currently have connectivity (WiFi or modem).
 bool sync_has_connectivity();
 
@@ -56,3 +59,12 @@ bool sync_is_rate_limited();
 
 // How many ms remain before the rate-limit backoff expires (0 if not rate-limited).
 uint32_t sync_rate_limit_remaining_ms();
+
+// Start the 429 back-off (SYNC_429_BACKOFF_MS from now). Safe across millis() wrap.
+void sync_enter_rate_limit();
+
+#ifdef NATIVE_TEST
+// Test hooks: fix the clock used by the rate-limit logic.
+void sync_test_set_now_ms(uint32_t ms);
+void sync_test_clear_now_ms();
+#endif

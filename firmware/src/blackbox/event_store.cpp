@@ -103,17 +103,22 @@ StoreResult event_store_create(DeviceIdentity* identity,
         return StoreResult::STORAGE_ERROR;
     }
 
-    if (!storage_write_event(fileSeq, jsonBuf, jsonLen)) {
-        LOG_E("storage_write_event failed for seq %u", fileSeq);
-        return StoreResult::STORAGE_ERROR;
-    }
-
-    // Persist next file seq (do this AFTER write so file exists if NVS write is interrupted)
+    // Reserve the seq number in NVS BEFORE writing the file.
+    // If NVS fails: no file is written, seq is not consumed — caller can retry.
+    // If NVS succeeds but file write fails: seq is wasted (gap in numbering) but
+    // the slot can never be overwritten on next boot, eliminating silent data loss.
     s_nextFileSeq = fileSeq + 1;
     if (!save_next_file_seq(s_nextFileSeq)) {
-        // NVS save failed — not fatal; worst case we reuse a seq number on next boot
-        // which is detectable via duplicate check
-        LOG_W("NVS save of file_seq failed; will reuse seq on next boot");
+        s_nextFileSeq = fileSeq;  // rollback in-memory so caller may retry
+        LOG_E("NVS save of file_seq failed for seq %u — aborting event creation", fileSeq);
+        return StoreResult::NVS_ERROR;
+    }
+
+    if (!storage_write_event(fileSeq, jsonBuf, jsonLen)) {
+        // seq is already committed in NVS; the slot is intentionally left empty
+        // rather than risk overwriting a future event that claims the same seq.
+        LOG_E("storage_write_event failed for seq %u (seq wasted, will not be reused)", fileSeq);
+        return StoreResult::STORAGE_ERROR;
     }
 
     *fileSeqOut = fileSeq;
@@ -161,7 +166,7 @@ StoreResult event_store_read(uint32_t fileSeq, EventRecord* record, char* jsonBu
 
     const char* typeStr = doc["type"] | "UNKNOWN";
     record->type = EventType::UNKNOWN;
-    for (uint8_t i = 0; i <= (uint8_t)EventType::TRUST_STATE_CHANGED; ++i) {
+    for (uint8_t i = 0; i <= (uint8_t)EVENT_TYPE_LAST; ++i) {
         if (strcmp(typeStr, eventTypeStr((EventType)i)) == 0) {
             record->type = (EventType)i;
             break;

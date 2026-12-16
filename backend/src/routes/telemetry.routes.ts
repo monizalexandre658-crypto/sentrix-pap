@@ -6,8 +6,10 @@ import {
   telemetryHeartbeatRateLimit,
   telemetrySyncRateLimit,
   telemetrySyncEventsRateLimit,
+  telemetryModeRateLimit,
 } from "../middlewares/telemetry-rate-limit.middleware";
 import * as telemetryController from "../controllers/telemetry.controller";
+import { deviceMode } from "../controllers/mode.controller";
 
 const router = Router();
 
@@ -54,6 +56,16 @@ router.post(
   deviceAuthMiddleware,
   telemetrySyncEventsRateLimit,
   telemetryController.syncEvents,
+);
+
+// ── Modo (motor de modos) ─────────────────────────────────────────────────────
+// O dispositivo diz a versão que aplicou e recebe o modo a aplicar.
+router.post(
+  "/mode",
+  express.json(),
+  deviceAuthMiddleware,
+  telemetryModeRateLimit,
+  deviceMode,
 );
 
 export default router;

@@ -5,7 +5,44 @@
 
 #ifndef NATIVE_TEST
 #include <esp_mac.h>
+#if __has_include(<esp_random.h>)
+#include <esp_random.h>   // ESP-IDF 5.x
+#else
+#include <esp_system.h>   // ESP-IDF 4.x declares esp_random() here
 #endif
+#include <esp_timer.h>
+#endif
+
+// ── Per-boot session value ───────────────────────────────────────────────────
+
+// splitmix64 finaliser: spreads the bits of the mixed inputs.
+static uint64_t mix64(uint64_t z) {
+    z += 0x9E3779B97F4A7C15ULL;
+    z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ULL;
+    z = (z ^ (z >> 27)) * 0x94D049BB133111EBULL;
+    return z ^ (z >> 31);
+}
+
+static uint64_t default_session_source() {
+#ifndef NATIVE_TEST
+    uint8_t mac[6] = {0};
+    esp_read_mac(mac, ESP_MAC_WIFI_STA);
+    uint64_t macBits = 0;
+    for (int i = 0; i < 6; ++i) macBits = (macBits << 8) | mac[i];
+    uint64_t r = ((uint64_t)esp_random() << 32) | esp_random();
+    uint64_t t = (uint64_t)esp_timer_get_time();
+    return mix64(r ^ mix64(t ^ mix64(macBits)));
+#else
+    static uint64_t counter = 0;
+    return mix64(++counter);
+#endif
+}
+
+static BootSessionSource s_sessionSource = default_session_source;
+
+void identity_set_session_source(BootSessionSource src) {
+    s_sessionSource = src ? src : default_session_source;
+}
 
 // ── Injected persistence providers ───────────────────────────────────────────
 
@@ -65,6 +102,7 @@ bool identity_init(DeviceIdentity* id) {
         return false;
     }
     id->bootCounter = bootCnt;
+    id->bootSession = s_sessionSource();
 
     // Load current global sequence without writing (first event write will advance it).
     id->globalSeq = s_sys->getUInt(NVS_KEY_GLOBAL_SEQ, 0);
@@ -88,8 +126,11 @@ bool identity_next_event_id(DeviceIdentity* id, char* buf, size_t bufLen) {
     }
     id->globalSeq = seq + 1;
 
-    int n = snprintf(buf, bufLen, "%s-%08X-%08X",
-                     id->serial, id->bootCounter, seq);
+    int n = snprintf(buf, bufLen, "%s-%08X-%08X%08X-%08X",
+                     id->serial, (unsigned)id->bootCounter,
+                     (unsigned)(id->bootSession >> 32),
+                     (unsigned)(id->bootSession & 0xFFFFFFFFu),
+                     (unsigned)seq);
     return (n > 0 && (size_t)n < bufLen);
 }
 

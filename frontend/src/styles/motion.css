@@ -1,0 +1,81 @@
+/* ═══════════════════════ Movimento da SentriX ═══════════════════════
+   Regra: cada animação responde a uma pergunta — de onde veio isto? o que mudou? a minha ação resultou?
+   Quatro velocidades, cada uma para um tipo de coisa; entrar a desacelerar, sair mais depressa (quem fecha
+   já decidiu, ninguém fica à espera); linear só em indicadores de carregamento.
+   Com "Reduzir movimento" ligado no telemóvel ou no computador, tudo passa a mudanças imediatas. */
+:root {
+  --sx-dur-tap: 120ms;      /* resposta a um toque */
+  --sx-dur-small: 200ms;    /* elementos pequenos: avisos, etiquetas, diálogos */
+  --sx-dur-panel: 320ms;    /* painéis, folhas e gavetas */
+  --sx-dur-exit: 220ms;     /* saídas: cerca de 70% da entrada */
+  --sx-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);    /* chega como um objeto que trava */
+  --sx-ease-in: cubic-bezier(0.4, 0, 1, 1);         /* sai a acelerar, sem hesitar */
+}
+
+/* ── Toque: o botão cede um pouco, como no telemóvel, para confirmar que o toque foi recebido ── */
+.tx-dock-button,
+.tx-head-button,
+.tx-round,
+.tx-mode-chip,
+.tx-peek,
+.cc-segmented button,
+.tx-tab,
+.sx-ai-fab,
+.tx-drawer-back,
+.tx-sheet-close,
+.tx-map-tool {
+  transition: transform var(--sx-dur-tap) var(--sx-ease-out), background-color var(--sx-dur-small) var(--sx-ease-out),
+    border-color var(--sx-dur-small) var(--sx-ease-out), color var(--sx-dur-small) var(--sx-ease-out),
+    filter var(--sx-dur-small) var(--sx-ease-out);
+}
+.tx-dock-button:active,
+.tx-head-button:active,
+.tx-mode-chip:active,
+.cc-segmented button:active,
+.tx-tab:active,
+.sx-ai-fab:active,
+.tx-drawer-back:active,
+.tx-sheet-close:active,
+.tx-map-tool:active { transform: scale(0.96); }
+/* SOS e roubo cedem menos: são botões de emergência, o toque tem de parecer firme. */
+.tx-round:active { transform: scale(0.97); }
+
+/* ── Diálogos (SOS, roubo, PIN, modo, bloqueio): crescem de 96% para 100% e o fundo escurece.
+      Foca a atenção sem assustar; não deslizam porque não vêm de nenhum lado do ecrã. ── */
+dialog.cc-dialog[open] { animation: sx-dialog-in var(--sx-dur-small) var(--sx-ease-out); }
+dialog.cc-dialog[open]::backdrop { animation: sx-backdrop-in var(--sx-dur-small) var(--sx-ease-out); }
+@keyframes sx-dialog-in { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: none; } }
+@keyframes sx-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* ── Gavetas (Histórico, Rotas, Documentos…): no computador entram pela esquerda, por cima da coluna
+      de onde foram abertas; o conteúdo chega em cascata curta (no máximo 6 linhas, 30 ms entre cada). ── */
+.tx-drawer { animation: sx-drawer-in var(--sx-dur-panel) var(--sx-ease-out); }
+@keyframes sx-drawer-in { from { opacity: 0; transform: translateX(-24px); } to { opacity: 1; transform: none; } }
+.tx-drawer > * { animation: sx-rise-in var(--sx-dur-panel) var(--sx-ease-out) both; }
+.tx-drawer > *:nth-child(2) { animation-delay: 30ms; }
+.tx-drawer > *:nth-child(3) { animation-delay: 60ms; }
+.tx-drawer > *:nth-child(4) { animation-delay: 90ms; }
+.tx-drawer > *:nth-child(5) { animation-delay: 120ms; }
+.tx-drawer > *:nth-child(n + 6) { animation-delay: 150ms; }
+@keyframes sx-rise-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* ── Avisos de confirmação: sobem de baixo, onde está o polegar e onde a ação foi feita ── */
+.sx-toast { animation: sx-toast-rise var(--sx-dur-small) var(--sx-ease-out); }
+@keyframes sx-toast-rise { from { opacity: 0; transform: translateY(12px) scale(0.98); } to { opacity: 1; transform: none; } }
+
+/* ── O estado de confiança muda de cor suavemente: a mudança vê-se, mas não salta ── */
+.tx-callout-value,
+.tx-peek-trust { transition: color 400ms var(--sx-ease-out), background-color 400ms var(--sx-ease-out); }
+
+/* ── Reduzir movimento: o que não traz informação desaparece; o que muda, muda de imediato ── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

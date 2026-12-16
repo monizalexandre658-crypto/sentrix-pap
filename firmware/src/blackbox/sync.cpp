@@ -4,10 +4,12 @@
 #include "storage.h"
 #include <string.h>
 #include <stdio.h>
+#include <stdlib.h>
 
 #ifndef NATIVE_TEST
 #include <WiFi.h>
 #include <HTTPClient.h>
+#include "position_uplink.h"
 #include <Preferences.h>
 #include <ArduinoJson.h>
 #include <esp_log.h>
@@ -24,13 +26,24 @@ static const char* TAG = "sync";
 
 static char s_deviceToken[256] = {0};
 static bool s_rateLimited = false;
-static uint32_t s_rateLimitUntilMs = 0;
+// Guarda o início da pausa e não o fim: a diferença sem sinal (agora - início)
+// continua correta quando millis() dá a volta (~49,7 dias). Comparar com um
+// instante absoluto de fim podia deixar a sincronização parada até 49 dias.
+static uint32_t s_rateLimitStartMs = 0;
+
+#ifdef NATIVE_TEST
+static bool     s_fakeNowEnabled = false;
+static uint32_t s_fakeNowMs      = 0;
+void sync_test_set_now_ms(uint32_t ms) { s_fakeNowEnabled = true; s_fakeNowMs = ms; }
+void sync_test_clear_now_ms()          { s_fakeNowEnabled = false; }
+#endif
 
 // Returns current ms (Arduino millis() or POSIX clock_gettime)
 static uint32_t now_ms() {
 #ifndef NATIVE_TEST
     return (uint32_t)millis();
 #else
+    if (s_fakeNowEnabled) return s_fakeNowMs;
     struct timespec ts;
     clock_gettime(CLOCK_MONOTONIC, &ts);
     return (uint32_t)((ts.tv_sec * 1000ULL) + (ts.tv_nsec / 1000000ULL));
@@ -60,17 +73,25 @@ bool sync_init() {
     return true;
 }
 
+const char* sync_device_token() { return s_deviceToken; }
+
 bool sync_has_connectivity() {
 #ifndef NATIVE_TEST
-    return WiFi.status() == WL_CONNECTED;
+    // Wi-Fi (prova de conceito) ou dados móveis pelo modem (produção).
+    return WiFi.status() == WL_CONNECTED || position_uplink_net_available();
 #else
     return false;  // native tests don't have network
 #endif
 }
 
+void sync_enter_rate_limit() {
+    s_rateLimited = true;
+    s_rateLimitStartMs = now_ms();
+}
+
 bool sync_is_rate_limited() {
     if (!s_rateLimited) return false;
-    if (now_ms() >= s_rateLimitUntilMs) {
+    if ((uint32_t)(now_ms() - s_rateLimitStartMs) >= SYNC_429_BACKOFF_MS) {
         s_rateLimited = false;
         return false;
     }
@@ -79,8 +100,8 @@ bool sync_is_rate_limited() {
 
 uint32_t sync_rate_limit_remaining_ms() {
     if (!sync_is_rate_limited()) return 0;
-    uint32_t now = now_ms();
-    return (s_rateLimitUntilMs > now) ? (s_rateLimitUntilMs - now) : 0;
+    uint32_t elapsed = (uint32_t)(now_ms() - s_rateLimitStartMs);
+    return (elapsed < SYNC_429_BACKOFF_MS) ? (SYNC_429_BACKOFF_MS - elapsed) : 0;
 }
 
 // Build ISO 8601 timestamp from epoch ms
@@ -175,25 +196,59 @@ SyncResult sync_run(SyncStats* stats) {
     }
 
     if (evArr.size() == 0) {
+        // All events in the batch were unreadable after being marked SYNCING.
+        // Revert each one back to PENDING so they are retried next cycle.
+        // Skip events already in CONFIRMED/QUARANTINE (safe — their state won't be SYNCING).
+        for (size_t i = 0; i < count; ++i) {
+            EventRecord rec; char jb[EVENT_MAX_JSON_SIZE];
+            StoreResult r = event_store_read(fileSeqs[i], &rec, jb, sizeof(jb));
+            if (r == StoreResult::OK && rec.state == EventState::SYNCING) {
+                if (event_store_set_state(fileSeqs[i], EventState::PENDING) != StoreResult::OK) {
+                    LOG_E("G3: failed to revert SYNCING→PENDING for fileSeq=%u", fileSeqs[i]);
+                } else {
+                    LOG_W("G3: reverted SYNCING→PENDING for unreadable event fileSeq=%u", fileSeqs[i]);
+                }
+            }
+        }
         return SyncResult::NO_EVENTS;
     }
 
     // Fixed-size buffer: SYNC_BATCH_SIZE events × max JSON + envelope.
     // VLAs are not standard C++17 and cause stack overflow on ESP32 (8 KB stack).
-    static char reqBody[SYNC_BATCH_SIZE * EVENT_MAX_JSON_SIZE + 512];
-    size_t reqLen = serializeJson(reqDoc, reqBody, sizeof(reqBody));
+    // Reservado no heap na primeira utilização e mantido (no ESP32 com PSRAM vai para a PSRAM: ~41 KB a
+    // menos na RAM interna). Sem memória: os eventos voltam a PENDING pelo mesmo caminho de um erro de transporte.
+    static const size_t REQ_BODY_CAP = SYNC_BATCH_SIZE * EVENT_MAX_JSON_SIZE + 512;
+    static char* reqBody = nullptr;
+    if (!reqBody) reqBody = (char*)malloc(REQ_BODY_CAP);
+    size_t reqLen = reqBody ? serializeJson(reqDoc, reqBody, REQ_BODY_CAP) : 0;
 
 #ifndef NATIVE_TEST
-    HTTPClient http;
-    String url = String(BACKEND_BASE_URL) + SYNC_EVENTS_PATH;
-    http.begin(url);
-    http.addHeader("Content-Type", "application/json");
-    http.addHeader("Authorization", String("Bearer ") + s_deviceToken);
-    http.setTimeout(BACKEND_TIMEOUT_MS);
-
-    int httpCode = http.POST((uint8_t*)reqBody, reqLen);
-    String respBody = http.getString();
-    http.end();
+    int httpCode = -1;
+    String respBody;
+    if (!reqBody) {
+        LOG_E("Sync: sem memoria para o pedido — classified as TIMEOUT");   // httpCode < 0
+    } else if (WiFi.status() == WL_CONNECTED) {
+        HTTPClient http;
+        String url = String(BACKEND_BASE_URL) + SYNC_EVENTS_PATH;
+        http.begin(url);
+        http.addHeader("Content-Type", "application/json");
+        http.addHeader("Authorization", String("Bearer ") + s_deviceToken);
+        http.setTimeout(BACKEND_TIMEOUT_MS);
+        httpCode = http.POST((uint8_t*)reqBody, reqLen);
+        respBody = http.getString();
+        http.end();
+    } else {
+        // Dados móveis: HTTPS pelo modem (TLS verificado). Falha de transporte → httpCode < 0 (TIMEOUT abaixo).
+        static const size_t MODEM_RESP_CAP = 8192;
+        static char* modemResp = nullptr;
+        if (!modemResp) modemResp = (char*)malloc(MODEM_RESP_CAP);
+        int st = 0;
+        if (reqBody && modemResp
+            && position_uplink_post(SYNC_EVENTS_PATH, reqBody, reqLen, &st, modemResp, MODEM_RESP_CAP)) {
+            httpCode = st;
+            respBody = modemResp;
+        }
+    }
 
     // httpCode < 0 means a transport-level error (connection refused, timeout, DNS fail, etc.)
     // These are distinct from server errors (non-2xx) and must be classified as TIMEOUT.
@@ -210,8 +265,7 @@ SyncResult sync_run(SyncStats* stats) {
     }
 
     if (httpCode == 429) {
-        s_rateLimited = true;
-        s_rateLimitUntilMs = now_ms() + SYNC_429_BACKOFF_MS;
+        sync_enter_rate_limit();
         LOG_W("Sync: HTTP 429 — rate limited for %u ms", SYNC_429_BACKOFF_MS);
         // Revert all SYNCING back to PENDING
         for (size_t i = 0; i < count; ++i) {

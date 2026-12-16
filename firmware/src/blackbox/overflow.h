@@ -17,7 +17,8 @@
 //   1. PENDING and SYNCING are NEVER eliminated at any level.
 //   2. Critical QUARANTINE events are NEVER auto-deleted at ANY level, including 100%.
 //      Critical types: TAMPER_DETECTED, THEFT_BUTTON, GEOFENCE_EXIT,
-//      OWNER_NOT_AUTHORIZED, POWER_LOST, COMMUNICATION_LOST, TRUST_STATE_CHANGED.
+//      OWNER_NOT_AUTHORIZED, POWER_LOST, COMMUNICATION_LOST, TRUST_STATE_CHANGED,
+//      JAMMING_SUSPECTED, ACCESS_SUSPECTED, OBD_SESSION_DETECTED.
 //   3. If storage reaches 100% with only PENDING + critical QUARANTINE remaining,
 //      new events are discarded and the discard counter is incremented in NVS.
 //

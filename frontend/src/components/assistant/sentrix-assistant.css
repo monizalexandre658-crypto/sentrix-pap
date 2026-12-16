@@ -1,0 +1,220 @@
+/* SENTRIX IA: botão no canto inferior direito e janela de conversa */
+.sx-ai-fab {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right, 0px));
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  z-index: 25;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 52px;
+  min-height: 52px;
+  padding: 0 14px;
+  border: 1px solid rgba(147, 197, 253, 0.5); border: 1px solid light-dark(rgba(30, 107, 255, 0.5), rgba(147, 197, 253, 0.5));
+  border-radius: 999px;
+  background: linear-gradient(120deg, #1e6bff, #1557e0);
+  box-shadow: 0 8px 26px rgba(30, 107, 255, 0.45); box-shadow: 0 8px 26px light-dark(rgba(30, 107, 255, 0.27), rgba(30, 107, 255, 0.45));
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.sx-ai-fab:hover,
+.sx-ai-fab:focus-visible { filter: brightness(1.12); }
+
+.sx-ai-panel {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right, 0px));
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  z-index: 25;
+  display: flex;
+  flex-direction: column;
+  width: min(370px, calc(100vw - 32px));
+  height: min(520px, calc(100vh - 32px));
+  height: min(520px, calc(100dvh - 32px));
+  overflow: hidden;
+  border: 1px solid rgba(147, 197, 253, 0.32); border: 1px solid light-dark(rgba(30, 107, 255, 0.32), rgba(147, 197, 253, 0.32));
+  border-radius: 14px;
+  background: #0e0f11; background: light-dark(#fcfcfd, #0e0f11);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.6); box-shadow: 0 18px 50px light-dark(rgba(0, 0, 0, 0.21), rgba(0, 0, 0, 0.6));
+  font-size: 14px;
+  color: #e8eaf2; color: light-dark(#181b22, #e8eaf2);
+}
+
+.sx-ai-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid rgba(148, 190, 255, 0.15); border-bottom: 1px solid light-dark(rgba(30, 107, 255, 0.15), rgba(148, 190, 255, 0.15));
+  background: rgba(30, 107, 255, 0.12);
+}
+
+.sx-ai-header h2 { margin: 0; font-size: 15px; letter-spacing: 0.04em; color: #ffffff; color: light-dark(#0a0c0f, #ffffff); }
+.sx-ai-header p { margin: 2px 0 0; font-size: 12px; color: rgba(232, 234, 242, 0.72); color: light-dark(rgba(24, 27, 34, 0.828), rgba(232, 234, 242, 0.72)); }
+
+.sx-ai-close {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 22px;
+  color: #e8eaf2; color: light-dark(#181b22, #e8eaf2);
+  cursor: pointer;
+}
+
+.sx-ai-close:hover,
+.sx-ai-close:focus-visible { background: rgba(255, 255, 255, 0.1); background: light-dark(rgba(16, 24, 40, 0.09), rgba(255, 255, 255, 0.1)); }
+
+.sx-ai-log {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.sx-ai-message {
+  max-width: 88%;
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: 12px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.sx-ai-assistant { align-self: flex-start; background: rgba(148, 190, 255, 0.1); background: light-dark(rgba(30, 107, 255, 0.1), rgba(148, 190, 255, 0.1)); }
+.sx-ai-user { align-self: flex-end; background: #1557e0; color: #ffffff; }
+
+.sx-ai-suggestions { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+
+.sx-ai-suggestions button {
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 1px solid rgba(147, 197, 253, 0.4); border: 1px solid light-dark(rgba(30, 107, 255, 0.4), rgba(147, 197, 253, 0.4));
+  border-radius: 999px;
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  color: #bcd4ff; color: light-dark(#1557e0, #bcd4ff);
+  text-align: left;
+  cursor: pointer;
+}
+
+.sx-ai-suggestions button:hover:not(:disabled) { background: rgba(30, 107, 255, 0.18); }
+
+.sx-ai-thinking { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 13px; color: rgba(232, 234, 242, 0.72); color: light-dark(rgba(24, 27, 34, 0.828), rgba(232, 234, 242, 0.72)); }
+
+.sx-ai-spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(147, 197, 253, 0.3); border: 2px solid light-dark(rgba(30, 107, 255, 0.3), rgba(147, 197, 253, 0.3));
+  border-top-color: #93c5fd; border-top-color: light-dark(#1e6bff, #93c5fd);
+  border-radius: 50%;
+  animation: sx-ai-spin 0.9s linear infinite;
+}
+
+@keyframes sx-ai-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .sx-ai-spinner { animation: none; } }
+
+.sx-ai-error {
+  padding: 9px 12px;
+  border: 1px solid rgba(239, 68, 68, 0.4); border: 1px solid light-dark(rgba(220, 38, 38, 0.4), rgba(239, 68, 68, 0.4));
+  border-radius: 10px;
+  background: rgba(239, 68, 68, 0.1);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.sx-ai-error p { margin: 0; }
+
+.sx-ai-error button {
+  min-height: 40px;
+  margin-top: 6px;
+  padding: 6px 12px;
+  border: 1px solid rgba(252, 165, 165, 0.5); border: 1px solid light-dark(rgba(220, 38, 38, 0.5), rgba(252, 165, 165, 0.5));
+  border-radius: 8px;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.sx-ai-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 10px 12px 6px;
+  border-top: 1px solid rgba(148, 190, 255, 0.15); border-top: 1px solid light-dark(rgba(30, 107, 255, 0.15), rgba(148, 190, 255, 0.15));
+}
+
+.sx-ai-form textarea {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid rgba(148, 190, 255, 0.3); border: 1px solid light-dark(rgba(30, 107, 255, 0.3), rgba(148, 190, 255, 0.3));
+  border-radius: 8px;
+  background: rgba(10, 11, 13, 0.7); background: light-dark(rgba(245, 246, 249, 0.7), rgba(10, 11, 13, 0.7));
+  font: inherit;
+  color: #e8eaf2; color: light-dark(#181b22, #e8eaf2);
+  resize: none;
+}
+
+.sx-ai-form textarea:focus { outline: 2px solid #5b9dff; outline: 2px solid light-dark(#1e6bff, #5b9dff); outline-offset: 1px; }
+
+.sx-ai-form button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 8px;
+  background: #1e6bff;
+  font: inherit;
+  font-weight: 600;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.sx-ai-form button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.sx-ai-note { margin: 0; padding: 0 12px 10px; font-size: 11px; line-height: 1.35; color: rgba(232, 234, 242, 0.62); color: light-dark(rgba(24, 27, 34, 0.713), rgba(232, 234, 242, 0.62)); }
+
+/* O botão de IA ocupa o canto: os controlos do mapa sobem para não ficarem por baixo. */
+.tx-map .maplibregl-ctrl-bottom-right { bottom: 66px; }
+.tx-map .cc-map-surface .leaflet-top.leaflet-left { bottom: 90px; }
+.tx-map .leaflet-bottom.leaflet-right { bottom: 66px; }
+
+/* No telemóvel na vertical, o canto é do SOS e do roubo: o botão fica mesmo por cima deles. */
+@media (max-width: 700px) and (orientation: portrait) {
+  .tx-root:not(.tx-root-expanded) .sx-ai-fab { bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
+  .tx-root:not(.tx-root-expanded) .tx-map .maplibregl-ctrl-bottom-right { bottom: 0; }
+  .tx-root:not(.tx-root-expanded) .tx-map .cc-map-surface .leaflet-top.leaflet-left { bottom: 28px; }
+  .tx-root:not(.tx-root-expanded) .tx-map .leaflet-bottom.leaflet-right { bottom: 0; }
+}
+
+/* O chat nunca tapa o SOS nem o Declarar roubo no telemóvel. */
+@media (max-width: 700px) and (orientation: portrait) {
+  .tx-root:not(.tx-root-expanded) .sx-ai-panel {
+    bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+    height: min(520px, calc(100vh - 96px));
+    height: min(520px, calc(100dvh - 96px));
+  }
+
+  .tx-left .tx-info { margin-bottom: 64px; }
+}
+
+@media (max-width: 700px) {
+  .tx-root-expanded .sx-ai-panel {
+    bottom: calc(178px + env(safe-area-inset-bottom, 0px));
+    height: min(420px, calc(100vh - 194px));
+    height: min(420px, calc(100dvh - 194px));
+  }
+}

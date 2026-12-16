@@ -105,6 +105,7 @@ export class VehicleTrustService {
   async evaluate(
     vehicleId: number,
     signals: TrustSignal[],
+    opts?: { extraPoints?: number; extraExplanations?: string[] },
   ): Promise<TrustEvaluation> {
     if (
       !vehicleId ||
@@ -135,6 +136,14 @@ export class VehicleTrustService {
       explanations.push(
         rule.description,
       );
+    }
+
+    const extraPoints = opts?.extraPoints ?? 0;
+    if (extraPoints > 0) {
+      score += extraPoints;
+    }
+    if (opts?.extraExplanations?.length) {
+      explanations.push(...opts.extraExplanations);
     }
 
     const state =

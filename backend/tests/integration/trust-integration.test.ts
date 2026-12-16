@@ -22,6 +22,7 @@ import {
   createTestVehicle,
   createTestDevice,
   provisionDevice,
+  closeTestConnections,
 } from "./helpers.js";
 import { runWatchdog } from "../../src/services/watchdog/device-watchdog.service.js";
 import { telemetryRepository } from "../../src/repositories/telemetry.repository.js";
@@ -417,5 +418,5 @@ describe("TI-REC — Recovery trust integration", () => {
 });
 
 after(async () => {
-  await testPrisma.$disconnect();
+  await closeTestConnections();   // inclui o Redis, que o watchdog usa para os intervalos declarados
 });

@@ -1,4 +1,8 @@
 #include <Arduino.h>
+#ifndef NATIVE_TEST
+#include <WiFi.h>          // Wi-Fi da prova de conceito (o envio em produção é pelo modem)
+#include <Preferences.h>
+#endif
 #include "blackbox/config.h"
 #include "blackbox/persistence.h"
 #include "blackbox/identity.h"
@@ -6,9 +10,19 @@
 #include "blackbox/event_store.h"
 #include "blackbox/overflow.h"
 #include "blackbox/sync.h"
+#include "blackbox/gnss_service.h"
+#include "blackbox/position_uplink.h"
+#include "blackbox/health_report.h"
+#include "blackbox/jamming_service.h"
+#include "blackbox/mode_service.h"
+#include "blackbox/sense_service.h"
+#include "blackbox/power_service.h"
+#include "blackbox/phonekey_service.h"
+#include "blackbox/immob_service.h"
 
 static DeviceIdentity g_identity;
 static uint32_t g_lastSyncMs   = 0;
+static uint32_t g_lastGnssMs   = 0;
 static bool g_storageDegraded  = false;
 static bool g_identityDegraded = false;  // P0-1: set when identity_init fails
 
@@ -102,6 +116,26 @@ void setup() {
         }
     }
 
+    // GNSS do SIM7600 em modo standalone (posição calculada só com satélites) e histórico de posições
+    // na caixa negra, enviado por HTTPS pelo modem (dados móveis).
+    gnss_service_begin();
+    if (!g_storageDegraded) position_uplink_init();
+    // Relatório de saúde de hora a hora (30 min nos modos sensíveis): o servidor avisa o dono se o
+    // dispositivo ficar calado mais do que 2 × esse intervalo + 5 min.
+    health_report_begin(millis());
+    // Deteção de bloqueio de sinal: rede móvel + GNSS a cada 10 s; eventos JAMMING_* na caixa negra.
+    jamming_service_begin(millis());
+    // Motor de modos: último modo da NVS já aplicado; pergunta ao servidor 30 s depois e a cada 5 min.
+    mode_service_begin(millis());
+    // Sensores do veículo (tensão e CAN só de escuta): desligados por defeito em config.h.
+    sense_service_begin(millis());
+    // Telemóvel do dono como chave por Bluetooth (desligado por defeito em config.h: PHONEKEY_ENABLED).
+    phonekey_service_begin(&g_identity, millis());
+    // Imobilizador, só o arranque (desligado por defeito em config.h: IMMOB_ENABLED).
+    immob_service_begin(millis());
+    // Gestão de energia (sono profundo desligado por defeito em config.h: só regista o que faria).
+    power_service_begin(millis());
+
     Serial.printf("[BOOT] serial=%s boot=%u globalSeq=%u identityDegraded=%d\n",
                   g_identity.serial, g_identity.bootCounter,
                   g_identity.globalSeq, (int)g_identityDegraded);
@@ -117,6 +151,37 @@ void loop() {
     }
 
     uint32_t now = millis();
+
+    // GNSS: posição a cada segundo; eventos GNSS_LOST/RECOVERED na caixa negra (não com a identidade degradada).
+    if (now - g_lastGnssMs >= GNSS_TICK_INTERVAL_MS) {
+        g_lastGnssMs = now;
+        gnss_service_tick(&g_identity, !g_identityDegraded);
+    }
+
+    // Bloqueio de sinal (amostra a cada 10 s; não com a identidade degradada).
+    jamming_service_tick(&g_identity, !g_identityDegraded, now);
+
+    // Motor de modos (pedido a cada 5 min; fim do prazo verificado a cada 10 s, mesmo sem rede).
+    mode_service_tick(now);
+
+    // Sensores do veículo (ignição, corte, porta aberta, diagnóstico OBD), com as regras do modo em vigor.
+    sense_service_tick(&g_identity, !g_identityDegraded, now);
+
+    // Chave do telemóvel: provas recebidas por Bluetooth, desafio novo a cada 5 s, regras a cada segundo.
+    phonekey_service_tick(&g_identity, !g_identityDegraded, now);
+
+    // Imobilizador: bloqueia o arranque só com o carro parado e desligado; desbloqueia logo que pedido.
+    immob_service_tick(&g_identity, !g_identityDegraded, now);
+
+    // Gestão de energia: no fim da volta, depois de tudo ter tido a sua vez.
+    power_service_tick(now);
+
+    // Envio do histórico de posições (decide sozinho quando: intervalo normal, espera crescente após falhas).
+    position_uplink_tick(now);
+
+    // Relatório de saúde (decide sozinho quando: 1 h, 30 min nos modos sensíveis, nova tentativa em 5 min).
+    health_report_tick(&g_identity, now);
+
     uint32_t interval = sync_interval_ms();
 
     if (now - g_lastSyncMs >= interval) {

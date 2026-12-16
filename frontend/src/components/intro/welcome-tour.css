@@ -1,0 +1,178 @@
+/* Guia de boas-vindas (WelcomeTour) — cartão de vidro com o ecrã ilustrado e a zona em destaque. */
+.wt-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  display: grid;
+  place-items: center;
+  padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px))
+    max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  background: radial-gradient(90% 70% at 50% 40%, rgba(21, 22, 24, 0.82), rgba(5, 6, 8, 0.92)); background: radial-gradient(90% 70% at 50% 40%, light-dark(rgba(255, 255, 255, 0.82), rgba(21, 22, 24, 0.82)), light-dark(rgba(236, 238, 244, 0.92), rgba(5, 6, 8, 0.92)));
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  animation: wt-fade 0.35s ease both;
+}
+
+.wt-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(440px, 100%);
+  max-height: 100%;
+  overflow: hidden;
+  border: 1px solid rgba(125, 195, 255, 0.24); border: 1px solid light-dark(rgba(30, 107, 255, 0.24), rgba(125, 195, 255, 0.24));
+  border-radius: 26px;
+  background: linear-gradient(170deg, rgba(20, 36, 66, 0.96), rgba(12, 13, 15, 0.98) 55%); background: linear-gradient(170deg, light-dark(rgba(237, 242, 250, 0.96), rgba(20, 36, 66, 0.96)), light-dark(rgba(248, 249, 251, 0.98), rgba(12, 13, 15, 0.98)) 55%);
+  box-shadow: 0 40px 90px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.02) inset, 0 0 80px rgba(30, 107, 255, 0.18); box-shadow: 0 40px 90px light-dark(rgba(0, 0, 0, 0.21), rgba(0, 0, 0, 0.6)), 0 0 0 1px rgba(255, 255, 255, 0.02) inset, 0 0 80px light-dark(rgba(30, 107, 255, 0.108), rgba(30, 107, 255, 0.18));
+  color: #e9edf6; color: light-dark(#161920, #e9edf6);
+  font-family: 'Inter', system-ui, sans-serif;
+  animation: wt-pop 0.45s cubic-bezier(0.16, 0.84, 0.24, 1) both;
+}
+.wt-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(159, 216, 255, 0.7), transparent);
+}
+
+.wt-skip {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  padding: 6px 12px;
+  border: 1px solid rgba(148, 190, 255, 0.2); border: 1px solid light-dark(rgba(30, 107, 255, 0.2), rgba(148, 190, 255, 0.2));
+  border-radius: 999px;
+  background: rgba(10, 11, 13, 0.6); background: light-dark(rgba(245, 246, 249, 0.6), rgba(10, 11, 13, 0.6));
+  color: rgba(226, 232, 245, 0.75); color: light-dark(rgba(25, 28, 36, 0.862), rgba(226, 232, 245, 0.75));
+  font: 500 12px/1 'Inter', system-ui, sans-serif;
+  cursor: pointer;
+}
+.wt-skip:hover { color: #fff; color: light-dark(#0a0c0f, #fff); border-color: rgba(159, 216, 255, 0.5); border-color: light-dark(rgba(0, 113, 190, 0.5), rgba(159, 216, 255, 0.5)); }
+
+/* ── Ilustração ── */
+.wt-visual {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  height: clamp(170px, 34vh, 260px);
+  padding: 22px 0 8px;
+  background:
+    radial-gradient(60% 80% at 50% 45%, rgba(30, 107, 255, 0.28), transparent 70%),
+    linear-gradient(180deg, rgba(16, 17, 19, 0.6), transparent); background: radial-gradient(60% 80% at 50% 45%, rgba(30, 107, 255, 0.28), transparent 70%),
+    linear-gradient(180deg, light-dark(rgba(255, 255, 255, 0.6), rgba(16, 17, 19, 0.6)), transparent);
+  animation: wt-in 0.45s ease both;
+}
+.wt-screen {
+  height: 100%;
+  width: auto;
+  max-width: 82%;
+  border-radius: 18px;
+  font-family: 'Inter', system-ui, sans-serif;
+  box-shadow: 0 0 0 5px #1b1c1e, 0 0 0 6px rgba(159, 216, 255, 0.16), 0 24px 50px rgba(0, 0, 0, 0.6); box-shadow: 0 0 0 5px light-dark(rgba(27, 28, 30, 0.35), #1b1c1e), 0 0 0 6px light-dark(rgba(159, 216, 255, 0.096), rgba(159, 216, 255, 0.16)), 0 24px 50px light-dark(rgba(0, 0, 0, 0.21), rgba(0, 0, 0, 0.6));
+}
+/* Fora de destaque, as zonas ficam apagadas; a do diapositivo acende com um anel a pulsar. */
+.wt-screen .wt-part { opacity: 0.28; transition: opacity 0.4s ease; }
+.wt-screen .wt-part.wt-on { opacity: 1; filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.9)) drop-shadow(0 0 14px rgba(56, 189, 248, 0.5)); animation: wt-glow 1.8s ease-in-out infinite; }
+.wt-screen.wt-spot-key .wt-part { opacity: 0.18; }
+.wt-screen.wt-spot-menu .wt-sheet-open { filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.6)); }
+.wt-breathe { transform-origin: 148px 128px; animation: wt-breathe 1.8s ease-in-out infinite; }
+.wt-sheet { transform: translateX(-140px); transition: transform 0.55s cubic-bezier(0.16, 0.84, 0.24, 1) 0.15s; }
+.wt-sheet-open { transform: translateX(0); }
+
+.wt-welcome { position: relative; display: grid; place-items: center; width: 100%; height: 100%; }
+.wt-welcome::before {
+  content: "";
+  position: absolute;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(56, 189, 248, 0.35), transparent 70%);
+  animation: wt-breathe 3s ease-in-out infinite;
+}
+.wt-welcome img { position: relative; width: min(62%, 250px); height: auto; filter: drop-shadow(0 0 20px rgba(56, 189, 248, 0.45)); animation: wt-float 4s ease-in-out infinite; }
+
+/* ── Texto ── */
+.wt-body { padding: 18px 26px 6px; animation: wt-in 0.45s ease 0.05s both; }
+.wt-kicker { font: 600 11px/1 'JetBrains Mono', ui-monospace, monospace; letter-spacing: 0.2em; text-transform: uppercase; color: #38bdf8; color: light-dark(#0369a1, #38bdf8); }
+.wt-body h2 {
+  margin: 10px 0 8px;
+  font-family: 'Rajdhani', 'Inter', system-ui, sans-serif;
+  font-size: clamp(23px, 6vw, 28px);
+  line-height: 1.08;
+  letter-spacing: 0.01em;
+  color: #ffffff; color: light-dark(#0a0c0f, #ffffff);
+  text-wrap: balance;
+}
+.wt-body p { margin: 0; font-size: 14.5px; line-height: 1.6; color: rgba(226, 232, 245, 0.78); color: light-dark(rgba(25, 28, 36, 0.897), rgba(226, 232, 245, 0.78)); }
+.wt-where {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+  padding: 6px 11px;
+  border: 1px solid rgba(56, 189, 248, 0.35); border: 1px solid light-dark(rgba(2, 132, 199, 0.35), rgba(56, 189, 248, 0.35));
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.08);
+  color: #bfe6ff; color: light-dark(#0068ab, #bfe6ff);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+/* ── Navegação ── */
+.wt-footer { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 18px 22px 22px; }
+.wt-dots { display: flex; gap: 6px; flex-wrap: nowrap; }
+/* Telemóvel: os pontos ficam numa linha própria, por cima dos botões. */
+@media (max-width: 480px) {
+  .wt-footer { flex-direction: column; align-items: stretch; gap: 16px; }
+  .wt-dots { justify-content: center; }
+  .wt-nav { justify-content: stretch; }
+  .wt-nav .wt-btn { flex: 1; }
+}
+.wt-dot {
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(159, 216, 255, 0.25); background: light-dark(rgba(0, 113, 190, 0.25), rgba(159, 216, 255, 0.25));
+  cursor: pointer;
+  transition: width 0.25s ease, background 0.25s ease;
+}
+.wt-dot-on { width: 22px; background: linear-gradient(90deg, #1e6bff, #38bdf8); }
+.wt-nav { display: flex; gap: 8px; }
+.wt-btn {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 12px;
+  background: linear-gradient(120deg, #1e6bff, #1450d8);
+  color: #fff;
+  font: 600 14.5px/1 'Inter', system-ui, sans-serif;
+  cursor: pointer;
+  box-shadow: 0 0 0 1px rgba(125, 180, 255, 0.35), 0 10px 26px rgba(30, 107, 255, 0.4); box-shadow: 0 0 0 1px light-dark(rgba(125, 180, 255, 0.21), rgba(125, 180, 255, 0.35)), 0 10px 26px light-dark(rgba(30, 107, 255, 0.24), rgba(30, 107, 255, 0.4));
+}
+.wt-btn:hover { box-shadow: 0 0 0 1px rgba(125, 180, 255, 0.6), 0 12px 32px rgba(30, 107, 255, 0.5); box-shadow: 0 0 0 1px light-dark(rgba(125, 180, 255, 0.36), rgba(125, 180, 255, 0.6)), 0 12px 32px light-dark(rgba(30, 107, 255, 0.3), rgba(30, 107, 255, 0.5)); }
+.wt-btn-ghost { background: transparent; box-shadow: inset 0 0 0 1px rgba(148, 190, 255, 0.3); box-shadow: inset 0 0 0 1px light-dark(rgba(30, 107, 255, 0.18), rgba(148, 190, 255, 0.3)); color: #cfe0ff; color: light-dark(#0054ee, #cfe0ff); }
+.wt-btn-ghost:hover { box-shadow: inset 0 0 0 1px rgba(159, 216, 255, 0.6); box-shadow: inset 0 0 0 1px light-dark(rgba(159, 216, 255, 0.36), rgba(159, 216, 255, 0.6)); }
+.wt-btn:focus-visible, .wt-dot:focus-visible, .wt-skip:focus-visible { outline: 2px solid #38bdf8; outline: 2px solid light-dark(#0284c7, #38bdf8); outline-offset: 3px; }
+
+@keyframes wt-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes wt-pop { from { opacity: 0; transform: translateY(24px) scale(0.96); } to { opacity: 1; transform: none; } }
+@keyframes wt-in { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+@keyframes wt-glow { 50% { filter: drop-shadow(0 0 3px rgba(56, 189, 248, 0.6)) drop-shadow(0 0 8px rgba(56, 189, 248, 0.3)); } }
+@keyframes wt-breathe { 50% { transform: scale(1.12); opacity: 0.8; } }
+@keyframes wt-float { 50% { transform: translateY(-6px); } }
+
+@media (max-height: 560px) {
+  .wt-card { flex-direction: row; flex-wrap: wrap; width: min(720px, 100%); }
+  .wt-visual { width: 42%; height: auto; min-height: 220px; padding: 18px 0; }
+  .wt-body { width: 58%; padding-top: 30px; }
+  .wt-footer { width: 100%; padding-top: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wt-backdrop, .wt-card, .wt-visual, .wt-body { animation: none; }
+  .wt-screen .wt-part.wt-on, .wt-breathe, .wt-welcome::before, .wt-welcome img { animation: none; }
+  .wt-sheet { transition: none; }
+}

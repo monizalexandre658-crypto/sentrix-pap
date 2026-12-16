@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ícone da notificação da chave (o Android pinta-o de uma só cor). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M12,2L4,5v6c0,5.2 3.4,10 8,11 4.6,-1 8,-5.8 8,-11V5l-8,-3zM12,7a2.5,2.5 0,0 1,1 4.8V13h1v1.5h-1V16h-2v-4.2A2.5,2.5 0,0 1,12 7z" />
+</vector>

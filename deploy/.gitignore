@@ -1,0 +1,8 @@
+# Segredos do servidor: nunca no repositório.
+.env
+.env.*
+!.env.example
+# Cópias de segurança feitas por engano dentro da pasta.
+*.dump
+*.tar.gz
+downloads/

@@ -1,0 +1,15 @@
+{
+  "name": "sentrix-simulator",
+  "version": "0.1.0",
+  "description": "Simulador SentriX — substitui o ESP32 durante o desenvolvimento",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "provision": "node --env-file=../backend/.env.test src/provisioning/create-device.js",
+    "revoke":    "node --env-file=../backend/.env.test src/provisioning/revoke-device.js",
+    "sim":       "node --env-file=.env.simulator src/index.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

@@ -2,6 +2,7 @@ import multer from "multer";
 import path from "path";
 import fs from "fs";
 import { Request, Response, NextFunction } from "express";
+import { DocumentReadError } from "../errors/document-read-error";
 
 const uploadDirectory = path.resolve(
   process.cwd(),
@@ -145,4 +146,53 @@ export function validateUploadedPdf(
   }
 
   next();
+}
+
+// Leitura antes do registo: o ficheiro fica só em memória durante o pedido e nunca chega ao disco.
+export const vehicleDocumentMemoryUpload = multer({
+  storage: multer.memoryStorage(),
+  fileFilter,
+  limits: {
+    fileSize: 10 * 1024 * 1024,
+    files: 1,
+    fields: 0,
+  },
+});
+
+// O registo envia os dados do veículo no mesmo pedido que o documento.
+export const vehicleRegistrationUpload = multer({
+  storage: multer.memoryStorage(),
+  fileFilter,
+  limits: {
+    fileSize: 10 * 1024 * 1024,
+    files: 1,
+    fields: 20,
+    fieldSize: 1024,
+  },
+});
+
+export function acceptDocument(handler: ReturnType<multer.Multer["single"]>) {
+  return (req: Request, res: Response, next: NextFunction) => {
+    handler(req, res, (err: unknown) => {
+      if (!err) {
+        next();
+        return;
+      }
+
+      const error = new DocumentReadError(
+        err instanceof multer.MulterError && err.code === "LIMIT_FILE_SIZE"
+          ? "FILE_TOO_LARGE"
+          : "NOT_PDF",
+      );
+      res.status(error.status).json({
+        success: false,
+        code: error.code,
+        message: error.message,
+      });
+    });
+  };
+}
+
+export function isPdfBuffer(bytes: Buffer): boolean {
+  return bytes.subarray(0, PDF_SEARCH_WINDOW).indexOf(PDF_SIGNATURE) !== -1;
 }

@@ -1,55 +1,67 @@
-﻿:root {
-  font-family: Arial, Helvetica, sans-serif;
+﻿@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Rajdhani:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  /* SENTRIX Design Tokens — Light (fallback, rarely used) */
+  --sx-bg:         #0d0e10;
+  --sx-bg-2:       #111214;
+  --sx-surface:    rgba(255,255,255,0.04);
+  --sx-surface-2:  rgba(255,255,255,0.07);
+  --sx-border:     rgba(255,255,255,0.08);
+  --sx-border-2:   rgba(255,255,255,0.14);
+  --sx-text:       #e8eaf2;
+  --sx-text-2:     rgba(232,234,242,0.55);
+  --sx-text-3:     rgba(232,234,242,0.35);
+  --sx-blue:       #1e6bff;
+  --sx-blue-hover: #1557e0;
+  --sx-blue-glow:  rgba(30,107,255,0.25);
+  --sx-blue-light: rgba(30,107,255,0.12);
+  --sx-ok:         #22c55e;
+  --sx-warn:       #f59e0b;
+  --sx-alert:      #ef4444;
+  --sx-critical:   #dc2626;
+  --sx-unknown:    rgba(232,234,242,0.35);
+  --sx-radius:     8px;
+  --sx-radius-lg:  14px;
+  --sx-shadow:     0 4px 24px rgba(0,0,0,0.5);
+  --sx-shadow-lg:  0 8px 48px rgba(0,0,0,0.7);
+
+  /* Legacy vars for compatibility with existing pages */
+  --page-bg:        var(--sx-bg);
+  --surface:        var(--sx-surface);
+  --surface-raised: var(--sx-surface-2);
+  --text-primary:   var(--sx-text);
+  --text-secondary: var(--sx-text-2);
+  --border-color:   var(--sx-border);
+  --button-bg:      var(--sx-blue);
+  --button-text:    #ffffff;
+  --stone-dark:     #0d0e10;
+  --stone-mid:      rgba(232,234,242,0.35);
+  --stone-light:    rgba(232,234,242,0.55);
+  --ivory:          #e8eaf2;
+  --paper:          #111214;
+  --brand-blue:     #1e6bff;
+  --brand-blue-hover: #1557e0;
+  --text-on-dark:   #e8eaf2;
+  --text-muted-on-dark: rgba(232,234,242,0.55);
+  --theme-toggle-bg: rgba(255,255,255,0.08);
+  --theme-toggle-text: #e8eaf2;
+  --theme-toggle-border: rgba(255,255,255,0.15);
+
+  font-family: 'Inter', Arial, Helvetica, sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-
-  --page-bg: #f0ede6;
-  --surface: #faf9f6;
-  --surface-raised: #ffffff;
-  --text-primary: #292724;
-  --text-secondary: #77736b;
-  --border-color: #e0dcd3;
-  --button-bg: #292724;
-  --button-text: #f0ede6;
-
-  --theme-toggle-bg: #292724;
-  --theme-toggle-text: #f0ede6;
-  --theme-toggle-border: #454039;
-
-  color: var(--text-primary);
-  background: var(--page-bg);
-}
-
-:root[data-theme="dark"] {
   color-scheme: dark;
 
-  --page-bg: #201f1c;
-  --surface: #292724;
-  --surface-raised: #34312c;
-  --text-primary: #f0ede6;
-  --text-secondary: #b9b0a2;
-  --border-color: #49453e;
-  --button-bg: #b9b0a2;
-  --button-text: #201f1c;
-
-  --theme-toggle-bg: #f0ede6;
-  --theme-toggle-text: #292724;
-  --theme-toggle-border: #d2cabc;
+  color: var(--sx-text);
+  background: var(--sx-bg);
 }
 
-:root[data-theme="light"] {
-  color-scheme: light;
-}
 
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
-html,
-body,
-#root {
+html, body, #root {
   min-width: 320px;
   min-height: 100%;
   margin: 0;
@@ -57,38 +69,26 @@ body,
 
 body {
   min-height: 100vh;
-  background: var(--page-bg);
-  color: var(--text-primary);
-  font-family: Arial, Helvetica, sans-serif;
-  transition:
-    background-color 180ms ease,
-    color 180ms ease;
+  background: var(--sx-bg);
+  color: var(--sx-text);
+  font-family: 'Inter', Arial, Helvetica, sans-serif;
+  transition: background-color 180ms ease, color 180ms ease;
 }
 
-button,
-input,
-textarea,
-select {
-  font-family: inherit;
-}
-
-button {
-  -webkit-tap-highlight-color: transparent;
-}
+button, input, textarea, select { font-family: inherit; }
+button { -webkit-tap-highlight-color: transparent; }
 
 .app-loading {
   display: grid;
   min-height: 100vh;
   place-items: center;
   padding: 24px;
-  background: var(--page-bg);
-  color: var(--text-primary);
+  background: var(--sx-bg);
+  color: var(--sx-text);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  *, *::before, *::after {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;

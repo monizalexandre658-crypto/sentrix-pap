@@ -2,26 +2,59 @@
 import { useEffect, useState } from "react";
 import { apiFetch } from "../services/api";
 import VehicleLocationMap from "../components/VehicleLocationMap";
+import { getCommStatus, getGnssStatus, type StatusBadge } from "../lib/deviceStatus";
+import { EVENT_SOURCE_LABELS, getEventLabel } from "../lib/eventLabels";
+import type { ImmobilizerState, TrustState, Vehicle, VehicleEvent } from "../types/vehicle";
 import "./VehicleDetails.css";
-
-interface Vehicle {
-  id: number;
-  brand: string;
-  model: string;
-  plate: string;
-  country?: string | null;
-  color?: string | null;
-  verificationStatus?: string;
-  verificationDate?: string | null;
-  verificationNotes?: string | null;
-}
 
 interface VehicleDetailsProps {
   vehicleId: number;
   onBack: () => void;
 }
 
-function getVerificationInfo(status?: string) {
+function formatDate(iso: string | null | undefined): string {
+  if (!iso) return "—";
+  return new Intl.DateTimeFormat("pt-PT", {
+    dateStyle: "short",
+    timeStyle: "short",
+  }).format(new Date(iso));
+}
+
+function getTrustInfo(state?: TrustState | null): StatusBadge {
+  switch (state) {
+    case "NORMAL":
+      return { label: "Normal", className: "security-ok" };
+    case "SUSPEITO":
+      return { label: "Suspeito", className: "security-warn" };
+    case "CRITICO":
+      return { label: "Crítico", className: "security-alert" };
+    case "ROUBO_PROVAVEL":
+      return { label: "Roubo provável", className: "security-critical" };
+    default:
+      return { label: "Desconhecido", className: "security-unknown" };
+  }
+}
+
+function getImmobilizerInfo(state?: ImmobilizerState | null): StatusBadge {
+  switch (state) {
+    case "UNLOCKED":
+      return { label: "Desbloqueado", className: "security-ok" };
+    case "LOCK_PENDING":
+      return { label: "Bloqueio pendente", className: "security-warn" };
+    case "LOCKED":
+      return { label: "Bloqueado", className: "security-ok" };
+    case "UNLOCK_PENDING":
+      return { label: "Desbloqueio pendente", className: "security-warn" };
+    case "OFFLINE":
+      return { label: "Offline", className: "security-unknown", note: "Estado físico não confirmado" };
+    case "FAULT":
+      return { label: "Falha", className: "security-alert", note: "Requer verificação" };
+    default:
+      return { label: "Desconhecido", className: "security-unknown" };
+  }
+}
+
+function getVerificationInfo(status?: string | null) {
   switch (status) {
     case "VERIFIED":
       return { label: "Documento verificado", className: "verified" };
@@ -41,6 +74,9 @@ function VehicleDetails({ vehicleId, onBack }: VehicleDetailsProps) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
+  const [events, setEvents] = useState<VehicleEvent[]>([]);
+  const [eventsLoading, setEventsLoading] = useState(false);
+  const [eventsError, setEventsError] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -71,6 +107,33 @@ function VehicleDetails({ vehicleId, onBack }: VehicleDetailsProps) {
     }
 
     void loadVehicle();
+
+    return () => {
+      active = false;
+    };
+  }, [vehicleId]);
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadEvents() {
+      setEventsLoading(true);
+      setEventsError("");
+      try {
+        const data = await apiFetch(`/api/vehicles/${vehicleId}/events`);
+        if (active) setEvents(data.events ?? []);
+      } catch (err) {
+        if (active) {
+          setEventsError(
+            err instanceof Error ? err.message : "Não foi possível carregar o histórico."
+          );
+        }
+      } finally {
+        if (active) setEventsLoading(false);
+      }
+    }
+
+    void loadEvents();
 
     return () => {
       active = false;
@@ -109,6 +172,11 @@ function VehicleDetails({ vehicleId, onBack }: VehicleDetailsProps) {
   }
 
   const verification = getVerificationInfo(vehicle.verificationStatus);
+  const trustInfo = getTrustInfo(vehicle.trustState);
+  const commStatus = getCommStatus(vehicle.device?.lastContactAt);
+  const gnssStatus = getGnssStatus(vehicle.device?.lastGnssAt, vehicle.device?.lastContactAt);
+  const immobInfo = getImmobilizerInfo(vehicle.immobilizerState);
+  const isSimulation = vehicle.device?.serial?.startsWith("SIM-") ?? false;
 
   return (
     <main className="vehicle-details-page">
@@ -243,6 +311,63 @@ function VehicleDetails({ vehicleId, onBack }: VehicleDetailsProps) {
               </div>
             </div>
 
+            <div className="vehicle-panel-section security-section">
+              <h3>
+                Estado de segurança
+                {isSimulation && (
+                  <span className="security-sim-note">SIMULAÇÃO</span>
+                )}
+              </h3>
+
+              <div className="security-trust-row">
+                <span className="security-trust-label">Confiança</span>
+                <span className={`security-trust-badge ${trustInfo.className}`}>
+                  {trustInfo.label}
+                </span>
+              </div>
+
+              <div className="security-indicators">
+                <div className={`security-indicator ${commStatus.className}`}>
+                  <span className="security-indicator-dot" aria-hidden="true" />
+                  <div className="security-indicator-body">
+                    <span className="security-indicator-name">Comunicação</span>
+                    <span className="security-indicator-value">{commStatus.label}</span>
+                    {commStatus.note && (
+                      <span className="security-indicator-note">{commStatus.note}</span>
+                    )}
+                  </div>
+                </div>
+
+                <div className={`security-indicator ${gnssStatus.className}`}>
+                  <span className="security-indicator-dot" aria-hidden="true" />
+                  <div className="security-indicator-body">
+                    <span className="security-indicator-name">GNSS</span>
+                    <span className="security-indicator-value">{gnssStatus.label}</span>
+                    {gnssStatus.note && (
+                      <span className="security-indicator-note">{gnssStatus.note}</span>
+                    )}
+                  </div>
+                </div>
+
+                <div className={`security-indicator ${immobInfo.className}`}>
+                  <span className="security-indicator-dot" aria-hidden="true" />
+                  <div className="security-indicator-body">
+                    <span className="security-indicator-name">Imobilizador</span>
+                    <span className="security-indicator-value">{immobInfo.label}</span>
+                    {immobInfo.note && (
+                      <span className="security-indicator-note">{immobInfo.note}</span>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {isSimulation && (
+                <p className="security-sim-disclaimer">
+                  O imobilizador está em modo simulação. Os estados apresentados não correspondem a hardware físico.
+                </p>
+              )}
+            </div>
+
             <div className="vehicle-panel-section">
               <h3>Documentação</h3>
 
@@ -268,6 +393,88 @@ function VehicleDetails({ vehicleId, onBack }: VehicleDetailsProps) {
                 <div className="vehicle-verification-notes">
                   {vehicle.verificationNotes}
                 </div>
+              )}
+            </div>
+
+            <div className="vehicle-panel-section">
+              <h3>Dispositivo</h3>
+
+              {vehicle.device ? (
+                <>
+                  <div className="vehicle-panel-row">
+                    <span>Número de série</span>
+                    <strong className="vehicle-device-serial">
+                      {vehicle.device.serial}
+                      {vehicle.device.serial.startsWith("SIM-") && (
+                        <span className="vehicle-device-sim-badge">SIMULAÇÃO</span>
+                      )}
+                    </strong>
+                  </div>
+                  <div className="vehicle-panel-row">
+                    <span>Último contacto</span>
+                    <strong>{formatDate(vehicle.device.lastContactAt)}</strong>
+                  </div>
+                  <div className="vehicle-panel-row">
+                    <span>Último GNSS</span>
+                    <strong>{formatDate(vehicle.device.lastGnssAt)}</strong>
+                  </div>
+                </>
+              ) : (
+                <div className="vehicle-panel-row">
+                  <span>Estado</span>
+                  <strong className="vehicle-device-none">Sem dispositivo associado</strong>
+                </div>
+              )}
+            </div>
+
+            <div className="vehicle-panel-section">
+              <h3>Histórico de eventos</h3>
+
+              {eventsLoading && (
+                <p className="events-loading">A carregar eventos...</p>
+              )}
+
+              {!eventsLoading && eventsError && (
+                <p className="events-error">{eventsError}</p>
+              )}
+
+              {!eventsLoading && !eventsError && events.length === 0 && (
+                <p className="events-empty">Sem eventos registados.</p>
+              )}
+
+              {!eventsLoading && !eventsError && events.length > 0 && (
+                <ul className="events-list" aria-label="Histórico de eventos do veículo">
+                  {events.map((ev) => {
+                    const isSimEvent =
+                      ev.source === "DEVICE" &&
+                      vehicle?.device?.serial?.startsWith("SIM-");
+                    return (
+                      <li key={ev.id} className="event-item">
+                        <div className="event-header">
+                          <span className="event-time">{formatDate(ev.occurredAt)}</span>
+                          <span className="event-source">{EVENT_SOURCE_LABELS[ev.source] ?? ev.source}</span>
+                          {isSimEvent && (
+                            <span className="event-sim-badge">SIM</span>
+                          )}
+                        </div>
+                        <span className="event-type">{getEventLabel(ev.type)}</span>
+                        {ev.previousTrustState != null && ev.newTrustState != null && (
+                          <span className="event-detail">
+                            {getTrustInfo(ev.previousTrustState as TrustState).label}
+                            {" → "}
+                            {getTrustInfo(ev.newTrustState as TrustState).label}
+                          </span>
+                        )}
+                        {ev.latitude != null && ev.longitude != null && (
+                          <span className="event-detail">
+                            {ev.latitude.toFixed(5)}, {ev.longitude.toFixed(5)}
+                            {ev.speed != null && ` · ${ev.speed} km/h`}
+                          </span>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
               )}
             </div>
 

@@ -1,0 +1,5 @@
+# Token do simulador — nunca versionar
+.env.simulator
+
+# Dependências
+node_modules/

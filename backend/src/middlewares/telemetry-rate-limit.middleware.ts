@@ -95,7 +95,20 @@ const syncEventsLimiter = rateLimit({
   message: { success: false, message: "Demasiados pedidos. Tente novamente mais tarde." },
 });
 
+// Pedido do modo (motor de modos): o dispositivo pergunta a cada ~5 min; 6 por minuto chega para novas tentativas.
+const modeLimiter = rateLimit({
+  windowMs: 60 * 1_000,
+  limit: 6,
+  standardHeaders: true,
+  legacyHeaders: false,
+  passOnStoreError: false,
+  keyGenerator: (req) => req.device?.serial ?? "unknown",
+  store: makeStore("telemetry_mode:"),
+  message: { success: false, message: "Demasiados pedidos. Tente novamente mais tarde." },
+});
+
 export const telemetryLocationRateLimit = wrapFailClosed(locationLimiter, "location");
 export const telemetryHeartbeatRateLimit = wrapFailClosed(heartbeatLimiter, "heartbeat");
 export const telemetrySyncRateLimit = wrapFailClosed(syncLimiter, "sync");
 export const telemetrySyncEventsRateLimit = wrapFailClosed(syncEventsLimiter, "sync-events");
+export const telemetryModeRateLimit = wrapFailClosed(modeLimiter, "mode");

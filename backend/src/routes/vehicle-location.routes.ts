@@ -3,6 +3,7 @@ import { Router } from "express";
 import vehicleLocationController from "../controllers/vehicle-location.controller";
 import { authMiddleware } from "../middlewares/auth.middleware";
 import { vehicleRateLimit } from "../middlewares/vehicle-rate-limit.middleware";
+import { requireSubscription } from "../middlewares/subscription.middleware";
 
 const router = Router();
 
@@ -21,6 +22,7 @@ router.get(
 
 router.get(
   "/:vehicleId/location/history",
+  requireSubscription("vehicleId"),
   (req, res) => vehicleLocationController.getLocationHistory(req, res),
 );
 

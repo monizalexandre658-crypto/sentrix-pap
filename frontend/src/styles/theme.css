@@ -1,0 +1,89 @@
+/* ── Tema claro da SentriX ──
+   O escuro é o original e não muda: aqui só se dizem os valores claros.
+   As cores fixas de cada componente já trazem o par claro/escuro em light-dark(), que segue o color-scheme da raiz.
+   Os tokens --sx-* e as variáveis de cor locais têm aqui o valor claro.
+   Princípio: o claro é o mesmo instrumento à luz do dia. Fundo quase branco e frio (como o preto é frio),
+   painéis brancos, linhas finas de tinta, o mesmo azul da marca e as cores de estado no tom escuro da família,
+   para se lerem sobre branco.
+   "html:root" dá a esta regra mais peso do que as regras antigas do PIN e do email, que põem a raiz em escuro
+   quando o sistema do telemóvel está em modo escuro: a escolha feita em Opções ganha sempre. */
+html:root[data-sx-theme="light"] {
+  color-scheme: light;
+
+  --sx-bg: #f3f4f8;
+  --sx-bg-2: #ffffff;
+  --sx-surface: rgba(16, 24, 40, 0.036);
+  --sx-surface-2: rgba(16, 24, 40, 0.063);
+  --sx-border: rgba(16, 24, 40, 0.088);
+  --sx-border-2: rgba(16, 24, 40, 0.154);
+  --sx-text: #181b22;
+  --sx-text-2: rgba(24, 27, 34, 0.63);
+  --sx-text-3: rgba(24, 27, 34, 0.46);
+  --sx-unknown: rgba(24, 27, 34, 0.46);
+  --sx-shadow: 0 4px 24px rgba(16, 24, 40, 0.1);
+  --sx-shadow-lg: 0 8px 48px rgba(16, 24, 40, 0.16);
+
+  --sx-cyan: #0284c7;
+  --sx-glass: rgba(255, 255, 255, 0.78);
+  --sx-glass-strong: rgba(255, 255, 255, 0.92);
+  --sx-hair: rgba(16, 24, 40, 0.12);
+  --sx-hair-strong: rgba(30, 107, 255, 0.36);
+  --sx-glow: 0 0 0 1px rgba(30, 107, 255, 0.28), 0 12px 38px rgba(30, 107, 255, 0.18);
+  --sx-muted: rgba(24, 27, 34, 0.72);
+  --sx-faint: rgba(24, 27, 34, 0.64);   /* 4,5:1 sobre branco (com 0,56 ficava em 3,9:1) */
+
+  --stone-dark: #f3f4f8;
+  --stone-mid: rgba(24, 27, 34, 0.46);
+  --stone-light: rgba(24, 27, 34, 0.63);
+  --ivory: #181b22;
+  --paper: #ffffff;
+  --text-on-dark: #181b22;
+  --text-muted-on-dark: rgba(24, 27, 34, 0.63);
+}
+
+/* Cantos de instrumento dos cartões: a mesma linha, em azul-céu escuro. */
+:root[data-sx-theme="light"] .vehicle-card,
+:root[data-sx-theme="light"] .dashboard-message-card,
+:root[data-sx-theme="light"] .empty-state { --c: rgba(2, 132, 199, 0.55); }
+:root[data-sx-theme="light"] .vehicle-card:hover { --c: #0284c7; }
+:root[data-sx-theme="light"] .landing-feature { --c: rgba(2, 132, 199, 0.6); }
+
+/* Páginas do PIN e da verificação do email. */
+:root[data-sx-theme="light"] .setpin-root,
+:root[data-sx-theme="light"] .verify-root {
+  --ivory: #181b22;
+  --stone-dark: rgba(255, 255, 255, 0.78);
+  --brand-blue: #0284c7;
+  --text-primary: #0a0c0f;
+  --input-bg: #ffffff;
+  --error-border: rgba(220, 38, 38, 0.36);
+  --error-bg: rgba(220, 38, 38, 0.08);
+  --error-text: #b91c1c;
+  --success-border: rgba(22, 163, 74, 0.36);
+  --success-bg: rgba(22, 163, 74, 0.08);
+  --success-text: #15803d;
+}
+
+/* Emblema: é metal prateado, feito para fundo escuro. Sobre branco o prata das letras quase desaparece, por isso
+   no claro o mesmo emblema passa a metal escuro (grafite): as letras ficam escuras e o arco mantém o azul da marca.
+   O desenho não muda; muda só o tom, como a mesma peça em aço escuro. No escuro algumas páginas usam a mistura
+   "screen", que sobre branco o desbota: no claro o emblema é desenhado normalmente (a imagem tem fundo transparente). */
+:root[data-sx-theme="light"] img[src*="sentrix-logo"],
+:root[data-sx-theme="light"] img[src*="sentrix-emblem"] {
+  mix-blend-mode: normal;
+  filter: brightness(0.42) contrast(1.35) saturate(1.6) drop-shadow(0 1px 1px rgba(16, 24, 40, 0.25));
+}
+
+/* Símbolos das marcas: são brancos; no claro, o mesmo símbolo em tinta. */
+:root[data-sx-theme="light"] img.cc-brand-logo { filter: brightness(0) opacity(0.82); }
+
+/* Mapas em mosaico: no escuro são invertidos; no claro mostram-se como são. */
+:root[data-sx-theme="light"] .vm-tiles img,
+:root[data-sx-theme="light"] .vehicle-map-wrapper .leaflet-tile-pane { filter: none; }
+
+/* Troca de tema: o ecrã passa de um ao outro num só esbatimento curto. */
+::view-transition-old(root),
+::view-transition-new(root) { animation-duration: 280ms; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+/* Etiqueta "IA" do botão do assistente: sobre o fundo azul-claro ficava em 4,48:1; um azul um pouco mais fundo passa os 4,5:1. */
+html:root[data-sx-theme="light"] .sx-ai-fab span { color: #1148bf; }

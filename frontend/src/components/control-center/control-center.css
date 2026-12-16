@@ -1,0 +1,3335 @@
+/* ── Ecrã inteiro: tudo na coluna esquerda, mapa em toda a altura à direita ── */
+.tx-root {
+  position: fixed;
+  inset: 0;
+  /* Telemóvel (app Android em ecrã inteiro, iPhone): nada por baixo da barra de estado nem do recorte da
+     câmara. No PC estas margens são 0. Sem fundo: o fundo animado da app continua visível por trás. */
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: clamp(158px, 34vw, 480px) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  color: #e8eaf2; color: light-dark(#181b22, #e8eaf2);
+}
+
+.tx-root-expanded { grid-template-columns: minmax(0, 1fr); }
+
+/* ── Coluna esquerda ── */
+.tx-left {
+  position: relative;
+  container: tx-left / inline-size;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  border-right: 1px solid var(--sx-hair);
+  /* Transparente: o radar e os carros do fundo aparecem por trás do veículo. */
+  background: linear-gradient(180deg, rgba(9, 10, 12, 0.35), rgba(9, 10, 12, 0.7)); background: linear-gradient(180deg, light-dark(rgba(243, 244, 248, 0.35), rgba(9, 10, 12, 0.35)), light-dark(rgba(243, 244, 248, 0.7), rgba(9, 10, 12, 0.7)));
+}
+
+.tx-left-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 20px 0;
+}
+
+.tx-logo { display: block; height: 40px; width: auto; }
+
+.tx-sim-chip {
+  padding: 4px 10px;
+  border: 1px solid rgba(245, 158, 11, 0.4); border: 1px solid light-dark(rgba(217, 119, 6, 0.4), rgba(245, 158, 11, 0.4));
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.12);
+  font-size: 11px;
+  color: #fcd34d; color: light-dark(#b45309, #fcd34d);
+}
+
+.tx-vehicle {
+  flex: 1 0 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.tx-stage {
+  position: relative;
+  flex: 1 0 auto;
+  min-height: 240px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+}
+
+.tx-car {
+  flex: 1;
+  min-height: 170px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 12px;
+}
+
+.cc-vehicle-3d {
+  width: 100%;
+  height: 100%;
+  min-height: 170px;
+  cursor: grab;
+}
+
+.cc-vehicle-3d:active { cursor: grabbing; }
+
+.cc-vehicle-3d canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.cc-vehicle-static {
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+}
+
+.tx-model-note {
+  margin: 0;
+  padding: 0 20px 8px;
+  font-size: 11px;
+  text-align: center;
+  color: var(--sx-faint);
+}
+
+/* Etiquetas à volta do carro, com um traço na direção do veículo. */
+/* Dois seletores: as classes security-* também definem fundo e borda noutras páginas. */
+.tx-stage .tx-callout {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 0;
+  background: none;
+  border: 0;
+  pointer-events: none;
+}
+
+.tx-callout::after {
+  content: "";
+  width: 1px;
+  height: 26px;
+  margin-top: 5px;
+  background: linear-gradient(to bottom, rgba(232, 234, 242, 0.5), transparent);
+}
+
+.tx-callout-a { top: 10%; left: 7%; align-items: flex-start; }
+.tx-callout-a::after { margin-left: 6px; }
+.tx-callout-b { top: 4%; left: 50%; transform: translateX(-50%); align-items: center; }
+.tx-callout-c { top: 10%; right: 7%; align-items: flex-end; }
+.tx-callout-c::after { margin-right: 6px; }
+
+.tx-callout-title { font-size: 12px; color: var(--sx-muted); }
+
+.tx-callout-value {
+  font-size: 14px;
+  font-weight: 600;
+  color: #ffffff; color: light-dark(#0a0c0f, #ffffff);
+}
+
+.tx-callout.security-warn .tx-callout-value { color: #fcd34d; color: light-dark(#b45309, #fcd34d); }
+.tx-callout.security-alert .tx-callout-value,
+.tx-callout.security-critical .tx-callout-value { color: #fca5a5; color: light-dark(#b91c1c, #fca5a5); }
+.tx-callout.security-unknown .tx-callout-value { color: var(--sx-muted); }
+
+/* Cartão inferior do veículo */
+.tx-identity {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 12px 12px;
+  padding: 12px 16px;
+  border: 1px solid var(--sx-hair);
+  border-radius: 12px;
+  background: var(--sx-glass-strong);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.tx-identity-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* unslop: marca e títulos dos cartões em letra normal e discreta; o destaque fica para os valores. */
+.tx-identity-brand {
+  font-size: 12px;
+  letter-spacing: 0.01em;
+  color: var(--sx-muted);
+}
+
+.tx-identity-name {
+  margin: 0;
+  font-family: 'Rajdhani', 'Inter', Arial, sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: #ffffff; color: light-dark(#0a0c0f, #ffffff);
+  overflow-wrap: anywhere;
+}
+
+.tx-identity-sub { font-size: 12px; color: var(--sx-muted); }
+
+.tx-identity-side {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.cc-plate {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #ffffff; color: light-dark(#0a0c0f, #ffffff);
+}
+
+.cc-mono { font-family: var(--sx-mono); }
+
+/* Imobilizador, documentação e dispositivo */
+.tx-info {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 12px 12px;
+}
+
+.tx-info-block {
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--sx-hair);
+  border-radius: 10px;
+  background: var(--sx-glass-strong);
+}
+
+.tx-info-wide { grid-column: 1 / -1; }
+
+.tx-info-block h2 {
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--sx-faint);
+}
+
+.tx-info-value {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #ffffff; color: light-dark(#0a0c0f, #ffffff);
+}
+
+.tx-info-block.security-warn .tx-info-value { color: #fcd34d; color: light-dark(#b45309, #fcd34d); }
+.tx-info-block.security-alert .tx-info-value { color: #fca5a5; color: light-dark(#b91c1c, #fca5a5); }
+.tx-info-block.security-ok .tx-info-value { color: #86efac; color: light-dark(#15803d, #86efac); }
+.tx-info-block.security-unknown .tx-info-value { color: var(--sx-muted); }
+
+.tx-info-note {
+  margin: 3px 0 0;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--sx-muted);
+  overflow-wrap: anywhere;
+}
+
+.tx-info-warning {
+  margin: 6px 0 0;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: rgba(245, 158, 11, 0.1);
+  font-size: 11px;
+  line-height: 1.4;
+  color: #fcd34d; color: light-dark(#b45309, #fcd34d);
+}
+
+.tx-info-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+}
+
+.tx-info-rows > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 10px;
+  font-size: 12px;
+}
+
+.tx-info-rows dt { color: var(--sx-muted); }
+
+.tx-info-rows dd {
+  margin: 0;
+  color: #e8eaf2; color: light-dark(#181b22, #e8eaf2);
+  overflow-wrap: anywhere;
+}
+
+.tx-info-sim {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: rgba(245, 158, 11, 0.15);
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #fcd34d; color: light-dark(#b45309, #fcd34d);
+}
+
+/* O Leaflet é a alternativa do mapa principal. */
+.vehicle-map-wrapper {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+}
+
+.vehicle-location-map {
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+/* ── Mapa em toda a altura ── */
+.tx-map {
+  position: relative;
+  container: tx-map / inline-size;
+  min-width: 0;
+  min-height: 0;
+  isolation: isolate;
+  overflow: hidden;
+  background: #101113; background: light-dark(#ffffff, #101113);
+}
+
+.cc-map-body {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+
+.cc-map-body .cc-maplibre {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #101113; background: light-dark(#ffffff, #101113);
+}
+
+.cc-map-surface {
+  flex: 1;
+  height: auto;
+  border: 0;
+  border-radius: 0;
+}
+
+.cc-map-surface .vehicle-location-map {
+  position: absolute;
+  inset: 0;
+}
+
+/* O Leaflet põe o zoom no canto onde fica o cartão do estado. */
+.cc-map-surface .leaflet-top.leaflet-left { top: auto; bottom: 28px; left: auto; right: 0; }
+
+.cc-maplibre-marker {
+  width: 20px;
+  height: 20px;
+  border: 3px solid #ffffff;
+  border-radius: 50%;
+  background: var(--cc-marker-color, #1e6bff);
+  box-shadow: 0 0 14px rgba(30, 107, 255, 0.8); box-shadow: 0 0 14px light-dark(rgba(30, 107, 255, 0.48), rgba(30, 107, 255, 0.8));
+  cursor: pointer;
+}
+
+.cc-maplibre .maplibregl-popup-content {
+  background: #101113; background: light-dark(#ffffff, #101113);
+  color: #e8eaf2; color: light-dark(#181b22, #e8eaf2);
+  font-family: 'Inter', Arial, Helvetica, sans-serif;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.cc-maplibre .maplibregl-popup-close-button { color: #e8eaf2; color: light-dark(#181b22, #e8eaf2); }
+.cc-maplibre .maplibregl-popup-tip { border-top-color: #101113; border-top-color: light-dark(#e8eaed, #101113); border-bottom-color: #101113; border-bottom-color: light-dark(#e8eaed, #101113); }
+
+.tx-map-card {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 10;
+  max-width: min(340px, calc(100% - 24px));
+  padding: 10px 14px;
+  border: 1px solid var(--sx-hair);
+  border-radius: 10px;
+  background: var(--sx-glass-strong);
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.45); box-shadow: 0 6px 22px light-dark(rgba(0, 0, 0, 0.158), rgba(0, 0, 0, 0.45));
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.tx-map-fallback {
+  margin: 6px 0 0;
+  font-size: 11px;
+  line-height: 1.4;
+  color: #fcd34d; color: light-dark(#b45309, #fcd34d);
+}
+
+.tx-map-top {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.tx-map-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: var(--sx-glass-strong);
+  font-size: 12px;
+  color: var(--sx-muted);
+}
+
+.tx-map-status strong { font-weight: 600; color: #ffffff; color: light-dark(#0a0c0f, #ffffff); }
+
+.tx-map-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tx-map-tool {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--sx-hair-strong);
+  border-radius: 9px;
+  background: var(--sx-glass-strong);
+  color: #e8eaf2; color: light-dark(#181b22, #e8eaf2);
+  cursor: pointer;
+}
+
+.tx-map-tool:hover:not(:disabled) { border-color: #5b9dff; border-color: light-dark(#1e6bff, #5b9dff); }
+.tx-map-tool:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.cc-segmented {
+  display: inline-flex;
+  overflow: hidden;
+  border: 1px solid var(--sx-hair-strong);
+  border-radius: 9px;
+  background: var(--sx-glass-strong);
+}
+
+.cc-segmented button {
+  min-width: 42px;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 0;
+  background: transparent;
+  font-family: var(--sx-mono);
+  font-size: 12px;
+  color: var(--sx-muted);
+  cursor: pointer;
+}
+
+.cc-segmented button[aria-pressed="true"] {
+  background: #1e6bff;
+  color: #ffffff;
+}
+
+.cc-map-recenter {
+  position: absolute;
+  left: 50%;
+  bottom: 28px;
+  z-index: 10;
+  transform: translateX(-50%);
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 1px solid var(--sx-hair-strong);
+  border-radius: 8px;
+  background: var(--sx-glass-strong);
+  font-family: inherit;
+  font-size: 12px;
+  color: #e8eaf2; color: light-dark(#181b22, #e8eaf2);
+  cursor: pointer;
+}
+
+.cc-map-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 90px 28px 28px;
+  text-align: center;
+}
+
+.cc-map-empty h3 {
+  margin: 0;
+  font-family: 'Rajdhani', 'Inter', Arial, sans-serif;
+  font-size: 19px;
+  color: #ffffff; color: light-dark(#0a0c0f, #ffffff);
+}
+
+.cc-map-empty p {
+  margin: 0;
+  max-width: 420px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--sx-muted);
+}
+
+.cc-location-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+}
+
+.cc-location-dot {
+  flex-shrink: 0;
+  width: 9px;
+  height: 9px;
+  margin-top: 5px;
+  border-radius: 50%;
+  background: #6b7482;
+}
+
+.cc-location-recent .cc-location-dot { background: #22c55e; }
+.cc-location-stale .cc-location-dot { background: #f59e0b; }
+.cc-location-invalid .cc-location-dot { background: #ef4444; }
+
+.cc-location-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 12px;
+  color: var(--sx-muted);
+}
+
+.cc-location-text strong {
+  font-size: 14px;
+  font-weight: 600;
+  color: #ffffff; color: light-dark(#0a0c0f, #ffffff);
+}
+
+/* ── Ícones e botões de segurança, no fundo da coluna esquerda ── */
+.tx-dock {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-left, 0px));
+  border-top: 1px solid var(--sx-hair);
+  background: #0b0c0e; background: light-dark(#f6f7fa, #0b0c0e);
+  /* A coluna pode ter scroll: os ícones e os botões de segurança ficam sempre visíveis. */
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+}
+
+.tx-dock-nav {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  /* 7 opções (Veículos, Histórico, Rotas, Documentos, Instalação, Chave, Relatório): 4 + 3. */
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2px;
+}
+
+/* Com o mapa expandido, os botões flutuam sobre o mapa. */
+.tx-floating-security {
+  position: absolute;
+  left: 50%;
+  bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+  z-index: 20;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 24px);
+}
+
+/* Sem a caixa à volta, o aviso precisa de fundo próprio para se ler sobre o mapa. */
+.tx-floating-security .tx-theft-unknown {
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: var(--sx-glass-strong);
+}
+
+.tx-dock-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  min-height: 46px;
+  padding: 5px 2px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  font-family: inherit;
+  font-size: 11px;
+  color: var(--sx-muted);
+  cursor: pointer;
+}
+
+.tx-dock-button:hover { background: rgba(148, 190, 255, 0.08); background: light-dark(rgba(30, 107, 255, 0.08), rgba(148, 190, 255, 0.08)); color: #ffffff; color: light-dark(#0a0c0f, #ffffff); }
+
+.tx-dock-button[aria-pressed="true"] {
+  background: rgba(30, 107, 255, 0.2);
+  color: #ffffff; color: light-dark(#0a0c0f, #ffffff);
+}
+
+.tx-security {
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 12px;
+  width: min-content;
+}
+
+.tx-theft-alert,
+.tx-theft-unknown { grid-column: 1 / -1; min-width: 0; text-align: center; }
+
+/* Botões de segurança redondos (unslop): sólidos e parados enquanto não há alarme; só pulsam
+   com SOS ativo ou roubo declarado (.tx-round-alarm). A cor diz o que fazem: SOS laranja, roubo vermelho, relatório neutro. */
+.tx-round {
+  --round-size: 84px;
+  --round-bg: #b91c1c;
+  --round-bg-hover: #c62828;
+  position: relative;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: var(--round-size);
+  height: var(--round-size);
+  padding: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.22); border: 1px solid light-dark(rgba(16, 24, 40, 0.242), rgba(255, 255, 255, 0.22));
+  border-radius: 50%;
+  background: var(--round-bg);
+  font-family: inherit;
+  color: #ffffff;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45); box-shadow: 0 6px 16px light-dark(rgba(0, 0, 0, 0.158), rgba(0, 0, 0, 0.45));
+  transition: background-color 0.15s ease-out, transform 0.1s ease-out;
+}
+
+.tx-round:hover { background: var(--round-bg-hover); }
+.tx-round:active { transform: scale(0.97); }
+
+.tx-round:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 3px;
+}
+
+.tx-round-sos { --round-bg: #c2410c; --round-bg-hover: #d1490f; }
+.tx-round-theft { --round-bg: #b91c1c; --round-bg-hover: #c62828; }
+.tx-round-clear { --round-bg: #22324d; --round-bg-hover: #2b3f61; }
+/* Relatório verificável: não é um alarme, por isso é neutro. */
+.tx-round-report { --round-bg: #1e1f21; --round-bg-hover: #243149; border-color: rgba(148, 190, 255, 0.35); border-color: light-dark(rgba(30, 107, 255, 0.35), rgba(148, 190, 255, 0.35)); }
+
+/* O Relatório fica numa linha própria, por cima; o SOS e o Declarar roubo ficam lado a lado, por baixo. */
+.tx-security .tx-round-report { grid-column: 1 / -1; justify-self: center; }
+
+.tx-round-sos-text {
+  font-family: 'Rajdhani', 'Inter', Arial, sans-serif;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.04em;
+}
+
+.tx-round-icon { display: flex; }
+
+.tx-round-text {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.12;
+  text-align: center;
+}
+
+/* SOS ativo ou roubo declarado: o botão pulsa (anel, como os botões antigos) até o alarme terminar. */
+.tx-round-alarm { --round-glow: rgba(248, 113, 113, 0.75); }
+.tx-round-sos.tx-round-alarm { --round-glow: rgba(251, 146, 60, 0.8); }
+.tx-round-clear.tx-round-alarm { --round-bg: #7f1d1d; --round-bg-hover: #991b1b; border-color: #f87171; border-color: light-dark(#dc2626, #f87171); }
+.tx-round-alarm::after,
+.tx-round-alarm::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border: 2px solid var(--round-glow);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: tx-round-pulse 2.4s ease-out infinite;
+}
+.tx-round-alarm::before { animation-delay: 1.2s; }
+@media (prefers-reduced-motion: reduce) {
+  .tx-round-alarm::after { animation: none; opacity: 1; }
+  .tx-round-alarm::before { display: none; }
+}
+
+@keyframes tx-round-pulse {
+  0% { transform: scale(1); opacity: 0.9; }
+  70%, 100% { transform: scale(1.28); opacity: 0; }
+}
+
+.tx-theft-alert {
+  padding: 6px 10px;
+  border: 1px solid #f87171; border: 1px solid light-dark(#dc2626, #f87171);
+  border-radius: 8px;
+  background: rgba(127, 29, 29, 0.5);
+  font-size: 12px;
+  font-weight: 600;
+  color: #fecaca; color: light-dark(#b91c1c, #fecaca);
+}
+
+.tx-theft-unknown { font-size: 12px; color: #fcd34d; color: light-dark(#b45309, #fcd34d); }
+
+/* Motor de modos: botão com o modo atual (ocupa a largura da barra de segurança). */
+.tx-mode-chip {
+  grid-column: 1 / -1;
+  min-width: 0;
+  padding: 5px 10px;
+  border: 1px solid rgba(148, 163, 184, 0.5); border: 1px solid light-dark(rgba(92, 111, 138, 0.5), rgba(148, 163, 184, 0.5));
+  border-radius: 999px;
+  background: rgba(19, 20, 22, 0.55); background: light-dark(rgba(255, 255, 255, 0.55), rgba(19, 20, 22, 0.55));
+  color: #e2e8f0; color: light-dark(#1b1e26, #e2e8f0);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.tx-mode-chip:hover { border-color: #93c5fd; border-color: light-dark(#1e6bff, #93c5fd); }
+.tx-mode-ok { border-color: #22c55e; border-color: light-dark(#16a34a, #22c55e); background: rgba(21, 128, 61, 0.35); color: #bbf7d0; color: light-dark(#15803d, #bbf7d0); }
+.tx-mode-info { border-color: rgba(147, 197, 253, 0.7); border-color: light-dark(rgba(30, 107, 255, 0.7), rgba(147, 197, 253, 0.7)); color: #bfdbfe; color: light-dark(#1557e0, #bfdbfe); }
+.tx-mode-workshop { border-color: #f59e0b; border-color: light-dark(#d97706, #f59e0b); background: rgba(146, 64, 14, 0.3); color: #fde68a; color: light-dark(#b45309, #fde68a); }
+.tx-mode-warning { border-color: #fcd34d; border-color: light-dark(#d97706, #fcd34d); background: rgba(161, 98, 7, 0.4); color: #fef08a; color: light-dark(#6f6101, #fef08a); }
+/* À espera de o dispositivo confirmar o modo: a cor fica, o contorno passa a tracejado. */
+.tx-mode-pending { border-style: dashed; }
+.tx-mode-unknown { color: #cbd5e1; color: light-dark(#292e3b, #cbd5e1); }
+/* Mapa ampliado: no canto superior direito, por baixo dos botões do mapa. */
+.tx-map-notice {
+  max-width: 260px;
+  margin: 0;
+  padding: 6px 10px;
+  border: 1px solid #fcd34d; border: 1px solid light-dark(#d97706, #fcd34d);
+  border-radius: 8px;
+  background: var(--sx-glass-strong);
+  font-size: 12px;
+  line-height: 1.4;
+  color: #fde68a; color: light-dark(#b45309, #fde68a);
+}
+.tx-mode-chip-map { grid-column: auto; max-width: 260px; }
+
+.cc-mode-options { display: grid; gap: 8px; }
+.cc-mode-option {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  text-align: left;
+  color: inherit;
+  font: inherit;
+  background: transparent;
+  border: 1px solid rgba(148, 163, 184, 0.35); border: 1px solid light-dark(rgba(92, 111, 138, 0.35), rgba(148, 163, 184, 0.35));
+  border-radius: 8px;
+  cursor: pointer;
+}
+.cc-mode-option[aria-checked="true"] { border-color: #60a5fa; border-color: light-dark(#1e6bff, #60a5fa); background: rgba(30, 107, 255, 0.16); }
+.cc-mode-option:disabled { opacity: 0.45; cursor: not-allowed; }
+.cc-mode-option-name { font-weight: 700; font-size: 14px; }
+.cc-mode-option-summary { font-size: 12px; line-height: 1.45; color: var(--sx-muted); }
+.cc-mode-check { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; line-height: 1.4; cursor: pointer; }
+.cc-field select {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 10px;
+  color: inherit;
+  font: inherit;
+  background: rgba(19, 20, 22, 0.6); background: light-dark(rgba(255, 255, 255, 0.6), rgba(19, 20, 22, 0.6));
+  border: 1px solid rgba(148, 163, 184, 0.35); border: 1px solid light-dark(rgba(92, 111, 138, 0.35), rgba(148, 163, 184, 0.35));
+  border-radius: 8px;
+}
+
+/* ── Painéis laterais ── */
+.tx-drawer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: min(380px, 100%);
+  padding: 16px;
+  overflow-y: auto;
+  border-right: 1px solid var(--sx-hair-strong);
+  background: #101113; background: light-dark(#ffffff, #101113);
+  box-shadow: 10px 0 34px rgba(0, 0, 0, 0.45); box-shadow: 10px 0 34px light-dark(rgba(0, 0, 0, 0.158), rgba(0, 0, 0, 0.45));
+}
+
+.tx-drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.tx-drawer-header h2 {
+  margin: 0;
+  font-family: 'Rajdhani', 'Inter', Arial, sans-serif;
+  font-size: 20px;
+  color: #ffffff; color: light-dark(#0a0c0f, #ffffff);
+}
+
+.tx-vehicle-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cc-selector {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cc-selector-item {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 8px 14px;
+  border: 1px solid var(--sx-hair);
+  border-radius: 10px;
+  background: rgba(148, 190, 255, 0.04); background: light-dark(rgba(30, 107, 255, 0.04), rgba(148, 190, 255, 0.04));
+  font-family: inherit;
+  text-align: left;
+  color: #e8eaf2; color: light-dark(#181b22, #e8eaf2);
+  cursor: pointer;
+}
+
+.cc-selector-item[aria-pressed="true"] {
+  border-color: #1e6bff;
+  background: rgba(30, 107, 255, 0.2);
+}
+
+.cc-selector-name {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.cc-selector-plate {
+  font-family: var(--sx-mono);
+  font-size: 11px;
+  color: var(--sx-muted);
+}
+
+.cc-muted { margin: 0; font-size: 13px; color: var(--sx-faint); }
+.cc-error-text { margin: 0; font-size: 13px; color: #fca5a5; color: light-dark(#b91c1c, #fca5a5); }
+
+.cc-events {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cc-event {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid var(--sx-hair);
+  border-radius: 8px;
+  background: rgba(148, 190, 255, 0.04); background: light-dark(rgba(30, 107, 255, 0.04), rgba(148, 190, 255, 0.04));
+}
+
+.cc-event-alert {
+  border-color: rgba(248, 113, 113, 0.5); border-color: light-dark(rgba(220, 38, 38, 0.5), rgba(248, 113, 113, 0.5));
+  background: rgba(185, 28, 28, 0.16);
+}
+
+.cc-event-type { font-size: 13px; font-weight: 500; color: #e8eaf2; color: light-dark(#181b22, #e8eaf2); }
+.cc-event-meta { font-size: 11px; color: var(--sx-muted); }
+
+/* ── Botões ── */
+.cc-button,
+.cc-primary-button,
+.cc-theft-button {
+  min-height: 40px;
+  padding: 8px 14px;
+  border-radius: 9px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, filter 0.15s;
+}
+
+.cc-button {
+  border: 1px solid var(--sx-hair-strong);
+  background: rgba(148, 190, 255, 0.06); background: light-dark(rgba(30, 107, 255, 0.06), rgba(148, 190, 255, 0.06));
+  color: #e8eaf2; color: light-dark(#181b22, #e8eaf2);
+}
+
+.cc-button:hover:not(:disabled) {
+  border-color: #5b9dff; border-color: light-dark(#1e6bff, #5b9dff);
+  background: rgba(30, 107, 255, 0.16);
+}
+
+.cc-primary-button {
+  border: none;
+  background: var(--sx-grad);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.cc-theft-button {
+  border: 1px solid #f87171; border: 1px solid light-dark(#dc2626, #f87171);
+  background: #b91c1c;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.cc-primary-button:hover:not(:disabled),
+.cc-theft-button:hover:not(:disabled) { filter: brightness(1.12); }
+
+.cc-button:disabled,
+.cc-primary-button:disabled,
+.cc-theft-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.cc-sos-calls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cc-sos-call {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid #fbbf24; border: 1px solid light-dark(#d97706, #fbbf24);
+  border-radius: 10px;
+  background: rgba(146, 64, 14, 0.28);
+  font-size: 13px;
+  text-decoration: none;
+  color: #e8eaf2; color: light-dark(#181b22, #e8eaf2);
+}
+
+.cc-sos-call strong {
+  font-family: var(--sx-mono);
+  font-size: 18px;
+  color: #ffffff; color: light-dark(#0a0c0f, #ffffff);
+  overflow-wrap: anywhere;
+}
+
+/* ── Diálogos ── */
+.cc-dialog {
+  width: min(560px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  overflow-y: auto;
+  border: 1px solid var(--sx-hair-strong);
+  border-radius: 14px;
+  background: #101113; background: light-dark(#ffffff, #101113);
+  color: #e8eaf2; color: light-dark(#181b22, #e8eaf2);
+  font-family: 'Inter', Arial, Helvetica, sans-serif;
+}
+
+.cc-dialog::backdrop {
+  background: rgba(6, 7, 9, 0.72); background: light-dark(rgba(238, 239, 245, 0.72), rgba(6, 7, 9, 0.72));
+  backdrop-filter: blur(3px);
+}
+
+.cc-dialog-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--sx-hair);
+  background: #101113; background: light-dark(#ffffff, #101113);
+}
+
+.cc-dialog-header h2 {
+  margin: 0;
+  font-family: 'Rajdhani', 'Inter', Arial, sans-serif;
+  font-size: 21px;
+  color: #ffffff; color: light-dark(#0a0c0f, #ffffff);
+}
+
+.cc-dialog-close {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--sx-hair);
+  border-radius: 8px;
+  background: transparent;
+  font-size: 19px;
+  color: #e8eaf2; color: light-dark(#181b22, #e8eaf2);
+  cursor: pointer;
+}
+
+.cc-dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+}
+
+.cc-dialog-lead { margin: 0; font-size: 14px; line-height: 1.55; }
+.cc-dialog-note { margin: 0; font-size: 13px; line-height: 1.5; color: var(--sx-muted); }
+.cc-dialog-note strong { color: #ffffff; color: light-dark(#0a0c0f, #ffffff); }
+
+.cc-dialog-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--sx-muted);
+}
+
+.cc-dialog-list strong { color: #ffffff; color: light-dark(#0a0c0f, #ffffff); }
+
+.cc-dialog-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  font-size: 13px;
+}
+
+.cc-dialog-facts dt { color: var(--sx-muted); }
+.cc-dialog-facts dd { margin: 2px 0 0; overflow-wrap: anywhere; }
+
+.cc-dialog-error {
+  padding: 10px 12px;
+  border: 1px solid rgba(239, 68, 68, 0.36); border: 1px solid light-dark(rgba(220, 38, 38, 0.36), rgba(239, 68, 68, 0.36));
+  border-radius: 8px;
+  background: rgba(239, 68, 68, 0.1);
+  font-size: 13px;
+  color: #fca5a5; color: light-dark(#b91c1c, #fca5a5);
+}
+
+.cc-dialog-error p { margin: 0; line-height: 1.45; }
+.cc-dialog-error p + p { margin-top: 4px; }
+
+.cc-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* ── Formulários ── */
+.cc-field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.cc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--sx-muted);
+}
+
+.cc-field em { font-style: normal; color: var(--sx-faint); }
+
+.cc-field input {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 11px;
+  border: 1px solid var(--sx-hair-strong);
+  border-radius: 8px;
+  background: rgba(10, 11, 13, 0.7); background: light-dark(rgba(245, 246, 249, 0.7), rgba(10, 11, 13, 0.7));
+  font-family: inherit;
+  font-size: 14px;
+  color: #e8eaf2; color: light-dark(#181b22, #e8eaf2);
+}
+
+.cc-field input.cc-mono { font-family: var(--sx-mono); }
+
+.cc-field input:focus {
+  outline: none;
+  border-color: #5b9dff; border-color: light-dark(#1e6bff, #5b9dff);
+  box-shadow: 0 0 0 3px rgba(30, 107, 255, 0.22); box-shadow: 0 0 0 3px light-dark(rgba(30, 107, 255, 0.132), rgba(30, 107, 255, 0.22));
+}
+
+.cc-input-upper { text-transform: uppercase; }
+.cc-input-upper::placeholder { text-transform: none; color: var(--sx-faint); }
+
+.cc-fieldset {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid var(--sx-hair);
+  border-radius: 10px;
+}
+
+.cc-fieldset legend {
+  padding: 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #ffffff; color: light-dark(#0a0c0f, #ffffff);
+}
+
+.cc-fieldset .cc-field-grid { width: 100%; }
+
+.cc-field-help { margin: 0; font-size: 12px; line-height: 1.5; color: var(--sx-muted); }
+.cc-field-ok { margin: 0; font-size: 12px; color: #86efac; color: light-dark(#15803d, #86efac); }
+.cc-field-warning { margin: 0; font-size: 12px; line-height: 1.45; color: #fcd34d; color: light-dark(#b45309, #fcd34d); }
+
+.cc-qr {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+}
+
+.cc-qr-video {
+  width: 100%;
+  max-height: 260px;
+  border-radius: 8px;
+  background: #000000;
+  object-fit: cover;
+}
+
+/* ── Coluna esquerda estreita: as etiquetas passam a lista e os botões empilham ── */
+@container tx-left (max-width: 330px) {
+  .tx-left-top { flex-wrap: wrap; gap: 6px; padding: 8px 10px 0; }
+  .tx-logo { height: 28px; }
+  .tx-sim-chip { padding: 2px 8px; font-size: 10px; }
+
+  .tx-stage {
+    flex: 0 0 auto;
+    min-height: 0;
+    gap: 6px;
+    padding-top: 8px;
+  }
+
+  .tx-stage .tx-callout {
+    position: static;
+    transform: none;
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 0 10px;
+  }
+
+  .tx-callout::after { display: none; }
+  .tx-callout-title { font-size: 11px; }
+  .tx-callout-value { font-size: 12px; text-align: right; }
+
+  .tx-car { flex: 0 0 auto; order: -1; min-height: 0; height: 130px; padding: 0 4px; }
+  .cc-vehicle-3d { min-height: 0; }
+
+  .tx-model-note { padding: 0 10px 6px; font-size: 10px; line-height: 1.3; }
+
+  .tx-identity {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    margin: 0 8px 8px;
+    padding: 8px 10px;
+  }
+
+  .tx-identity-name { font-size: 18px; }
+  .tx-identity-side { align-items: flex-start; }
+
+  .tx-info { grid-template-columns: minmax(0, 1fr); margin: 0 8px 8px; }
+  .tx-info-block { padding: 8px 10px; }
+
+  /* Sem caixa própria, os botões de segurança ficam presos ao fundo da coluna quando esta tem scroll. */
+  .tx-dock { display: contents; }
+
+  .tx-dock-nav {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding: 6px 8px;
+    border-top: 1px solid var(--sx-hair);
+    background: #0b0c0e; background: light-dark(#f6f7fa, #0b0c0e);
+  }
+
+  .tx-dock-button { min-height: 44px; padding: 4px 1px; font-size: 10px; line-height: 1.15; text-align: center; }
+
+  .tx-dock-nav + .tx-security {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    gap: 10px;
+    width: auto;
+    margin-top: auto;
+    padding: 10px 8px calc(10px + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--sx-hair);
+    background: #0b0c0e; background: light-dark(#f6f7fa, #0b0c0e);
+  }
+
+  .tx-round { --round-size: 62px; padding: 3px; }
+  .tx-round-sos-text { font-size: 19px; }
+  .tx-round-icon { display: none; }
+  .tx-round-text { font-size: 10px; }
+
+  .tx-theft-alert { font-size: 11px; }
+}
+
+/* ── Mapa estreito: os controlos descem para não ficarem sob o cartão de estado ── */
+@container tx-map (max-width: 560px) {
+  .tx-map-card { padding: 8px 10px; }
+  .tx-map-top { top: auto; right: auto; bottom: 34px; left: 12px; align-items: flex-start; }
+  .tx-map-status { display: none; }
+  .cc-map-recenter { bottom: 84px; }
+}
+
+@media (max-width: 560px) {
+  .tx-drawer { position: fixed; width: 100%; }
+  .cc-field-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Adicionar veículo: escolha do método e leitura de documento */
+.cc-method-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.cc-method {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px;
+  text-align: left;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  background: rgba(30, 107, 255, 0.08);
+  border: 1px solid rgba(120, 170, 255, 0.28); border: 1px solid light-dark(rgba(3, 96, 255, 0.28), rgba(120, 170, 255, 0.28));
+  border-radius: 12px;
+}
+.cc-method:hover,
+.cc-method:focus-visible { background: rgba(30, 107, 255, 0.18); border-color: rgba(120, 170, 255, 0.6); border-color: light-dark(rgba(3, 96, 255, 0.6), rgba(120, 170, 255, 0.6)); }
+.cc-method span { font-size: 12px; line-height: 1.45; color: var(--sx-muted); }
+
+.cc-dropzone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 26px 16px;
+  text-align: center;
+  cursor: pointer;
+  border: 1px dashed rgba(120, 170, 255, 0.45); border: 1px dashed light-dark(rgba(3, 96, 255, 0.45), rgba(120, 170, 255, 0.45));
+  border-radius: 12px;
+}
+.cc-dropzone:hover,
+.cc-dropzone:focus-within,
+.cc-dropzone.is-dragging { background: rgba(30, 107, 255, 0.1); border-color: rgba(120, 170, 255, 0.8); border-color: light-dark(rgba(3, 96, 255, 0.8), rgba(120, 170, 255, 0.8)); }
+.cc-dropzone.is-busy { cursor: default; opacity: 0.7; }
+.cc-dropzone span { font-size: 12px; color: var(--sx-muted); }
+.cc-dropzone-input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.cc-dropzone-name { max-width: 100%; overflow-wrap: anywhere; }
+
+.cc-document-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 13px;
+}
+.cc-spinner {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(120, 170, 255, 0.3); border: 2px solid light-dark(rgba(3, 96, 255, 0.3), rgba(120, 170, 255, 0.3));
+  border-top-color: rgba(120, 170, 255, 1); border-top-color: light-dark(#0360ff, rgba(120, 170, 255, 1));
+  border-radius: 50%;
+  animation: cc-spin 0.9s linear infinite;
+}
+@keyframes cc-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .cc-spinner { animation: none; } }
+
+.cc-document-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  background: rgba(30, 107, 255, 0.08);
+  border: 1px solid rgba(120, 170, 255, 0.25); border: 1px solid light-dark(rgba(3, 96, 255, 0.25), rgba(120, 170, 255, 0.25));
+  border-radius: 10px;
+}
+.cc-document-summary > span { font-size: 12px; line-height: 1.45; color: var(--sx-muted); }
+.cc-document-extra { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 6px 0 0; font-size: 12px; }
+.cc-document-extra dt { color: var(--sx-muted); }
+.cc-document-extra dd { margin: 0; overflow-wrap: anywhere; }
+.cc-document-extra-note { width: 100%; color: var(--sx-faint); }
+
+.cc-field-flagged input { border-color: #fcd34d; border-color: light-dark(#d97706, #fcd34d); }
+.cc-field-flag { font-size: 12px; line-height: 1.4; color: #fcd34d; color: light-dark(#b45309, #fcd34d); }
+.cc-field-options { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.cc-field-option {
+  padding: 4px 8px;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid rgba(252, 211, 77, 0.5); border: 1px solid light-dark(rgba(217, 119, 6, 0.5), rgba(252, 211, 77, 0.5));
+  border-radius: 6px;
+}
+.cc-field-option[aria-pressed="true"] { background: rgba(252, 211, 77, 0.16); border-color: #fcd34d; border-color: light-dark(#d97706, #fcd34d); }
+
+.cc-document-confirm { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; line-height: 1.4; cursor: pointer; }
+
+@media (max-width: 560px) {
+  .cc-method-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Comparação com o documento */
+.tx-info-action {
+  align-self: flex-start;
+  margin-top: 6px;
+  padding: 4px 8px;
+  color: #dbeafe; color: light-dark(#1557e0, #dbeafe);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  background: rgba(30, 107, 255, 0.14);
+  border: 1px solid rgba(120, 170, 255, 0.45); border: 1px solid light-dark(rgba(3, 96, 255, 0.45), rgba(120, 170, 255, 0.45));
+  border-radius: 6px;
+}
+.tx-info-action:hover,
+.tx-info-action:focus-visible { background: rgba(30, 107, 255, 0.3); }
+
+.cc-compare-outcome {
+  margin: 0;
+  padding: 10px 12px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  border: 1px solid transparent;
+  border-radius: 10px;
+}
+.cc-compare-outcome.is-ok { color: #86efac; color: light-dark(#15803d, #86efac); background: rgba(34, 197, 94, 0.1); border-color: rgba(134, 239, 172, 0.4); border-color: light-dark(rgba(22, 163, 74, 0.4), rgba(134, 239, 172, 0.4)); }
+.cc-compare-outcome.is-alert { color: #fca5a5; color: light-dark(#b91c1c, #fca5a5); background: rgba(239, 68, 68, 0.1); border-color: rgba(252, 165, 165, 0.4); border-color: light-dark(rgba(220, 38, 38, 0.4), rgba(252, 165, 165, 0.4)); }
+.cc-compare-outcome.is-warn { color: #fcd34d; color: light-dark(#b45309, #fcd34d); background: rgba(245, 158, 11, 0.1); border-color: rgba(252, 211, 77, 0.4); border-color: light-dark(rgba(217, 119, 6, 0.4), rgba(252, 211, 77, 0.4)); }
+
+.cc-compare-scroll { overflow-x: auto; }
+.cc-compare-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.cc-compare-table th,
+.cc-compare-table td { padding: 8px 6px; text-align: left; overflow-wrap: break-word; border-bottom: 1px solid var(--sx-hair); }
+.cc-compare-table thead th { font-size: 11px; font-weight: 600; color: var(--sx-muted); }
+.cc-compare-table tbody th { font-weight: 600; }
+.cc-compare-result { white-space: nowrap; font-weight: 600; }
+.cc-compare-result.is-match { color: #86efac; color: light-dark(#15803d, #86efac); }
+.cc-compare-result.is-mismatch { color: #fca5a5; color: light-dark(#b91c1c, #fca5a5); }
+.cc-compare-result.is-unreadable { color: #fcd34d; color: light-dark(#b45309, #fcd34d); }
+.cc-compare-result.is-not_compared { color: var(--sx-faint); }
+
+.cc-dropzone-compact { width: 100%; padding: 14px 12px; box-sizing: border-box; }
+
+/* Telemóvel na vertical: mapa em cima, com toda a largura, e o veículo por baixo. */
+@media (max-width: 700px) and (orientation: portrait) {
+  .tx-root {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 44vh) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 44dvh) minmax(0, 1fr);
+  }
+
+  .tx-root-expanded { grid-template-rows: minmax(0, 1fr); }
+
+  .tx-map { order: -1; }
+
+  .tx-left {
+    border-top: 1px solid var(--sx-hair);
+    border-right: 0;
+    background: #0a0b0d; background: light-dark(#f5f6f9, #0a0b0d);
+  }
+
+  .tx-left-top { padding: 8px 14px 0; }
+  .tx-logo { height: 26px; }
+
+  .tx-stage { flex: 0 0 auto; min-height: 170px; }
+  .tx-car { min-height: 0; height: 120px; }
+  .tx-model-note { font-size: 10px; }
+
+  .tx-dock { gap: 8px; padding: 6px 10px calc(6px + env(safe-area-inset-bottom, 0px)); }
+  .tx-dock-nav { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .tx-dock-button { min-height: 44px; padding: 4px 0; font-size: 9px; line-height: 1.1; text-align: center; }
+
+  .tx-security { gap: 8px; }
+  .tx-round { --round-size: 54px; padding: 3px; }
+  .tx-round-sos-text { font-size: 16px; }
+  .tx-round-icon { display: none; }
+  .tx-round-text { font-size: 9px; }
+  .tx-theft-alert, .tx-theft-unknown { font-size: 10px; }
+}
+
+/* Mapa expandido no telemóvel: os botões de segurança ficam acima das ferramentas e do chip do modo,
+   sem os tapar (as ferramentas descem para o fundo do mapa quando este é estreito). */
+@media (max-width: 700px) {
+  .tx-floating-security { bottom: calc(140px + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* Telemóvel na vertical, vista normal: os botões de segurança numa linha centrada por cima dos ícones,
+   longe do canto do botão IA (que fica à direita, à mesma altura). */
+@media (max-width: 700px) and (orientation: portrait) {
+  .tx-dock {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 6px;
+  }
+  .tx-dock .tx-security { width: 100%; justify-content: center; }
+  .tx-dock .tx-dock-nav { width: 100%; }
+}
+
+/* ── MX-01: estados, carregamento e controlos do mapa ── */
+.tx-root:fullscreen { background: #090a0c; background: light-dark(#f3f4f8, #090a0c); }
+
+.cc-map-overlay {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 8;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100% - 32px);
+  padding: 10px 16px;
+  border: 1px solid var(--sx-hair);
+  border-radius: 10px;
+  background: var(--sx-glass-strong);
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.45); box-shadow: 0 6px 22px light-dark(rgba(0, 0, 0, 0.158), rgba(0, 0, 0, 0.45));
+  font-size: 13px;
+  color: #e8eaf2; color: light-dark(#181b22, #e8eaf2);
+}
+
+.cc-map-overlay p { margin: 0; line-height: 1.45; }
+
+.cc-map-overlay-failed {
+  flex-direction: column;
+  width: min(320px, calc(100% - 32px));
+  gap: 6px;
+  padding: 16px;
+  text-align: center;
+}
+
+.cc-map-retry {
+  min-height: 44px;
+  margin-top: 8px;
+  padding: 8px 18px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--sx-grad);
+  font: inherit;
+  font-weight: 600;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.tx-map-fallback p { margin: 0; }
+
+.cc-map-retry-link {
+  min-height: 32px;
+  margin-top: 4px;
+  padding: 4px 10px;
+  border: 1px solid rgba(120, 170, 255, 0.5); border: 1px solid light-dark(rgba(3, 96, 255, 0.5), rgba(120, 170, 255, 0.5));
+  border-radius: 6px;
+  background: rgba(30, 107, 255, 0.16);
+  font: inherit;
+  color: #dbeafe; color: light-dark(#1557e0, #dbeafe);
+  cursor: pointer;
+}
+
+/* O estado também se distingue pela forma, e não só pela cor. */
+.cc-maplibre-marker[data-state="stale"] {
+  border-style: dashed;
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.6); box-shadow: 0 0 10px light-dark(rgba(217, 119, 6, 0.36), rgba(245, 158, 11, 0.6));
+}
+
+.cc-location-loading .cc-location-dot { background: #5b9dff; }
+.cc-location-unavailable .cc-location-dot { background: #6b7482; }
+.cc-location-error .cc-location-dot { background: #ef4444; border-radius: 2px; }
+
+.cc-location-times { margin-top: 4px; font-size: 11px; color: var(--sx-muted); }
+.cc-location-times summary { cursor: pointer; color: #bcd4ff; color: light-dark(#1557e0, #bcd4ff); }
+.cc-location-times dl { display: grid; gap: 2px; margin: 4px 0 0; }
+.cc-location-times dl div { display: flex; justify-content: space-between; gap: 10px; }
+.cc-location-times dd { margin: 0; color: #e8eaf2; color: light-dark(#181b22, #e8eaf2); }
+
+/* Alvos de toque maiores em ecrãs táteis ou pequenos. */
+@media (max-width: 900px), (pointer: coarse) {
+  .tx-map .maplibregl-ctrl-group button { width: 40px; height: 40px; }
+  .tx-map-tool { min-width: 44px; min-height: 44px; }
+  .cc-segmented button { min-width: 44px; min-height: 44px; }
+  .cc-map-recenter { min-height: 44px; }
+  .cc-map-retry-link { min-height: 44px; }
+  .tx-map .leaflet-bar a { width: 40px; height: 40px; line-height: 40px; }
+}
+
+/* Mapa estreito: o cartão nunca cobre as ferramentas nem a coluna do zoom, mesmo com avisos longos. */
+@container tx-map (max-width: 560px) {
+  .tx-map-card {
+    top: 8px;
+    left: 8px;
+    max-width: calc(100% - 64px);
+    max-height: calc(100% - 96px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+/* Relatórios de roubo e de SOS */
+.cc-report {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--sx-hair-strong);
+  border-radius: 10px;
+  background: rgba(10, 11, 13, 0.55); background: light-dark(rgba(245, 246, 249, 0.55), rgba(10, 11, 13, 0.55));
+}
+.cc-report-header h3 { margin: 0; font-size: 15px; color: #ffffff; color: light-dark(#0a0c0f, #ffffff); }
+.cc-report-header span { font-size: 12px; color: var(--sx-muted); }
+.cc-report-rows { display: flex; flex-direction: column; gap: 7px; margin: 0; font-size: 13px; }
+.cc-report-rows > div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 10px; }
+.cc-report-rows dt { color: var(--sx-muted); }
+.cc-report-rows dd { margin: 0; overflow-wrap: anywhere; color: #e8eaf2; color: light-dark(#181b22, #e8eaf2); }
+.cc-report-rows a { color: #7dd3fc; color: light-dark(#0369a1, #7dd3fc); }
+.cc-report-rows small { display: block; color: var(--sx-muted); }
+.cc-report-delivery { margin: 0; font-size: 13px; font-weight: 600; color: #bcd4ff; color: light-dark(#1557e0, #bcd4ff); overflow-wrap: anywhere; }
+.cc-report-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.cc-report-sms { display: inline-flex; align-items: center; justify-content: center; text-align: center; text-decoration: none; }
+.tx-theft-report {
+  display: block;
+  min-height: 32px;
+  margin: 4px auto 0;
+  padding: 2px 10px;
+  border: 1px solid rgba(252, 165, 165, 0.5); border: 1px solid light-dark(rgba(220, 38, 38, 0.5), rgba(252, 165, 165, 0.5));
+  border-radius: 6px;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+@media (max-width: 900px), (pointer: coarse) {
+  .cc-report-sms, .cc-report-email, .cc-report-actions .cc-button, .tx-theft-report { min-height: 44px; }
+}
+
+/* Símbolo da marca do veículo */
+.cc-brand-logo { display: block; flex: none; object-fit: contain; }
+.cc-brand-logo-medium { width: 34px; height: 34px; margin: 6px 0; }
+.cc-brand-logo-small { width: 22px; height: 22px; }
+.cc-brand-initial {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid rgba(232, 234, 242, 0.7); border: 1.5px solid light-dark(rgba(16, 24, 40, 0.77), rgba(232, 234, 242, 0.7));
+  border-radius: 50%;
+  font-weight: 700;
+  color: #ffffff; color: light-dark(#0a0c0f, #ffffff);
+}
+.cc-brand-logo-medium.cc-brand-initial { font-size: 16px; }
+.cc-brand-logo-small.cc-brand-initial { font-size: 11px; }
+.cc-selector-item .cc-brand-logo { margin-bottom: 4px; }
+
+/* Histórico: período, lista e reprodução no mapa */
+.tx-history { display: flex; flex-direction: column; gap: 12px; padding: 12px 14px; overflow-y: auto; min-height: 0; }
+.tx-history-range { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px; }
+.tx-history-range > button {
+  min-height: 40px;
+  padding: 4px 12px;
+  border: 1px solid var(--sx-hair-strong);
+  border-radius: 8px;
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  color: #e8eaf2; color: light-dark(#181b22, #e8eaf2);
+  cursor: pointer;
+}
+.tx-history-range > button[aria-pressed="true"] { border-color: #5b9dff; border-color: light-dark(#1e6bff, #5b9dff); background: rgba(30, 107, 255, 0.28); color: #ffffff; color: light-dark(#0a0c0f, #ffffff); }
+.tx-history-day { display: flex; flex-direction: column; gap: 2px; font-size: 11px; color: var(--sx-muted); }
+.tx-history-day input {
+  min-height: 40px;
+  padding: 4px 8px;
+  border: 1px solid var(--sx-hair-strong);
+  border-radius: 8px;
+  background: rgba(10, 11, 13, 0.7); background: light-dark(rgba(245, 246, 249, 0.7), rgba(10, 11, 13, 0.7));
+  font: inherit;
+  font-size: 13px;
+  color: #e8eaf2; color: light-dark(#181b22, #e8eaf2);
+}
+.tx-history-list { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.tx-history-trip, .tx-history-stop {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--sx-hair);
+  border-radius: 10px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--sx-muted);
+  text-align: left;
+}
+.tx-history-trip { background: rgba(30, 107, 255, 0.1); }
+.tx-history-stop { border-left: 3px solid #f59e0b; border-left: 3px solid light-dark(#d97706, #f59e0b); }
+.tx-history-trip strong, .tx-history-stop strong { font-size: 13px; color: #ffffff; color: light-dark(#0a0c0f, #ffffff); }
+
+@media (max-width: 700px) and (orientation: portrait) {
+  .tx-dock-nav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .tx-dock-button { font-size: 8.5px; }
+}
+
+/* Pré-visualização 3D no registo e na edição do veículo */
+.cc-vehicle-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 0 12px;
+  padding: 8px 10px 10px;
+  border: 1px solid var(--sx-hair);
+  border-radius: 12px;
+  background: radial-gradient(circle at 50% 40%, #1a1b1d, #0a0b0d 75%); background: radial-gradient(circle at 50% 40%, light-dark(#ffffff, #1a1b1d), light-dark(#f5f6f9, #0a0b0d) 75%);
+}
+.cc-vehicle-preview-stage { height: 180px; }
+.cc-vehicle-preview-stage .cc-vehicle-3d { min-height: 0; }
+.cc-vehicle-preview-stage .cc-vehicle-static { display: block; width: 100%; height: 100%; }
+.cc-vehicle-preview figcaption { display: flex; flex-direction: column; gap: 2px; font-size: 11px; color: var(--sx-muted); text-align: center; }
+.cc-vehicle-preview-name { display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; color: #ffffff; color: light-dark(#0a0c0f, #ffffff); }
+.cc-vehicle-preview-empty { align-items: center; justify-content: center; min-height: 64px; }
+.cc-vehicle-preview-empty p { margin: 0; font-size: 12px; color: var(--sx-muted); text-align: center; }
+
+@media (max-width: 560px) {
+  .cc-vehicle-preview-stage { height: 140px; }
+}
+
+/* ══ Telemóvel na vertical com a mesma disposição do PC (pedido do dono) ══
+   Coluna à esquerda (carro, estado, modo, Relatório, SOS e roubo, ícones) e o mapa à direita.
+   Estas regras vêm no fim de propósito: substituem a disposição antiga (mapa em cima, veículo em baixo). */
+@media (max-width: 700px) and (orientation: portrait) {
+  .tx-root {
+    grid-template-columns: clamp(158px, 42vw, 240px) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .tx-root.tx-root-expanded { grid-template-columns: minmax(0, 1fr); }
+  .tx-map { order: 0; }
+  .tx-left { border-top: 0; border-right: 1px solid var(--sx-hair); }
+
+  /* Fundo da coluna: modo e botões de segurança por cima, ícones por baixo, sempre visíveis. */
+  .tx-root .tx-dock {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 6px;
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    margin-top: auto;
+    padding: 8px 6px calc(8px + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--sx-hair);
+    background: #0b0c0e; background: light-dark(#f6f7fa, #0b0c0e);
+  }
+  .tx-root .tx-dock .tx-security {
+    position: static;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    justify-content: center;
+  }
+  .tx-root .tx-dock .tx-dock-nav {
+    width: 100%;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .tx-root .tx-dock .tx-dock-button { font-size: 10px; }
+  .tx-left .tx-info { margin-bottom: 8px; }
+
+  /* O botão IA fica no canto do mapa (à direita), como no PC; os controlos do mapa sobem para não ficarem por baixo. */
+  body .tx-root:not(.tx-root-expanded) .sx-ai-fab { bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+  body .tx-root:not(.tx-root-expanded) .sx-ai-panel {
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    height: min(520px, calc(100vh - 32px));
+    height: min(520px, calc(100dvh - 32px));
+  }
+  body .tx-root:not(.tx-root-expanded) .tx-map .maplibregl-ctrl-bottom-right { bottom: 66px; }
+  body .tx-root:not(.tx-root-expanded) .tx-map .leaflet-bottom.leaflet-right { bottom: 66px; }
+  body .tx-root:not(.tx-root-expanded) .tx-map .cc-map-surface .leaflet-top.leaflet-left { bottom: 90px; }
+}
+
+/* Mapa estreito (telemóvel): os ícones do mapa ficam no canto superior direito, como no PC (passam a duas
+   linhas se não couberem numa); o aviso de estado desce para baixo deles, com a largura toda. */
+@container tx-map (max-width: 560px) {
+  .tx-map-top {
+    top: 8px;
+    right: 8px;
+    bottom: auto;
+    left: auto;
+    align-items: flex-end;
+    max-width: calc(100% - 16px);
+  }
+  .tx-map-tools { flex-wrap: wrap; justify-content: flex-end; }
+  .tx-map-card {
+    top: 112px;
+    left: 8px;
+    right: auto;
+    max-width: calc(100% - 16px);
+    max-height: calc(100% - 200px);
+  }
+  .cc-map-recenter { bottom: 170px; }
+}
+
+/* Mapa expandido no telemóvel: com os ícones em cima, os botões de segurança voltam a ficar em baixo. */
+@media (max-width: 700px) {
+  .tx-floating-security { bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* Aviso dentro do alerta de roubo: falta o relatório verificável (QR) para a polícia. */
+.tx-theft-pending { display: block; margin-top: 6px; padding-top: 6px; border-top: 1px dashed rgba(252, 165, 165, 0.45); border-top: 1px dashed light-dark(rgba(220, 38, 38, 0.45), rgba(252, 165, 165, 0.45)); font-weight: 500; }
+
+/* ═══════════════════════ Modo telemóvel (.tx-compact) ═══════════════════════
+   Vertical ou horizontal (hooks/useMediaQuery.ts COMPACT_QUERY). O mapa ocupa o ecrã inteiro:
+   - canto superior esquerdo: botão de menu que abre a coluna do veículo num painel lateral;
+   - canto superior direito: ferramentas do mapa, mais pequenas;
+   - margem direita, ao meio: aproximar, afastar e orientação;
+   - canto inferior direito: modo e botões de segurança (Relatório, SOS, Declarar roubo);
+   - canto inferior esquerdo: assistente IA, translúcido.
+   Os elementos filhos diretos de .tx-root somam as margens do ecrã (barra de estado, recorte da câmara);
+   os do mapa não, porque o mapa já está dentro delas. Vem no fim: substitui as regras de telemóvel antigas. */
+.tx-root.tx-compact {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+.tx-root.tx-compact .tx-map { order: 0; }
+
+/* ── Botão de menu ── */
+.tx-root.tx-compact .tx-menu-button {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 10px);
+  left: calc(env(safe-area-inset-left, 0px) + 10px);
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--sx-hair-strong);
+  border-radius: 11px;
+  background: var(--sx-glass-strong);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4); box-shadow: 0 4px 16px light-dark(rgba(0, 0, 0, 0.14), rgba(0, 0, 0, 0.4));
+  color: #e8eaf2; color: light-dark(#181b22, #e8eaf2);
+  cursor: pointer;
+}
+.tx-root.tx-compact .tx-menu-button:active { transform: scale(0.96); }
+
+/* ── Painel lateral com a coluna do veículo ── */
+.tx-root.tx-compact .tx-sheet-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  background: rgba(5, 6, 8, 0.58); background: light-dark(rgba(236, 238, 244, 0.58), rgba(5, 6, 8, 0.58));
+  animation: tx-fade-in 0.18s ease-out;
+}
+.tx-root.tx-compact .tx-left.tx-sheet {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 41;
+  width: min(88vw, 380px);
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+  box-sizing: border-box;
+  border-top: 0;
+  border-right: 1px solid var(--sx-hair-strong);
+  background: linear-gradient(180deg, #0e0f11, #090a0c); background: linear-gradient(180deg, light-dark(#fcfcfd, #0e0f11), light-dark(#f3f4f8, #090a0c));
+  box-shadow: 12px 0 40px rgba(0, 0, 0, 0.55); box-shadow: 12px 0 40px light-dark(rgba(0, 0, 0, 0.193), rgba(0, 0, 0, 0.55));
+  animation: tx-sheet-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.tx-root.tx-compact .tx-sheet .tx-left-top { padding: 12px 12px 4px 16px; gap: 10px; }
+.tx-root.tx-compact .tx-sheet .tx-logo { height: 30px; }
+.tx-root.tx-compact .tx-sheet .tx-sim-chip { margin-left: auto; }
+.tx-root.tx-compact .tx-sheet-close {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  margin-left: 6px;
+  border: 1px solid var(--sx-hair);
+  border-radius: 10px;
+  background: transparent;
+  color: #cbd5e1; color: light-dark(#292e3b, #cbd5e1);
+  cursor: pointer;
+}
+.tx-root.tx-compact .tx-sheet .tx-dock {
+  flex-direction: row;
+  padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+}
+.tx-root.tx-compact .tx-sheet .tx-dock .tx-dock-nav { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.tx-root.tx-compact .tx-sheet .tx-dock .tx-dock-button { min-height: 50px; font-size: 11px; }
+
+@keyframes tx-sheet-in { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+@keyframes tx-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .tx-root.tx-compact .tx-left.tx-sheet,
+  .tx-root.tx-compact .tx-sheet-backdrop { animation: none; }
+}
+
+/* ── Ferramentas do mapa (canto superior direito), mais pequenas ── */
+.tx-root.tx-compact .tx-map-top {
+  top: 10px;
+  right: 10px;
+  bottom: auto;
+  left: auto;
+  align-items: flex-end;
+  gap: 6px;
+  max-width: calc(100% - 70px);
+}
+.tx-root.tx-compact .tx-map-status { display: none; }    /* nome e hora: o telemóvel já mostra a hora */
+.tx-root.tx-compact .tx-map-tools { gap: 5px; flex-wrap: nowrap; }
+.tx-root.tx-compact .tx-map-tool {
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  min-height: 34px;
+  border-radius: 9px;
+}
+.tx-root.tx-compact .tx-map-tool svg { width: 16px; height: 16px; }
+.tx-root.tx-compact .cc-segmented { border-radius: 9px; }
+.tx-root.tx-compact .cc-segmented button {
+  min-width: 34px;
+  min-height: 32px;
+  padding: 4px 8px;
+  font-size: 11px;
+}
+
+/* ── Estado da localização: discreto, por baixo do botão de menu ── */
+.tx-root.tx-compact .tx-map-card {
+  top: 84px;                       /* abaixo do botão de menu e do modo */
+  left: 10px;
+  right: auto;
+  bottom: auto;
+  max-width: min(300px, calc(100% - 20px));
+  max-height: none;
+  padding: 7px 11px;
+  border-radius: 10px;
+}
+.tx-root.tx-compact .tx-map-card .cc-location-text strong { font-size: 12.5px; }
+.tx-root.tx-compact .tx-map-card .cc-location-text span { font-size: 11px; }
+
+.tx-root.tx-compact .cc-map-recenter {
+  /* Por baixo do chip do modo (que fica logo abaixo das ferramentas): os dois não se sobrepõem. */
+  top: 86px;
+  right: 10px;
+  bottom: auto;
+  left: auto;
+  transform: none;
+  min-height: 32px;
+  font-size: 11.5px;
+}
+
+/* ── Aproximar, afastar e orientação: margem direita, ao meio (longe dos botões de segurança) ── */
+html body .tx-root.tx-compact .tx-map .maplibregl-ctrl-bottom-right,
+html body .tx-root.tx-compact .tx-map .leaflet-bottom.leaflet-right {
+  top: 50%;
+  bottom: auto;
+  transform: translateY(-50%);
+}
+/* Mais estreitos: 30 px de largura (eram os 44 px dos ecrãs táteis). */
+html body .tx-root.tx-compact .tx-map .maplibregl-ctrl-group { margin-right: 8px; border-radius: 9px; }
+html body .tx-root.tx-compact .tx-map .maplibregl-ctrl-group button {
+  width: 30px;
+  height: 30px;
+  min-width: 30px;
+  min-height: 30px;
+}
+html body .tx-root.tx-compact .tx-map .leaflet-control-zoom a {
+  width: 30px;
+  height: 30px;
+  line-height: 30px;
+}
+
+/* ── Botões de segurança: ao centro, em baixo, sem painel à volta.
+      Relatório por cima; SOS e Declarar roubo lado a lado (o modo está por baixo das ferramentas). ── */
+.tx-root.tx-compact .tx-compact-security {
+  position: absolute;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
+  z-index: 20;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 24px);
+}
+.tx-root.tx-compact .tx-compact-security .tx-security {
+  grid-template-columns: auto auto;
+  justify-content: center;
+  justify-items: center;
+  gap: 6px 14px;
+  width: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.tx-root.tx-compact .tx-compact-security .tx-round-report { grid-column: 1 / -1; justify-self: center; }
+.tx-root.tx-compact .tx-compact-security .tx-round {
+  --round-size: 58px;
+  padding: 3px;
+  border-width: 1.5px;
+}
+.tx-root.tx-compact .tx-compact-security .tx-round-icon { display: none; }
+.tx-root.tx-compact .tx-compact-security .tx-round-text { font-size: 9.5px; line-height: 1.05; }
+.tx-root.tx-compact .tx-compact-security .tx-round-sos-text { font-size: 17px; }
+.tx-root.tx-compact .tx-compact-security .tx-theft-alert,
+.tx-root.tx-compact .tx-compact-security .tx-theft-unknown {
+  max-width: 260px;
+  justify-self: center;
+  padding: 4px 8px;
+  border-radius: 8px;
+  font-size: 10.5px;
+}
+.tx-root.tx-compact .tx-compact-security .tx-theft-unknown { background: var(--sx-glass-strong); }
+
+/* ── Modo: canto superior direito, por baixo das ferramentas do mapa ── */
+.tx-root.tx-compact .tx-mode-chip-map {
+  max-width: 190px;
+  padding: 4px 10px;
+  font-size: 11px;
+}
+
+/* ── Assistente IA: translúcido, no canto inferior esquerdo ── */
+html body .tx-root.tx-compact .sx-ai-fab {
+  left: calc(env(safe-area-inset-left, 0px) + 12px);
+  right: auto;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
+  min-width: 46px;
+  min-height: 46px;
+  padding: 0 14px;
+  border-color: rgba(147, 197, 253, 0.42); border-color: light-dark(rgba(30, 107, 255, 0.42), rgba(147, 197, 253, 0.42));
+  background: rgba(30, 107, 255, 0.16);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: none;
+  color: #dbeafe; color: light-dark(#1557e0, #dbeafe);
+}
+html body .tx-root.tx-compact .sx-ai-panel {
+  left: calc(env(safe-area-inset-left, 0px) + 10px);
+  right: calc(env(safe-area-inset-right, 0px) + 10px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 10px);
+  width: auto;
+  height: min(520px, calc(100dvh - 20px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)));
+}
+
+/* ── Horizontal (ecrã baixo): tudo um pouco mais compacto, para ver o mapa ── */
+@media (max-height: 540px) {
+  .tx-root.tx-compact .tx-compact-security .tx-security { gap: 4px 10px; }
+  .tx-root.tx-compact .tx-compact-security .tx-round { --round-size: 48px; }
+  .tx-root.tx-compact .tx-compact-security .tx-round-text { font-size: 8.5px; }
+  .tx-root.tx-compact .tx-compact-security .tx-round-sos-text { font-size: 15px; }
+  .tx-root.tx-compact .tx-compact-security { bottom: calc(env(safe-area-inset-bottom, 0px) + 8px); }
+  .tx-root.tx-compact .tx-map-card { top: 10px; left: 60px; max-width: min(260px, calc(100% - 300px)); }
+  .tx-root.tx-compact .tx-sheet .tx-stage { min-height: 150px; }
+  /* Ecrã baixo: o zoom fica abaixo das ferramentas e do modo, longe dos botões de segurança. */
+  html body .tx-root.tx-compact .tx-map .maplibregl-ctrl-bottom-right,
+  html body .tx-root.tx-compact .tx-map .leaflet-bottom.leaflet-right { top: 82px; transform: none; }   /* abaixo das ferramentas e do modo */
+}
+
+/* Cartão da Documentação: só o estado e a data; o cartão inteiro abre a comparação do documento. */
+.tx-info-block.tx-info-doc {
+  display: block;
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.tx-info-block.tx-info-doc:hover { border-color: rgba(91, 157, 255, 0.55); border-color: light-dark(rgba(30, 107, 255, 0.55), rgba(91, 157, 255, 0.55)); }
+.tx-info-block.tx-info-doc:focus-visible { outline: 2px solid #5b9dff; outline: 2px solid light-dark(#1e6bff, #5b9dff); outline-offset: 2px; }
+
+/* Botão Voltar dos painéis (Veículos, Eventos, Histórico) abertos a partir do menu no telemóvel. */
+.tx-drawer-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 36px;
+  padding: 0 10px 0 4px;
+  border: 1px solid var(--sx-hair);
+  border-radius: 10px;
+  background: transparent;
+  color: #cbd5e1; color: light-dark(#292e3b, #cbd5e1);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tx-drawer-back:hover { border-color: rgba(91, 157, 255, 0.55); border-color: light-dark(rgba(30, 107, 255, 0.55), rgba(91, 157, 255, 0.55)); color: #ffffff; color: light-dark(#0a0c0f, #ffffff); }
+.tx-drawer-back + h2 { flex: 1; min-width: 0; }
+
+/* ── RouteGuard: origem, destino e comparação de percursos ── */
+.rg-panel { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.rg-point { display: flex; flex-direction: column; gap: 6px; min-width: 0; margin: 0; }
+.rg-point-label { font-size: 12px; color: var(--sx-muted); }
+.rg-origin-choice { display: flex; width: 100%; }
+.rg-origin-choice button { flex: 1; font-family: inherit; font-size: 13px; }
+.rg-origin-choice button:disabled { opacity: 0.5; cursor: not-allowed; }
+/* Caixa de pesquisa com lupa ("Para onde?") */
+.rg-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 46px;
+  padding: 0 6px 0 12px;
+  border: 1px solid var(--sx-hair-strong);
+  border-radius: 12px;
+  background: rgba(10, 11, 13, 0.75); background: light-dark(rgba(245, 246, 249, 0.75), rgba(10, 11, 13, 0.75));
+  color: var(--sx-faint);
+}
+.rg-search:focus-within { border-color: #5b9dff; border-color: light-dark(#1e6bff, #5b9dff); box-shadow: 0 0 0 3px rgba(30, 107, 255, 0.22); box-shadow: 0 0 0 3px light-dark(rgba(30, 107, 255, 0.132), rgba(30, 107, 255, 0.22)); }
+.rg-search input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 15px;
+  color: #e8eaf2; color: light-dark(#181b22, #e8eaf2);
+}
+.rg-search input:focus { outline: none; }
+.rg-search input::placeholder { color: var(--sx-faint); }
+.rg-search-go {
+  min-width: 44px;
+  min-height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--sx-hair-strong);
+  border-radius: 8px;
+  background: rgba(148, 190, 255, 0.06); background: light-dark(rgba(30, 107, 255, 0.06), rgba(148, 190, 255, 0.06));
+  font: inherit;
+  font-size: 13px;
+  color: #e8eaf2; color: light-dark(#181b22, #e8eaf2);
+  cursor: pointer;
+}
+.rg-search-go:hover:not(:disabled) { border-color: #5b9dff; border-color: light-dark(#1e6bff, #5b9dff); }
+.rg-search-go:disabled { opacity: 0.55; cursor: not-allowed; }
+.rg-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Atalhos: Casa, Trabalho, locais guardados e + Novo */
+.rg-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.rg-chip-wrap { position: relative; display: inline-flex; }
+.rg-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  max-width: 180px;
+  padding: 0 12px;
+  border: 1px solid var(--sx-hair-strong);
+  border-radius: 10px;
+  background: rgba(148, 190, 255, 0.06); background: light-dark(rgba(30, 107, 255, 0.06), rgba(148, 190, 255, 0.06));
+  font: inherit;
+  font-size: 13px;
+  color: #e8eaf2; color: light-dark(#181b22, #e8eaf2);
+  cursor: pointer;
+}
+.rg-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rg-chip svg { flex: none; color: #bae6fd; color: light-dark(#0369a1, #bae6fd); }
+.rg-chip:hover:not(:disabled) { border-color: #5b9dff; border-color: light-dark(#1e6bff, #5b9dff); }
+.rg-chip:disabled { opacity: 0.55; cursor: not-allowed; }
+.rg-chip-new { color: #93c5fd; color: light-dark(#1557e0, #93c5fd); }
+.rg-chip-new svg { color: #93c5fd; color: light-dark(#1557e0, #93c5fd); }
+.rg-chip-remove {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 24px;
+  height: 24px;
+  border: 1px solid rgba(248, 113, 113, 0.6); border: 1px solid light-dark(rgba(220, 38, 38, 0.6), rgba(248, 113, 113, 0.6));
+  border-radius: 50%;
+  background: #1a0b10; background: light-dark(#ffffff, #1a0b10);
+  font-size: 14px;
+  line-height: 1;
+  color: #fca5a5; color: light-dark(#b91c1c, #fca5a5);
+  cursor: pointer;
+}
+.rg-link {
+  min-height: 36px;
+  padding: 0 6px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 12px;
+  color: #93c5fd; color: light-dark(#1557e0, #93c5fd);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.rg-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--sx-hair);
+  border-radius: 12px;
+  background: rgba(30, 107, 255, 0.06);
+}
+.rg-editor header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.rg-editor header strong { font-size: 14px; font-weight: 600; color: #ffffff; color: light-dark(#0a0c0f, #ffffff); }
+.rg-input {
+  min-height: 42px;
+  padding: 9px 11px;
+  border: 1px solid var(--sx-hair-strong);
+  border-radius: 8px;
+  background: rgba(10, 11, 13, 0.7); background: light-dark(rgba(245, 246, 249, 0.7), rgba(10, 11, 13, 0.7));
+  font: inherit;
+  font-size: 14px;
+  color: #e8eaf2; color: light-dark(#181b22, #e8eaf2);
+}
+.rg-input:focus { outline: none; border-color: #5b9dff; border-color: light-dark(#1e6bff, #5b9dff); box-shadow: 0 0 0 3px rgba(30, 107, 255, 0.22); box-shadow: 0 0 0 3px light-dark(rgba(30, 107, 255, 0.132), rgba(30, 107, 255, 0.22)); }
+.rg-result-note { font-size: 11px; color: #fcd34d; color: light-dark(#b45309, #fcd34d); }
+.rg-error { margin: 0; font-size: 12px; color: #fca5a5; color: light-dark(#b91c1c, #fca5a5); }
+.rg-results, .rg-routes, .rg-notes { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.rg-results button, .rg-route {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--sx-hair);
+  border-radius: 10px;
+  background: rgba(148, 190, 255, 0.04); background: light-dark(rgba(30, 107, 255, 0.04), rgba(148, 190, 255, 0.04));
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--sx-muted);
+  text-align: left;
+  cursor: pointer;
+}
+.rg-results button:hover, .rg-route:hover { border-color: rgba(91, 157, 255, 0.55); border-color: light-dark(rgba(30, 107, 255, 0.55), rgba(91, 157, 255, 0.55)); }
+.rg-results strong, .rg-route strong { font-size: 13px; font-weight: 600; color: #ffffff; color: light-dark(#0a0c0f, #ffffff); }
+.rg-point-chosen {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--sx-hair);
+  border-radius: 10px;
+  background: rgba(30, 107, 255, 0.08);
+}
+.rg-point-chosen > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 12px; color: var(--sx-muted); }
+.rg-point-chosen strong { font-size: 13px; font-weight: 600; color: #ffffff; color: light-dark(#0a0c0f, #ffffff); overflow-wrap: anywhere; }
+.rg-check { display: flex; align-items: center; gap: 10px; min-height: 40px; font-size: 13px; color: #e8eaf2; color: light-dark(#181b22, #e8eaf2); cursor: pointer; }
+.rg-check input { width: 18px; height: 18px; accent-color: #1e6bff; }
+.rg-result { display: flex; flex-direction: column; gap: 12px; }
+.rg-route[aria-pressed="true"] { border-color: #38bdf8; border-color: light-dark(#0284c7, #38bdf8); background: rgba(56, 189, 248, 0.1); }
+.rg-route-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.rg-tag { padding: 1px 8px; border: 1px solid rgba(56, 189, 248, 0.5); border: 1px solid light-dark(rgba(2, 132, 199, 0.5), rgba(56, 189, 248, 0.5)); border-radius: 999px; font-size: 11px; color: #bae6fd; color: light-dark(#0369a1, #bae6fd); }
+.rg-diff { margin-left: auto; font-family: var(--sx-mono); font-size: 11px; color: var(--sx-faint); }
+.rg-route-main { font-family: var(--sx-mono); font-size: 14px; color: #e8eaf2; color: light-dark(#181b22, #e8eaf2); }
+.rg-route-meta { font-size: 12px; color: var(--sx-muted); }
+.rg-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.rg-steps { border-top: 1px solid var(--sx-hair); padding-top: 10px; }
+.rg-steps summary { min-height: 36px; font-size: 13px; color: #e8eaf2; color: light-dark(#181b22, #e8eaf2); cursor: pointer; }
+.rg-steps ol { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 0; padding-left: 20px; font-size: 13px; line-height: 1.45; color: var(--sx-muted); }
+.rg-steps li span { display: block; }
+.rg-step-distance { font-family: var(--sx-mono); font-size: 11px; color: var(--sx-faint); }
+.rg-notes li { font-size: 12px; line-height: 1.45; color: var(--sx-muted); }
+.rg-attribution { margin: 0; font-size: 11px; color: var(--sx-faint); }
+
+/* Resumo do percurso no cartão do mapa */
+.rg-map-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--sx-hair);
+  font-size: 12px;
+  color: var(--sx-muted);
+}
+.rg-map-info strong { font-weight: 600; color: #ffffff; color: light-dark(#0a0c0f, #ffffff); }
+.rg-map-info-vehicle { color: #bae6fd; color: light-dark(#0369a1, #bae6fd); }
+.rg-map-info-actions { display: flex; gap: 6px; }
+
+/* ── Circuito sem papel: confirmar a instalação e documentos ── */
+.dc-banner-slot {
+  position: absolute;
+  top: 72px;
+  left: 50%;
+  z-index: 25;
+  width: min(560px, calc(100% - 24px));
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+/* Telemóvel: em cima está o cartão do estado; o aviso fica em baixo, logo acima dos botões de segurança. */
+/* O contentor deixa passar os toques para o mapa; o aviso e o diálogo (que vive aqui dentro) recebem-nos. */
+.dc-banner-slot dialog { pointer-events: auto; }
+.tx-root.tx-compact .dc-banner-slot { top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 150px); }
+.dc-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid rgba(56, 189, 248, 0.45); border: 1px solid light-dark(rgba(2, 132, 199, 0.45), rgba(56, 189, 248, 0.45));
+  border-radius: 12px;
+  background: var(--sx-glass-strong);
+  pointer-events: auto;
+}
+.dc-banner > svg { flex: none; color: #7dd3fc; color: light-dark(#0369a1, #7dd3fc); }
+.dc-banner p { flex: 1; min-width: 0; margin: 0; font-size: 13px; line-height: 1.45; color: #e8eaf2; color: light-dark(#181b22, #e8eaf2); }
+.dc-banner p strong { font-weight: 600; color: #ffffff; color: light-dark(#0a0c0f, #ffffff); }
+.dc-banner .cc-primary-button, .dc-banner .cc-button { flex: none; }
+.dc-banner-ok { border-color: rgba(74, 222, 128, 0.45); border-color: light-dark(rgba(22, 163, 74, 0.45), rgba(74, 222, 128, 0.45)); }
+.dc-banner-ok > svg { color: #4ade80; color: light-dark(#15803d, #4ade80); }
+.dc-facts { display: grid; gap: 6px; margin: 0 0 4px; }
+.dc-facts > div { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 8px; font-size: 13px; }
+.dc-facts dt { color: var(--sx-faint); }
+.dc-facts dd { margin: 0; min-width: 0; color: #e8eaf2; color: light-dark(#181b22, #e8eaf2); overflow-wrap: anywhere; }
+.dc-mono { font-family: var(--sx-mono); }
+.dc-panel { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.dc-list { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.dc-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--sx-hair);
+  border-radius: 10px;
+  background: rgba(148, 190, 255, 0.04); background: light-dark(rgba(30, 107, 255, 0.04), rgba(148, 190, 255, 0.04));
+}
+.dc-item-icon { grid-row: span 2; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: rgba(56, 189, 248, 0.1); color: #7dd3fc; color: light-dark(#0369a1, #7dd3fc); }
+.dc-item-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 12px; color: var(--sx-muted); }
+.dc-item-main strong { font-size: 13.5px; font-weight: 600; color: #ffffff; color: light-dark(#0a0c0f, #ffffff); }
+.dc-item-meta { overflow-wrap: anywhere; }
+.dc-item-actions { display: flex; gap: 6px; }
+.dc-link { display: inline-flex; align-items: center; text-decoration: none; }
+@media (max-width: 560px) {
+  .dc-banner { flex-wrap: wrap; }
+  .dc-facts > div { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}
+/* F6.2: fotografia do técnico no aviso e na confirmação */
+.dc-tech-photo { flex: none; width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 1px solid rgba(255, 255, 255, 0.25); border: 1px solid light-dark(rgba(16, 24, 40, 0.275), rgba(255, 255, 255, 0.25)); }
+.dc-tech-photo-lg { width: 44px; height: 44px; }
+.dc-tech { display: flex; align-items: center; gap: 10px; }
+
+/* Menu mais curto: "Ocultar 3D" e "Sair" saem da grelha e ficam pequenos no topo do painel. */
+.tx-left-actions { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+.tx-head-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 4px 9px;
+  border: 1px solid var(--sx-hair);
+  border-radius: 9px;
+  background: transparent;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--sx-muted);
+  cursor: pointer;
+}
+.tx-head-button:hover { background: rgba(148, 190, 255, 0.08); background: light-dark(rgba(30, 107, 255, 0.08), rgba(148, 190, 255, 0.08)); color: #ffffff; color: light-dark(#0a0c0f, #ffffff); }
+.tx-head-button[aria-pressed="true"] { color: #ffffff; color: light-dark(#0a0c0f, #ffffff); border-color: rgba(30, 107, 255, 0.6); }
+.tx-head-logout:hover { color: #fecaca; color: light-dark(#b91c1c, #fecaca); border-color: rgba(248, 113, 113, 0.5); border-color: light-dark(rgba(220, 38, 38, 0.5), rgba(248, 113, 113, 0.5)); }
+.tx-root.tx-compact .tx-sheet .tx-sim-chip + .tx-left-actions { margin-left: 0; }
+.tx-root.tx-compact .tx-sheet-close { margin-left: 0; }
+
+/* Histórico: Eventos e Percursos no mesmo painel. */
+.tx-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin: 0 0 12px;
+  padding: 3px;
+  border: 1px solid var(--sx-hair);
+  border-radius: 10px;
+}
+.tx-tab {
+  min-height: 36px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sx-muted);
+  cursor: pointer;
+}
+.tx-tab[aria-selected="true"] { background: rgba(30, 107, 255, 0.25); color: #ffffff; color: light-dark(#0a0c0f, #ffffff); }
+.tx-tab:focus-visible, .tx-head-button:focus-visible, .dc-banner-dismiss:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
+
+/* Documentos: editar os dados do veículo passou para aqui. */
+.tx-edit-vehicle { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 12px; }
+
+/* Aviso da anuidade: "lembrar mais tarde" é um × discreto no canto. */
+.dc-banner.dc-banner-sub { position: relative; padding-right: 40px; }
+.dc-banner-dismiss {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--sx-muted);
+  cursor: pointer;
+}
+.dc-banner-dismiss:hover { background: rgba(148, 190, 255, 0.1); background: light-dark(rgba(30, 107, 255, 0.1), rgba(148, 190, 255, 0.1)); color: #ffffff; color: light-dark(#0a0c0f, #ffffff); }
+
+/* Fase B: anomalia física no dispositivo (âmbar: precisa de atenção, mas não é um alarme). */
+.dc-banner-anomaly { border-color: rgba(251, 191, 36, 0.55); border-color: light-dark(rgba(217, 119, 6, 0.55), rgba(251, 191, 36, 0.55)); }
+.dc-banner-anomaly > svg { color: #fbbf24; color: light-dark(#b45309, #fbbf24); }
+/* Texto em toda a largura; o botão fica por baixo, à direita (no telemóvel o texto não fica espremido). */
+.dc-banner-anomaly { flex-wrap: wrap; }
+.dc-banner-anomaly p { flex: 1 1 220px; }
+.dc-banner-anomaly .cc-primary-button { margin-left: auto; }
+.dc-visit-notes {
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid var(--sx-hair-strong);
+  border-radius: 8px;
+  background: rgba(10, 11, 13, 0.7); background: light-dark(rgba(245, 246, 249, 0.7), rgba(10, 11, 13, 0.7));
+  font-family: inherit;
+  font-size: 14px;
+  color: #e8eaf2; color: light-dark(#181b22, #e8eaf2);
+  resize: vertical;
+}
+.dc-visit-notes:focus { outline: none; border-color: #5b9dff; border-color: light-dark(#1e6bff, #5b9dff); box-shadow: 0 0 0 3px rgba(30, 107, 255, 0.22); box-shadow: 0 0 0 3px light-dark(rgba(30, 107, 255, 0.132), rgba(30, 107, 255, 0.22)); }
+
+/* ═══════════════════════ Fase 1 do movimento (15 dez. 2026) ═══════════════════════
+   Telemóvel: o mapa é o ecrã; o veículo espreita numa barra em baixo e abre numa folha que sobe de baixo.
+   Computador: SOS e Declarar roubo passam para o mapa, como no telemóvel. Vem no fim: substitui as regras antigas. */
+
+/* ── Computador: SOS e roubo ao centro, em baixo, sobre o mapa (a área do mapa é a 2.ª coluna da grelha;
+      um elemento absoluto colocado nessa coluna fica centrado no mapa, não no ecrã inteiro) ── */
+.tx-root:not(.tx-compact):not(.tx-root-expanded) .tx-floating-security {
+  grid-column: 2;
+  grid-row: 1;
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+}
+
+/* ── Telemóvel: barra do veículo em baixo (espreitar) ── */
+.tx-root.tx-compact { --tx-peek-h: 64px; }
+.tx-root.tx-compact .tx-peek {
+  position: absolute;
+  left: max(10px, env(safe-area-inset-left, 0px));
+  right: max(10px, env(safe-area-inset-right, 0px));
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 10px);
+  z-index: 22;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 12px;
+  height: var(--tx-peek-h);
+  padding: 10px 16px 8px;
+  box-sizing: border-box;
+  border: 1px solid var(--sx-hair-strong);
+  border-radius: 18px;
+  background: var(--sx-glass-strong);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); box-shadow: 0 10px 30px light-dark(rgba(0, 0, 0, 0.158), rgba(0, 0, 0, 0.45));
+  font: inherit;
+  color: #e8eaf2; color: light-dark(#181b22, #e8eaf2);
+  text-align: left;
+  cursor: pointer;
+  animation: sx-peek-in var(--sx-dur-panel) var(--sx-ease-out);
+}
+.tx-root.tx-compact .tx-peek:active { transform: scale(0.985); }
+/* A pega diz, sem palavras, que isto se puxa para cima. */
+.tx-root.tx-compact .tx-peek-grab {
+  position: absolute;
+  top: 5px;
+  left: 50%;
+  width: 36px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(232, 234, 242, 0.28); background: light-dark(rgba(16, 24, 40, 0.252), rgba(232, 234, 242, 0.28));
+  transform: translateX(-50%);
+}
+.tx-root.tx-compact .tx-peek-main { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.tx-root.tx-compact .tx-peek-main strong {
+  overflow: hidden;
+  font-size: 15px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.tx-root.tx-compact .tx-peek-main span { font-size: 12px; letter-spacing: 0.06em; color: var(--sx-faint, #9aa3b2); color: var(--sx-faint, light-dark(#4c556e, #9aa3b2)); }
+.tx-root.tx-compact .tx-peek-trust {
+  padding: 4px 10px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+@keyframes sx-peek-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+
+/* SOS e roubo ficam por cima da barra; o botão IA e os avisos também, para nada se sobrepor. */
+.tx-root.tx-compact:not(.tx-root-expanded) .tx-compact-security {
+  bottom: calc(env(safe-area-inset-bottom, 0px) + var(--tx-peek-h) + 22px);
+}
+.tx-root.tx-compact:not(.tx-root-expanded) .sx-ai-fab {
+  bottom: calc(env(safe-area-inset-bottom, 0px) + var(--tx-peek-h) + 22px);
+}
+body:has(.tx-root.tx-compact:not(.tx-root-expanded)) .sx-toaster {
+  bottom: calc(env(safe-area-inset-bottom, 0px) + var(--tx-peek-h, 64px) + 96px);
+}
+/* Sem o botão de menu no canto, o estado da localização sobe para o topo, ao lado das ferramentas do mapa
+   (sem as tapar: as ferramentas ocupam cerca de 165 px à direita). */
+.tx-root.tx-compact .tx-map-card { top: 10px; max-width: calc(100% - 175px); }
+/* Com o seletor de modo por baixo das ferramentas (mais largo do que elas), o estado da localização
+   desce para a linha seguinte, à esquerda, e o botão "Centrar" fica ao lado dele, à direita. */
+.tx-root.tx-compact .tx-map-card { top: 92px; }
+.tx-root.tx-compact .cc-map-recenter { top: 92px; }
+
+/* ── Telemóvel: folha do veículo, sobe de baixo e fecha para baixo ── */
+.tx-root.tx-compact .tx-left.tx-sheet {
+  top: auto;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: calc(100% - env(safe-area-inset-top, 0px) - 28px);
+  padding-top: 0;
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+  border: 1px solid var(--sx-hair-strong);
+  border-bottom: 0;
+  border-radius: 22px 22px 0 0;
+  box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.55); box-shadow: 0 -12px 40px light-dark(rgba(0, 0, 0, 0.193), rgba(0, 0, 0, 0.55));
+  transition: transform var(--sx-dur-panel) var(--sx-ease-out);
+  animation: sx-sheet-up var(--sx-dur-panel) var(--sx-ease-out);
+}
+.tx-root.tx-compact .tx-left.tx-sheet.is-closing {
+  animation: sx-sheet-down var(--sx-dur-exit) var(--sx-ease-in) forwards;
+}
+.tx-root.tx-compact .tx-sheet-backdrop.is-closing { animation: sx-fade-out var(--sx-dur-exit) var(--sx-ease-in) forwards; }
+.tx-root.tx-compact .tx-sheet-grab {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  height: 22px;
+  touch-action: none;
+  cursor: grab;
+}
+.tx-root.tx-compact .tx-sheet-grab span {
+  width: 40px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(232, 234, 242, 0.3); background: light-dark(rgba(16, 24, 40, 0.27), rgba(232, 234, 242, 0.3));
+}
+.tx-root.tx-compact .tx-sheet .tx-left-top { padding-top: 2px; }
+@keyframes sx-sheet-up { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes sx-sheet-down { from { transform: none; } to { transform: translateY(100%); } }
+@keyframes sx-fade-out { from { opacity: 1; } to { opacity: 0; } }
+
+/* Gavetas no telemóvel ocupam o ecrã: sobem um pouco em vez de virem da esquerda. */
+.tx-root.tx-compact .tx-drawer { animation-name: sx-rise-in; }
+
+/* ── Seletor de modo: três opções sempre à vista, uma engatada (como P R N D) ──
+   O marcador desliza para a opção ativa e toma a cor do modo; tracejado enquanto o dispositivo não confirmar. */
+.tx-mode-seg-wrap { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; max-width: none; }
+.tx-mode-seg {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 3px;
+  border: 1px solid var(--sx-hair-strong);
+  border-radius: 999px;
+  background: var(--sx-glass-strong);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35); box-shadow: 0 4px 16px light-dark(rgba(0, 0, 0, 0.122), rgba(0, 0, 0, 0.35));
+}
+.tx-mode-seg-thumb {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc((100% - 6px) / 3);
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  transform: translateX(calc(var(--seg-index, 0) * 100%));
+  transition: transform var(--sx-dur-panel) var(--sx-ease-out), background-color 400ms var(--sx-ease-out),
+    color 400ms var(--sx-ease-out), opacity var(--sx-dur-small) var(--sx-ease-out);
+}
+.tx-mode-seg[data-ready="false"] .tx-mode-seg-thumb { opacity: 0; }
+.tx-mode-seg.tx-mode-pending .tx-mode-seg-thumb { border-style: dashed; }
+/* As cores de cada modo vêm das regras .tx-mode-ok/-workshop/-info/-warning; aqui só passam para o marcador. */
+.tx-mode-seg.tx-mode-ok,
+.tx-mode-seg.tx-mode-workshop,
+.tx-mode-seg.tx-mode-info,
+.tx-mode-seg.tx-mode-warning { border-color: var(--sx-hair-strong); background: var(--sx-glass-strong); }
+.tx-mode-seg.tx-mode-ok .tx-mode-seg-thumb { color: #22c55e; color: light-dark(#15803d, #22c55e); background: rgba(21, 128, 61, 0.35); }
+.tx-mode-seg.tx-mode-workshop .tx-mode-seg-thumb { color: #f59e0b; color: light-dark(#b45309, #f59e0b); background: rgba(146, 64, 14, 0.35); }
+.tx-mode-seg.tx-mode-info .tx-mode-seg-thumb { color: #93c5fd; color: light-dark(#1557e0, #93c5fd); background: rgba(30, 64, 175, 0.35); }
+.tx-mode-seg.tx-mode-warning .tx-mode-seg-thumb { color: #fcd34d; color: light-dark(#b45309, #fcd34d); background: rgba(161, 98, 7, 0.4); }
+.tx-mode-seg-option {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  padding: 5px 11px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: rgba(226, 232, 240, 0.62); color: light-dark(rgba(27, 30, 38, 0.713), rgba(226, 232, 240, 0.62));
+  cursor: pointer;
+  transition: color var(--sx-dur-small) var(--sx-ease-out), transform var(--sx-dur-tap) var(--sx-ease-out);
+}
+.tx-mode-seg-option[aria-pressed="true"] { color: #ffffff; color: light-dark(#0a0c0f, #ffffff); }
+.tx-mode-seg-option:hover { color: #e8eaf2; color: light-dark(#181b22, #e8eaf2); }
+.tx-mode-seg-option:active { transform: scale(0.96); }
+.tx-mode-seg-option:focus-visible { outline: 2px solid #5b9dff; outline: 2px solid light-dark(#1e6bff, #5b9dff); outline-offset: 1px; }
+.tx-mode-seg-note {
+  max-width: 260px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--sx-glass-strong);
+  font-size: 11px;
+  color: #cbd5e1; color: light-dark(#292e3b, #cbd5e1);
+  text-align: right;
+}
+.tx-root.tx-compact .tx-mode-seg-option { padding: 4px 8px; font-size: 11px; }
+.tx-root .tx-mode-seg-wrap.tx-mode-chip-map { max-width: none; padding: 0; border: 0; background: none; }
+
+/* ── Etiquetas ligadas ao carro 3D (fase 2) ──
+   Linhas finas da etiqueta até à parte do carro a que diz respeito; acompanham o carro quando roda.
+   Sem 3D (imagem estática), fica o traço curto de sempre. */
+.tx-leaders {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 400ms var(--sx-ease-out);
+}
+.tx-leaders[data-on] { opacity: 1; }
+.tx-stage:has(.tx-leaders[data-on]) .tx-callout::after { display: none; }
+.tx-leaders path {
+  fill: none;
+  stroke: rgba(232, 234, 242, 0.42); stroke: light-dark(rgba(24, 27, 34, 0.483), rgba(232, 234, 242, 0.42));
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  transition: stroke 400ms var(--sx-ease-out);
+}
+.tx-leaders circle {
+  fill: #e8eaf2; fill: light-dark(#181b22, #e8eaf2);
+  stroke: rgba(9, 10, 12, 0.85); stroke: light-dark(rgba(243, 244, 248, 0.85), rgba(9, 10, 12, 0.85));
+  stroke-width: 2;
+  paint-order: stroke;
+}
+.tx-leaders .security-warn { stroke: rgba(252, 211, 77, 0.6); stroke: light-dark(rgba(180, 83, 9, 0.6), rgba(252, 211, 77, 0.6)); }
+.tx-leaders .security-alert,
+.tx-leaders .security-critical { stroke: rgba(252, 165, 165, 0.65); stroke: light-dark(rgba(185, 28, 28, 0.65), rgba(252, 165, 165, 0.65)); }
+.tx-leaders circle.security-warn { fill: #fcd34d; fill: light-dark(#b45309, #fcd34d); stroke: rgba(9, 10, 12, 0.85); stroke: light-dark(rgba(243, 244, 248, 0.85), rgba(9, 10, 12, 0.85)); }
+.tx-leaders circle.security-alert,
+.tx-leaders circle.security-critical { fill: #fca5a5; fill: light-dark(#b91c1c, #fca5a5); stroke: rgba(9, 10, 12, 0.85); stroke: light-dark(rgba(243, 244, 248, 0.85), rgba(9, 10, 12, 0.85)); }
+
+/* ── Cadeado do imobilizador na base do carro ── */
+.tx-startlock {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: -6px 0 6px;
+  padding: 4px 10px 4px 8px;
+  border: 1px solid rgba(252, 211, 77, 0.55); border: 1px solid light-dark(rgba(217, 119, 6, 0.55), rgba(252, 211, 77, 0.55));
+  border-radius: 999px;
+  background: rgba(161, 98, 7, 0.22);
+  color: #fde68a; color: light-dark(#b45309, #fde68a);
+  font-size: 12px;
+  font-weight: 600;
+  animation: sx-rise-in var(--sx-dur-panel) var(--sx-ease-out) both;
+}
+.tx-startlock.security-alert { border-color: rgba(252, 165, 165, 0.6); border-color: light-dark(rgba(220, 38, 38, 0.6), rgba(252, 165, 165, 0.6)); background: rgba(127, 29, 29, 0.3); color: #fecaca; color: light-dark(#b91c1c, #fecaca); }
+.tx-startlock[data-state="LOCK_PENDING"],
+.tx-startlock[data-state="UNLOCK_PENDING"] { border-style: dashed; }
+.tx-startlock svg { flex: none; overflow: visible; }
+.tx-startlock svg rect { fill: currentColor; }
+.tx-startlock-shackle {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  transition: transform var(--sx-dur-panel) var(--sx-ease-out);
+}
+/* Desbloqueio pedido: a argola sobe e roda, como um cadeado a abrir. */
+.tx-startlock-shackle[data-open] { transform: translate(3px, -2px) rotate(18deg); transform-origin: 11.5px 8px; }
+
+/* ── Histórico como linha do tempo (fase 3) ──
+   Um carril vertical liga os pontos: azul para os percursos, contorno âmbar para as paragens.
+   Tocar num percurso desenha-o no mapa; o escolhido fica destacado. */
+.tx-history-list { position: relative; gap: 8px; padding-left: 18px; }
+.tx-history-list::before {
+  content: "";
+  position: absolute;
+  top: 14px;
+  bottom: 14px;
+  left: 5px;
+  width: 2px;
+  border-radius: 1px;
+  background: linear-gradient(to bottom, rgba(91, 157, 255, 0.55), rgba(91, 157, 255, 0.15)); background: linear-gradient(to bottom, light-dark(rgba(30, 107, 255, 0.55), rgba(91, 157, 255, 0.55)), light-dark(rgba(30, 107, 255, 0.15), rgba(91, 157, 255, 0.15)));
+}
+.tx-history-list > li { position: relative; }
+.tx-history-list > li::before {
+  content: "";
+  position: absolute;
+  top: 14px;
+  left: -17px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+.tx-history-list > li[data-kind="trip"]::before { background: #1e6bff; box-shadow: 0 0 0 3px rgba(30, 107, 255, 0.22); box-shadow: 0 0 0 3px light-dark(rgba(30, 107, 255, 0.132), rgba(30, 107, 255, 0.22)); }
+.tx-history-list > li[data-kind="stop"]::before { border: 2px solid #f59e0b; border: 2px solid light-dark(#d97706, #f59e0b); background: #090a0c; background: light-dark(#f3f4f8, #090a0c); }
+button.tx-history-trip {
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--sx-dur-small) var(--sx-ease-out), background-color var(--sx-dur-small) var(--sx-ease-out);
+}
+button.tx-history-trip:hover { border-color: rgba(91, 157, 255, 0.6); border-color: light-dark(rgba(30, 107, 255, 0.6), rgba(91, 157, 255, 0.6)); }
+button.tx-history-trip[aria-pressed="true"] { border-color: #5b9dff; border-color: light-dark(#1e6bff, #5b9dff); background: rgba(30, 107, 255, 0.2); }
+button.tx-history-trip:focus-visible { outline: 2px solid #5b9dff; outline: 2px solid light-dark(#1e6bff, #5b9dff); outline-offset: 2px; }
+
+/* ── Local de socorro no mapa: esquadra (azul) ou hospital (vermelho), com a distância ao carro ── */
+.cc-place-pin { display: flex; flex-direction: column; align-items: center; pointer-events: none; }
+.leaflet-div-icon.cc-place-pin { background: none; border: 0; width: auto !important; height: auto !important; transform-origin: bottom center; }
+.leaflet-div-icon.cc-place-pin > .cc-place-chip { transform: translate(-50%, calc(-100% - 10px)); }
+.leaflet-div-icon.cc-place-pin > .cc-place-stem { display: none; }
+.cc-place-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 220px;
+  padding: 6px 10px 6px 7px;
+  border: 1px solid var(--sx-place, #5b9dff); border: 1px solid var(--sx-place, light-dark(#1e6bff, #5b9dff));
+  border-radius: 12px;
+  background: rgba(16, 17, 19, 0.92); background: light-dark(rgba(255, 255, 255, 0.92), rgba(16, 17, 19, 0.92));
+  color: #e8eaf2; color: light-dark(#181b22, #e8eaf2);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5); box-shadow: 0 6px 18px light-dark(rgba(0, 0, 0, 0.175), rgba(0, 0, 0, 0.5));
+  animation: sx-rise-in var(--sx-dur-panel) var(--sx-ease-out) both;
+}
+.cc-place-chip svg { flex: none; width: 18px; height: 18px; padding: 4px; border-radius: 8px; background: var(--sx-place, #5b9dff); fill: #ffffff; fill: light-dark(#0a0c0f, #ffffff); }
+.cc-place-chip > span { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.cc-place-chip strong { font-size: 12px; font-weight: 600; white-space: nowrap; }
+.cc-place-chip small { font-size: 11px; color: #9aa3b5; color: light-dark(#4b546c, #9aa3b5); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cc-place-stem { width: 2px; height: 10px; background: var(--sx-place, #5b9dff); border-radius: 0 0 1px 1px; }
+.cc-place-police { --sx-place: #3b82f6; }
+.cc-place-hospital { --sx-place: #ef4444; }
+
+/* ── Cartão do percurso com um passo de cada vez ── */
+.rg-nav-step {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  margin: 4px 0 2px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(30, 107, 255, 0.14);
+}
+.rg-nav-arrow { width: 26px; height: 26px; fill: none; stroke: #ffffff; stroke: light-dark(#0a0c0f, #ffffff); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.rg-nav-text { display: flex; flex-direction: column; min-width: 0; animation: sx-rise-in var(--sx-dur-small) var(--sx-ease-out) both; }
+.rg-nav-text strong { font-size: 13px; line-height: 1.3; color: #ffffff; color: light-dark(#0a0c0f, #ffffff); }
+.rg-nav-text span { font-size: 11px; color: #9aa3b5; color: light-dark(#4b546c, #9aa3b5); }
+.rg-nav-stepper { display: flex; align-items: center; gap: 2px; font-size: 11px; color: #9aa3b5; color: light-dark(#4b546c, #9aa3b5); font-variant-numeric: tabular-nums; }
+.rg-nav-stepper button {
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06); background: light-dark(rgba(16, 24, 40, 0.054), rgba(255, 255, 255, 0.06));
+  color: #e8eaf2; color: light-dark(#181b22, #e8eaf2);
+  font: inherit;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+.rg-nav-stepper button:disabled { opacity: 0.35; cursor: default; }
+.rg-nav-stepper button:focus-visible { outline: 2px solid #5b9dff; outline: 2px solid light-dark(#1e6bff, #5b9dff); outline-offset: 1px; }
+
+/* Telemóvel: com um percurso escolhido, o Histórico desce para uma folha na metade de baixo,
+   para o percurso se ver no mapa por cima (como numa app de entregas). */
+.tx-root.tx-compact .tx-drawer:has(button.tx-history-trip[aria-pressed="true"]) {
+  top: auto;
+  height: 56%;
+  border-top: 1px solid var(--sx-hair-strong);
+  border-radius: 22px 22px 0 0;
+  box-shadow: 0 -12px 32px rgba(0, 0, 0, 0.5); box-shadow: 0 -12px 32px light-dark(rgba(0, 0, 0, 0.175), rgba(0, 0, 0, 0.5));
+  animation-name: sx-sheet-up;
+}
+
+/* Telemóvel: com um percurso, o cartão do mapa usa a largura toda (já está abaixo do seletor de modo),
+   para a instrução se ler numa ou duas linhas. */
+.tx-root.tx-compact .tx-map-card:has(.rg-nav) { right: 12px; max-width: none; }
+/* …e o "Centrar no veículo" desce para a direita, por cima dos botões de segurança. */
+.tx-root.tx-compact:has(.rg-nav) .cc-map-recenter {
+  top: auto;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + var(--tx-peek-h, 64px) + 96px);
+  right: 12px;
+}
+
+/* ── Veículos com mini-mapa da última posição (fase 4) ── */
+.cc-selector-item.vm-item {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  transition: border-color var(--sx-dur-small) var(--sx-ease-out), background-color var(--sx-dur-small) var(--sx-ease-out);
+}
+.vm-info { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.vm-map {
+  position: relative;
+  flex: none;
+  width: 96px;
+  height: 64px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #15171b; background: light-dark(#ffffff, #15171b);
+}
+.vm-map-empty { display: grid; place-items: center; font-size: 10px; color: var(--sx-faint); }
+.vm-tiles { position: absolute; top: 0; left: 0; width: 512px; height: 512px; }
+.vm-tiles img {
+  position: absolute;
+  width: 256px;
+  height: 256px;
+  max-width: none;
+  /* Mosaicos claros passados para o tema escuro da app. */
+  filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.85) saturate(0.6);
+}
+.vm-car {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  background: #1e6bff;
+  box-shadow: 0 0 0 4px rgba(30, 107, 255, 0.3); box-shadow: 0 0 0 4px light-dark(rgba(30, 107, 255, 0.18), rgba(30, 107, 255, 0.3));
+}
+.vm-attribution { margin: -4px 0 0; font-size: 10px; color: var(--sx-faint); text-align: right; }
+
+/* ── Opções: aparência (escuro | claro) ── */
+.op-panel { display: flex; flex-direction: column; gap: 18px; }
+.op-section { display: flex; flex-direction: column; gap: 10px; }
+.op-title { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--sx-faint); }
+.op-seg {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 3px;
+  border: 1px solid var(--sx-hair);
+  border-radius: 12px;
+  background: var(--sx-glass-strong);
+}
+/* O marcador desliza para a opção escolhida, como no seletor de modo. */
+.op-seg-thumb {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc((100% - 6px) / 2);
+  border-radius: 9px;
+  background: rgba(30, 107, 255, 0.18);
+  box-shadow: inset 0 0 0 1px rgba(30, 107, 255, 0.55);
+  transform: translateX(calc(var(--seg-index, 0) * 100%));
+  transition: transform 320ms var(--sx-ease-out);
+}
+.op-seg-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--sx-muted);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color var(--sx-dur-small) var(--sx-ease-out), transform var(--sx-dur-tap) var(--sx-ease-out);
+}
+.op-seg-option[aria-checked="true"] { color: var(--sx-text); }
+.op-seg-option:active { transform: scale(0.97); }
+.op-seg-option:focus-visible { outline: 2px solid var(--sx-cyan); outline-offset: 2px; }
+/* Amostra do fundo de cada tema: um círculo com a cor real, para se escolher pelo que se vê. */
+.op-swatch { width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(127, 140, 160, 0.6); }
+.op-swatch-dark { background: #090a0c; }
+.op-swatch-light { background: #f3f4f8; }
+/* Botão só com ícone no topo do painel (Opções): quadrado, da mesma altura dos outros. */
+.tx-head-button.tx-head-icon { justify-content: center; min-width: 32px; padding: 4px; }
+
+/* ── Alvos de toque (skill UI/UX Pro Max, prioridade 2 — crítica) ──
+   Com o dedo, cada controlo precisa de pelo menos 44 × 44 px (Apple: 44 pt; Android: 48 dp).
+   Os controlos pequenos sobre o mapa mantêm o desenho; só a área que aceita o toque cresce, invisível,
+   para não tapar mais mapa. Só em ecrãs de toque (pointer: coarse); com rato nada muda. */
+@media (pointer: coarse) {
+  .tx-mode-seg-option,
+  .tx-map-tool,
+  .cc-segmented > button,
+  .tx-head-button,
+  .tx-sheet-close,
+  .cc-dialog-close,
+  .tx-drawer-back,
+  .tx-info-action,
+  .tx-tab,
+  .rg-chip,
+  .cc-location-times > summary { position: relative; }
+  .tx-mode-seg-option::after,
+  .tx-map-tool::after,
+  .cc-segmented > button::after,
+  .tx-head-button::after,
+  .tx-sheet-close::after,
+  .cc-dialog-close::after,
+  .tx-drawer-back::after,
+  .tx-info-action::after,
+  .tx-tab::after,
+  .rg-chip::after,
+  .cc-location-times > summary::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
+  /* Botões de texto das gavetas e diálogos: 44 px visíveis (antes 40). */
+  .cc-button,
+  .cc-primary-button,
+  .cc-theft-button { min-height: 44px; }
+}
+
+/* ── Texto mínimo (prioridade 6) ──
+   "Declarar roubo" é uma das funções principais: no telemóvel o rótulo tinha 9,5 px.
+   O círculo cresce um pouco (58 → 64 px) para o rótulo passar a 11 px, o mínimo legível de uma legenda. */
+.tx-root.tx-compact .tx-compact-security .tx-round { --round-size: 64px; }
+.tx-root.tx-compact .tx-compact-security .tx-round-text { font-size: 11px; line-height: 1.1; }
+.tx-root.tx-compact .tx-compact-security .tx-round-sos-text { font-size: 18px; }
+@media (max-height: 540px) {
+  .tx-root.tx-compact .tx-compact-security .tx-round { --round-size: 54px; }
+  .tx-root.tx-compact .tx-compact-security .tx-round-text { font-size: 10px; }
+}
+.tx-model-note,
+.vm-attribution { font-size: 11px; }
+@media (max-width: 760px) { .tx-model-note { font-size: 11px; } }
+
+/* ── Modo do veículo: um botão e uma escada ──
+   Fechado, só o modo atual (ponto da cor do modo + nome): ocupa pouco mapa.
+   Aberto, os outros dois descem em escada — cada degrau um pouco mais abaixo e mais à esquerda,
+   a entrar 60 ms depois do anterior — para se perceber que saem do botão de cima. */
+.tx-mode-cascade { position: relative; align-items: flex-end; }
+.tx-mode-pill,
+.tx-mode-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 32px;
+  padding: 0 12px 0 10px;
+  border: 1px solid var(--sx-hair-strong);
+  border-radius: 999px;
+  background: var(--sx-glass-strong);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  color: #e8eaf2;
+  color: light-dark(#181b22, #e8eaf2);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: border-color 160ms ease, background-color 160ms ease, transform 120ms ease;
+}
+.tx-mode-pill:hover,
+.tx-mode-step:hover { border-color: rgba(91, 157, 255, 0.55); border-color: light-dark(rgba(21, 87, 224, 0.5), rgba(91, 157, 255, 0.55)); }
+.tx-mode-pill:active,
+.tx-mode-step:active { transform: scale(0.96); }
+.tx-mode-pill:focus-visible,
+.tx-mode-step:focus-visible { outline: 2px solid #5b9dff; outline: 2px solid light-dark(#1e6bff, #5b9dff); outline-offset: 2px; }
+
+.tx-mode-pill-dot { width: 8px; height: 8px; flex: none; border-radius: 50%; background: currentColor; }
+.tx-mode-pill.tx-mode-ok .tx-mode-pill-dot,
+.tx-mode-step-protected .tx-mode-pill-dot { color: #22c55e; color: light-dark(#15803d, #22c55e); }
+.tx-mode-pill.tx-mode-workshop .tx-mode-pill-dot,
+.tx-mode-step-workshop .tx-mode-pill-dot { color: #f59e0b; color: light-dark(#b45309, #f59e0b); }
+.tx-mode-pill.tx-mode-info .tx-mode-pill-dot,
+.tx-mode-step-long_absence .tx-mode-pill-dot { color: #60a5fa; color: light-dark(#1557e0, #60a5fa); }
+.tx-mode-pill.tx-mode-warning .tx-mode-pill-dot { color: #fcd34d; color: light-dark(#b45309, #fcd34d); }
+.tx-mode-pill.tx-mode-unknown .tx-mode-pill-dot { color: #8b93a7; }
+/* À espera de o dispositivo confirmar: contorno tracejado, como antes. */
+.tx-mode-pill.tx-mode-pending { border-style: dashed; }
+
+.tx-mode-pill-caret {
+  width: 6px; height: 6px; margin-left: 1px;
+  border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  opacity: 0.7;
+  transition: transform 200ms ease;
+}
+.tx-mode-cascade.is-open .tx-mode-pill-caret { transform: translateY(1px) rotate(-135deg); }
+
+.tx-mode-steps { position: absolute; top: calc(100% + 6px); right: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; z-index: 5; }
+.tx-mode-step {
+  margin-right: calc(var(--step) * 14px);
+  animation: tx-mode-step-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc((var(--step) - 1) * 60ms);
+}
+@keyframes tx-mode-step-in {
+  from { opacity: 0; transform: translate(10px, -8px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tx-mode-step { animation: none; }
+  .tx-mode-pill-caret { transition: none; }
+}
+/* Toque: área de 44 px, sem aumentar o desenho. */
+@media (pointer: coarse) {
+  .tx-mode-pill, .tx-mode-step { position: relative; }
+  .tx-mode-pill::after, .tx-mode-step::after {
+    content: ""; position: absolute; top: 50%; left: 50%;
+    width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%);
+  }
+}
+
+/* Zona da oficina sem posição do veículo: a alternativa de usar a posição do telemóvel. */
+.cc-zone-phone { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+
+/* ── Telemóvel: o mapa ocupa o ecrã inteiro ──
+   O mapa estende-se por baixo da barra de estado e dos lados do recorte da câmara (na horizontal), para o fundo
+   animado da app nunca aparecer à volta dele. Só o desenho do mapa vai até à margem: os botões e avisos ficam
+   onde estavam, dentro da zona segura, porque estão fora de .cc-map-body ou levam a margem somada. */
+.tx-root.tx-compact .tx-map { overflow: visible; }
+.tx-root.tx-compact .cc-map-body {
+  top: calc(-1 * env(safe-area-inset-top, 0px));
+  left: calc(-1 * env(safe-area-inset-left, 0px));
+  right: calc(-1 * env(safe-area-inset-right, 0px));
+  bottom: 0;
+}
+/* Controlos do mapa (aproximar, orientação, informação): continuam dentro da zona segura. */
+.tx-root.tx-compact .cc-map-body .maplibregl-control-container,
+.tx-root.tx-compact .cc-map-body .leaflet-control-container {
+  position: absolute;
+  top: env(safe-area-inset-top, 0px);
+  left: env(safe-area-inset-left, 0px);
+  right: env(safe-area-inset-right, 0px);
+  bottom: 0;
+  pointer-events: none;
+}
+.tx-root.tx-compact .cc-map-body .cc-map-recenter {
+  top: calc(92px + env(safe-area-inset-top, 0px));
+  right: calc(10px + env(safe-area-inset-right, 0px));
+}
+
+/* ── Telemóvel: «Sem localização disponível» no topo, à altura do 2D/3D ──
+   O modo é agora um só botão por baixo das ferramentas, por isso a linha de cima tem espaço à esquerda. */
+.tx-root.tx-compact .tx-map-card {
+  top: 10px;
+  left: 10px;
+  max-width: calc(100% - 190px);
+}
+/* O cartão de passos de uma rota é largo: fica na linha de baixo, a toda a largura. */
+.tx-root.tx-compact .tx-map-card:has(.rg-nav) { top: 92px; }
+
+/* ── Telemóvel: painel do veículo pelo lado esquerdo e funções numa barra em baixo ──
+   O painel (3D, veículo, imobilizador, documentação, dispositivo) volta a sair da esquerda: botão do carro no
+   canto superior esquerdo, ou arrastar o dedo a partir da margem esquerda. Fecha para a esquerda: ✕, tocar no mapa
+   escurecido ou arrastar a pega da direita. As oito funções ficam numa linha em baixo, que desliza para o lado. */
+.tx-root.tx-compact { --tx-peek-h: 58px; }
+
+.tx-root.tx-compact .tx-panel-button {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 10px);
+  left: calc(env(safe-area-inset-left, 0px) + 10px);
+  z-index: 22;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--sx-hair-strong);
+  border-radius: 12px;
+  background: var(--sx-glass-strong);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4); box-shadow: 0 6px 18px light-dark(rgba(0, 0, 0, 0.14), rgba(0, 0, 0, 0.4));
+  color: #e8eaf2; color: light-dark(#181b22, #e8eaf2);
+  cursor: pointer;
+}
+.tx-root.tx-compact .tx-panel-button:active { transform: scale(0.95); }
+/* O aviso da localização fica ao lado do botão do carro, na mesma linha do 2D/3D. */
+.tx-root.tx-compact .tx-map-card { left: 58px; max-width: calc(100% - 238px); }
+
+/* Faixa invisível na margem esquerda: puxar daqui para a direita abre o painel. */
+.tx-root.tx-compact .tx-edge-swipe {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 60px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + var(--tx-peek-h) + 20px);
+  left: 0;
+  z-index: 21;
+  width: calc(env(safe-area-inset-left, 0px) + 16px);
+  touch-action: none;
+}
+
+/* Barra das funções: uma linha que desliza para o lado, por cima da margem de baixo do telemóvel. */
+.tx-root.tx-compact .tx-bottom-nav {
+  position: absolute;
+  left: max(10px, env(safe-area-inset-left, 0px));
+  right: max(10px, env(safe-area-inset-right, 0px));
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 10px);
+  z-index: 22;
+  display: flex;
+  gap: 2px;
+  height: var(--tx-peek-h);
+  padding: 4px;
+  box-sizing: border-box;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  border: 1px solid var(--sx-hair-strong);
+  border-radius: 18px;
+  background: var(--sx-glass-strong);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); box-shadow: 0 10px 30px light-dark(rgba(0, 0, 0, 0.158), rgba(0, 0, 0, 0.45));
+  animation: sx-peek-in var(--sx-dur-panel) var(--sx-ease-out);
+}
+.tx-root.tx-compact .tx-bottom-nav::-webkit-scrollbar { display: none; }
+.tx-root.tx-compact .tx-bottom-nav .tx-dock-button {
+  flex: 0 0 76px;
+  min-height: 0;
+  height: 100%;
+  padding: 4px 2px;
+  scroll-snap-align: start;
+  font-size: 11px;
+}
+
+/* Painel lateral: ocupa a altura toda e entra pela esquerda. */
+.tx-root.tx-compact .tx-left.tx-sheet {
+  top: 0;
+  right: auto;
+  bottom: 0;
+  left: 0;
+  width: min(88vw, 400px);
+  height: 100%;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: 0;
+  border: 0;
+  border-right: 1px solid var(--sx-hair-strong);
+  border-radius: 0 20px 20px 0;
+  box-shadow: 12px 0 40px rgba(0, 0, 0, 0.55); box-shadow: 12px 0 40px light-dark(rgba(0, 0, 0, 0.193), rgba(0, 0, 0, 0.55));
+  animation: tx-sheet-in var(--sx-dur-panel) var(--sx-ease-out);
+}
+.tx-root.tx-compact .tx-left.tx-sheet.is-closing {
+  animation: sx-sheet-left var(--sx-dur-exit) var(--sx-ease-in) forwards;
+}
+@keyframes sx-sheet-left { from { transform: none; } to { transform: translateX(-100%); } }
+/* Pega vertical na margem direita do painel: arrastar para a esquerda fecha. */
+.tx-root.tx-compact .tx-sheet-grab {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 6;
+  width: 18px;
+  height: auto;
+  cursor: grab;
+}
+.tx-root.tx-compact .tx-sheet-grab span { width: 4px; height: 40px; }
+.tx-root.tx-compact .tx-sheet .tx-left-top { padding-top: 12px; padding-right: 22px; }
+@media (prefers-reduced-motion: reduce) {
+  .tx-root.tx-compact .tx-left.tx-sheet.is-closing,
+  .tx-root.tx-compact .tx-bottom-nav { animation: none; }
+}
+/* Cabeçalho do painel numa só linha: logótipo, opções e o ✕ à direita. */
+.tx-root.tx-compact .tx-sheet .tx-left-top { flex-wrap: nowrap; gap: 6px; padding-left: 12px; padding-right: 20px; }
+.tx-root.tx-compact .tx-sheet .tx-logo { height: 26px; flex: 0 0 auto; }
+.tx-root.tx-compact .tx-sheet .tx-left-actions { flex-wrap: nowrap; gap: 4px; min-width: 0; }
+.tx-root.tx-compact .tx-sheet .tx-head-button { padding: 4px 7px; white-space: nowrap; }
+.tx-root.tx-compact .tx-sheet-close { margin-left: 2px; width: 34px; height: 34px; }
+
+/* ── Telemóvel: barra das funções, botão do carro e painel lateral translúcidos ──
+   Vidro fosco: o mapa continua a ver-se por trás; o desfoque mantém o texto legível sobre as ruas. */
+.tx-root.tx-compact .tx-bottom-nav,
+.tx-root.tx-compact .tx-panel-button {
+  background: rgba(12, 13, 16, 0.38); background: light-dark(rgba(255, 255, 255, 0.42), rgba(12, 13, 16, 0.38));
+  border-color: rgba(255, 255, 255, 0.14); border-color: light-dark(rgba(16, 24, 40, 0.12), rgba(255, 255, 255, 0.14));
+  -webkit-backdrop-filter: blur(10px) saturate(1.3);
+  backdrop-filter: blur(10px) saturate(1.3);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25); box-shadow: 0 6px 18px light-dark(rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.25));
+}
+.tx-root.tx-compact .tx-bottom-nav .tx-dock-button { background: transparent; }
+.tx-root.tx-compact .tx-bottom-nav .tx-dock-button[aria-pressed="true"] {
+  background: rgba(30, 107, 255, 0.22); background: light-dark(rgba(30, 107, 255, 0.14), rgba(30, 107, 255, 0.22));
+}
+
+.tx-root.tx-compact .tx-left.tx-sheet {
+  background: rgba(10, 11, 13, 0.62); background: light-dark(rgba(250, 250, 252, 0.66), rgba(10, 11, 13, 0.62));
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  backdrop-filter: blur(18px) saturate(1.3);
+}
+/* Com o painel aberto, o mapa ao lado já não escurece tanto. */
+.tx-root.tx-compact .tx-sheet-backdrop {
+  background: rgba(5, 6, 8, 0.2); background: light-dark(rgba(236, 238, 244, 0.18), rgba(5, 6, 8, 0.2));
+}
+/* Sobre o vidro, os nomes dos botões ficam com a cor cheia, para se lerem sobre qualquer rua. */
+.tx-root.tx-compact .tx-bottom-nav .tx-dock-button { color: #e8eaf2; color: light-dark(#181b22, #e8eaf2); }
+
+/* ── Telemóvel: ainda mais translúcido, e o que importa em destaque ──
+   O vidro deixa ver mais mapa; para compensar, os estados (comunicação, GNSS, confiança, imobilizador,
+   documentação) e a matrícula ganham tamanho e cor, e o resto (notas, datas, série) recua para cinzento. */
+.tx-root.tx-compact .tx-bottom-nav,
+.tx-root.tx-compact .tx-panel-button {
+  background: rgba(12, 13, 16, 0.24); background: light-dark(rgba(255, 255, 255, 0.28), rgba(12, 13, 16, 0.24));
+  -webkit-backdrop-filter: blur(8px) saturate(1.4);
+  backdrop-filter: blur(8px) saturate(1.4);
+}
+.tx-root.tx-compact .tx-bottom-nav .tx-dock-button span { font-weight: 600; }
+.tx-root.tx-compact .tx-bottom-nav .tx-dock-button svg { color: #93c5fd; color: light-dark(#1557e0, #93c5fd); }
+
+.tx-root.tx-compact .tx-left.tx-sheet {
+  background: rgba(10, 11, 13, 0.46); background: light-dark(rgba(250, 250, 252, 0.5), rgba(10, 11, 13, 0.46));
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  backdrop-filter: blur(16px) saturate(1.4);
+}
+.tx-root.tx-compact .tx-sheet .tx-identity,
+.tx-root.tx-compact .tx-sheet .tx-info-block {
+  background: rgba(16, 17, 20, 0.42); background: light-dark(rgba(255, 255, 255, 0.55), rgba(16, 17, 20, 0.42));
+}
+
+/* Estados por cima do carro: o valor manda, o título é só uma etiqueta. */
+.tx-root.tx-compact .tx-sheet .tx-callout-title { font-size: 11px; letter-spacing: 0.02em; }
+.tx-root.tx-compact .tx-sheet .tx-callout-value { font-size: 16px; font-weight: 750; }
+
+/* Cartões: uma barra de cor à esquerda diz logo se está bem, em aviso ou em alerta. */
+.tx-root.tx-compact .tx-sheet .tx-info-block { border-left-width: 3px; }
+.tx-root.tx-compact .tx-sheet .tx-info-block.security-ok { border-left-color: #22c55e; border-left-color: light-dark(#16a34a, #22c55e); }
+.tx-root.tx-compact .tx-sheet .tx-info-block.security-warn { border-left-color: #f59e0b; border-left-color: light-dark(#d97706, #f59e0b); }
+.tx-root.tx-compact .tx-sheet .tx-info-block.security-alert { border-left-color: #ef4444; border-left-color: light-dark(#dc2626, #ef4444); }
+.tx-root.tx-compact .tx-sheet .tx-info-value { font-size: 15px; font-weight: 750; }
+.tx-root.tx-compact .tx-sheet .tx-info-block h2 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; }
+
+/* Identidade: modelo e matrícula à frente; marca e ano atrás. */
+.tx-root.tx-compact .tx-sheet .tx-identity-name { font-weight: 800; }
+.tx-root.tx-compact .tx-sheet .cc-plate { font-size: 17px; font-weight: 800; letter-spacing: 0.08em; }
+
+/* O secundário recua. */
+.tx-root.tx-compact .tx-sheet .tx-info-rows dd,
+.tx-root.tx-compact .tx-sheet .tx-info-note,
+.tx-root.tx-compact .tx-sheet .tx-model-note { color: var(--sx-muted); }
+
+/* ── Telemóvel: ainda mais translúcido (pedido de 16 dez.) ── */
+.tx-root.tx-compact .tx-bottom-nav,
+.tx-root.tx-compact .tx-panel-button {
+  background: rgba(12, 13, 16, 0.14); background: light-dark(rgba(255, 255, 255, 0.16), rgba(12, 13, 16, 0.14));
+  -webkit-backdrop-filter: blur(6px) saturate(1.4);
+  backdrop-filter: blur(6px) saturate(1.4);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18); box-shadow: 0 4px 14px light-dark(rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0.18));
+}
+.tx-root.tx-compact .tx-left.tx-sheet {
+  background: rgba(10, 11, 13, 0.3); background: light-dark(rgba(250, 250, 252, 0.32), rgba(10, 11, 13, 0.3));
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
+}
+.tx-root.tx-compact .tx-sheet .tx-identity,
+.tx-root.tx-compact .tx-sheet .tx-info-block {
+  background: rgba(16, 17, 20, 0.26); background: light-dark(rgba(255, 255, 255, 0.36), rgba(16, 17, 20, 0.26));
+}
+.tx-root.tx-compact .tx-sheet-backdrop { background: transparent; }
+/* Com tão pouco fundo, uma sombra suave por trás das letras mantém-nas legíveis sobre as ruas. */
+.tx-root.tx-compact .tx-bottom-nav .tx-dock-button span,
+.tx-root.tx-compact .tx-sheet .tx-callout,
+.tx-root.tx-compact .tx-sheet .tx-info-block,
+.tx-root.tx-compact .tx-sheet .tx-identity {
+  text-shadow: 0 0 6px rgba(0, 0, 0, 0.6); text-shadow: 0 0 6px light-dark(rgba(255, 255, 255, 0.9), rgba(0, 0, 0, 0.6));
+}
+/* Desfoque leve: as ruas continuam a perceber-se por trás do painel e da barra. */
+.tx-root.tx-compact .tx-left.tx-sheet { -webkit-backdrop-filter: blur(4px) saturate(1.3); backdrop-filter: blur(4px) saturate(1.3); }
+.tx-root.tx-compact .tx-sheet .tx-identity,
+.tx-root.tx-compact .tx-sheet .tx-info-block { -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+.tx-root.tx-compact .tx-bottom-nav,
+.tx-root.tx-compact .tx-panel-button { -webkit-backdrop-filter: blur(3px) saturate(1.3); backdrop-filter: blur(3px) saturate(1.3); }
+
+/* ── Telemóvel: animação dos botões da barra de baixo ──
+   1) Ao aparecer, os botões sobem um a um, da esquerda para a direita (cascata curta).
+   2) Ao tocar, o botão cede e o ícone dá um pequeno salto: confirma que o toque contou.
+   3) O botão da gaveta aberta fica com uma pílula azul que cresce por baixo do ícone. */
+.tx-root.tx-compact .tx-bottom-nav .tx-dock-button {
+  position: relative;
+  transition: transform 160ms var(--sx-ease-out, ease-out), background-color 200ms ease;
+  animation: tx-nav-in 420ms var(--sx-ease-out, cubic-bezier(0.2, 0.8, 0.2, 1)) backwards;
+}
+.tx-root.tx-compact .tx-bottom-nav .tx-dock-button:nth-child(1) { animation-delay: 60ms; }
+.tx-root.tx-compact .tx-bottom-nav .tx-dock-button:nth-child(2) { animation-delay: 100ms; }
+.tx-root.tx-compact .tx-bottom-nav .tx-dock-button:nth-child(3) { animation-delay: 140ms; }
+.tx-root.tx-compact .tx-bottom-nav .tx-dock-button:nth-child(4) { animation-delay: 180ms; }
+.tx-root.tx-compact .tx-bottom-nav .tx-dock-button:nth-child(5) { animation-delay: 220ms; }
+.tx-root.tx-compact .tx-bottom-nav .tx-dock-button:nth-child(6) { animation-delay: 260ms; }
+.tx-root.tx-compact .tx-bottom-nav .tx-dock-button:nth-child(7) { animation-delay: 300ms; }
+.tx-root.tx-compact .tx-bottom-nav .tx-dock-button:nth-child(n+8) { animation-delay: 340ms; }
+@keyframes tx-nav-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.92); }
+  to { opacity: 1; transform: none; }
+}
+
+.tx-root.tx-compact .tx-bottom-nav .tx-dock-button:active { transform: scale(0.9); }
+.tx-root.tx-compact .tx-bottom-nav .tx-dock-button svg { transition: transform 220ms var(--sx-ease-out, ease-out); }
+.tx-root.tx-compact .tx-bottom-nav .tx-dock-button:active svg { animation: tx-nav-pop 360ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+@keyframes tx-nav-pop {
+  0% { transform: scale(1) translateY(0); }
+  40% { transform: scale(1.22) translateY(-3px); }
+  100% { transform: scale(1) translateY(0); }
+}
+
+.tx-root.tx-compact .tx-bottom-nav .tx-dock-button::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 3px;
+  width: 18px;
+  height: 3px;
+  border-radius: 999px;
+  background: #3b82f6; background: light-dark(#1557e0, #60a5fa);
+  transform: translateX(-50%) scaleX(0);
+  transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.tx-root.tx-compact .tx-bottom-nav .tx-dock-button[aria-pressed="true"]::after { transform: translateX(-50%) scaleX(1); }
+.tx-root.tx-compact .tx-bottom-nav .tx-dock-button[aria-pressed="true"] svg { transform: translateY(-2px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .tx-root.tx-compact .tx-bottom-nav .tx-dock-button,
+  .tx-root.tx-compact .tx-bottom-nav .tx-dock-button svg,
+  .tx-root.tx-compact .tx-bottom-nav .tx-dock-button::after { animation: none; transition: none; }
+}
+
+/* Botão do tema: o ícone roda e aparece quando o fundo muda. */
+.tx-theme-toggle .tx-theme-icon { display: grid; place-items: center; animation: tx-theme-spin 420ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+@keyframes tx-theme-spin { from { opacity: 0; transform: rotate(-90deg) scale(0.6); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .tx-theme-toggle .tx-theme-icon { animation: none; } }
+/* O sol em âmbar e a lua em azul: o ícone diz logo para onde o toque leva. */
+.tx-theme-toggle svg { color: #fbbf24; color: light-dark(#4338ca, #fbbf24); }
+
+/* ── Computador com o layout do telemóvel ──
+   A barra das funções e os botões de segurança ficam ao centro do mapa visível: com o painel aberto,
+   o centro passa para a direita do painel (400 px), para nada ficar por baixo dele. */
+@media (min-width: 761px) and (min-height: 541px), (min-width: 761px) and (pointer: fine) {
+  .tx-root.tx-compact .tx-bottom-nav {
+    left: 50%;
+    right: auto;
+    width: max-content;
+    max-width: calc(100% - 40px);
+    translate: -50% 0; /* "translate" à parte, para a animação de entrada (transform) não o apagar */
+    overflow-x: visible;
+  }
+  .tx-root.tx-compact.tx-menu-open .tx-bottom-nav,
+  .tx-root.tx-compact.tx-menu-open .tx-compact-security {
+    left: calc(400px + (100% - 400px) / 2);
+    max-width: calc(100% - 440px);
+  }
+  .tx-root.tx-compact .tx-bottom-nav .tx-dock-button { flex-basis: 84px; }
+  .tx-root.tx-compact .tx-sheet { width: 400px; }
+  /* O aviso de localização passa para a direita do painel aberto, em vez de se ver por trás dele. */
+  .tx-root.tx-compact.tx-menu-open .tx-map-card { left: 412px; max-width: calc(100% - 640px); }
+}

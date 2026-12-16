@@ -1,5 +1,6 @@
+import { publicMessage } from "../lib/public-error";
 import { Request, Response } from "express";
-import vehicleLocationService from "../services/vehicle-location.service";
+import vehicleLocationService, { HistoryVehicleNotFoundError } from "../services/vehicle-location.service";
 
 export class VehicleLocationController {
   async createLocation(
@@ -60,9 +61,7 @@ export class VehicleLocationController {
       });
     } catch (error) {
       const message =
-        error instanceof Error
-          ? error.message
-          : "Não foi possível registar a localização.";
+        publicMessage(error, "Não foi possível registar a localização.");
 
       return res.status(400).json({
         success: false,
@@ -106,9 +105,7 @@ export class VehicleLocationController {
       });
     } catch (error) {
       const message =
-        error instanceof Error
-          ? error.message
-          : "Não foi possível obter a localização.";
+        publicMessage(error, "Não foi possível obter a localização.");
 
       return res.status(400).json({
         success: false,
@@ -140,6 +137,29 @@ export class VehicleLocationController {
 
       const userId = req.user.userId;
 
+      const { from, to } = req.query;
+
+      if (from !== undefined || to !== undefined) {
+        if (typeof from !== "string" || typeof to !== "string") {
+          return res.status(400).json({
+            success: false,
+            message: "Indique o início e o fim do período.",
+          });
+        }
+
+        const result = await vehicleLocationService.getLocationHistoryInRange(
+          vehicleId,
+          userId,
+          new Date(from),
+          new Date(to),
+        );
+
+        return res.status(200).json({
+          success: true,
+          ...result,
+        });
+      }
+
       const locations =
         await vehicleLocationService.getLocationHistory(
           vehicleId,
@@ -151,10 +171,15 @@ export class VehicleLocationController {
         locations,
       });
     } catch (error) {
+      if (error instanceof HistoryVehicleNotFoundError) {
+        return res.status(404).json({
+          success: false,
+          message: error.message,
+        });
+      }
+
       const message =
-        error instanceof Error
-          ? error.message
-          : "Não foi possível obter o histórico de localização.";
+        publicMessage(error, "Não foi possível obter o histórico de localização.");
 
       return res.status(400).json({
         success: false,

@@ -148,6 +148,27 @@ void test_SW07_create_event_pending() {
     TEST_ASSERT_EQUAL(EventType::IGNITION_ON, rec.type);
 }
 
+// ─── SW-38: os tipos de bloqueio de sinal sobrevivem à escrita e leitura do ficheiro ───
+void test_SW38_jamming_event_roundtrip() {
+    clean_test_lfs();
+    storage_init();
+    identity_reset_persistence();
+    DeviceIdentity id = make_identity();
+    event_store_init(&id);
+    const EventType types[4] = {EventType::JAMMING_SUSPECTED, EventType::JAMMING_CLEARED,
+                                EventType::ACCESS_SUSPECTED, EventType::OBD_SESSION_DETECTED};
+    for (const EventType t : types) {
+        EventCreateParams p = {t, 1700000000000LL, "{\"level\":\"LIKELY\",\"indicators\":[\"CELL_INTERFERENCE\"]}"};
+        uint32_t fileSeq = 0;
+        TEST_ASSERT_EQUAL(StoreResult::OK, event_store_create(&id, &p, &fileSeq));
+        EventRecord rec;
+        char jsonBuf[EVENT_MAX_JSON_SIZE];
+        TEST_ASSERT_EQUAL(StoreResult::OK, event_store_read(fileSeq, &rec, jsonBuf, sizeof(jsonBuf)));
+        TEST_ASSERT_EQUAL(t, rec.type);
+        TEST_ASSERT_NOT_NULL(strstr(jsonBuf, "CELL_INTERFERENCE"));
+    }
+}
+
 // ─── SW-08: State transition PENDING → SYNCING → CONFIRMED ────────────────
 void test_SW08_state_transitions() {
     clean_test_lfs();
@@ -291,6 +312,22 @@ void test_SW16_enum_strings_complete() {
     TEST_ASSERT_NOT_EQUAL_INT(0, strcmp("UNKNOWN", eventTypeStr(EventType::GNSS_LOST)));
     TEST_ASSERT_NOT_EQUAL_INT(0, strcmp("UNKNOWN", eventTypeStr(EventType::TRUST_STATE_CHANGED)));
     TEST_ASSERT_EQUAL_STRING("UNKNOWN",     eventTypeStr(EventType::UNKNOWN));
+    TEST_ASSERT_EQUAL_STRING("JAMMING_SUSPECTED", eventTypeStr(EventType::JAMMING_SUSPECTED));
+    TEST_ASSERT_EQUAL_STRING("JAMMING_CLEARED",   eventTypeStr(EventType::JAMMING_CLEARED));
+    TEST_ASSERT_EQUAL_STRING("ACCESS_SUSPECTED",  eventTypeStr(EventType::ACCESS_SUSPECTED));
+    TEST_ASSERT_EQUAL_STRING("OBD_SESSION_DETECTED", eventTypeStr(EventType::OBD_SESSION_DETECTED));
+    TEST_ASSERT_EQUAL_STRING("IGNITION_WITHOUT_KEY", eventTypeStr(EventType::IGNITION_WITHOUT_KEY));
+    TEST_ASSERT_EQUAL_STRING("PHONE_FORGOTTEN", eventTypeStr(EventType::PHONE_FORGOTTEN));
+    TEST_ASSERT_EQUAL_STRING("PHONE_LEFT_MOVING", eventTypeStr(EventType::PHONE_LEFT_MOVING));
+    TEST_ASSERT_EQUAL_STRING("RELAY_SUSPECTED", eventTypeStr(EventType::RELAY_SUSPECTED));
+    TEST_ASSERT_EQUAL_STRING("MOVING_WITHOUT_KEY", eventTypeStr(EventType::MOVING_WITHOUT_KEY));
+    TEST_ASSERT_EQUAL_INT((int)EventType::IMMOBILIZER_UNLOCKED, (int)EVENT_TYPE_LAST);
+    TEST_ASSERT_EQUAL_INT(27, (int)EventType::OCCUPANT_CLEARED);     // os tipos novos ficam depois: não mexem nos antigos
+    TEST_ASSERT_EQUAL_STRING("IMMOBILIZER_LOCKED", eventTypeStr(EventType::IMMOBILIZER_LOCKED));
+    TEST_ASSERT_EQUAL_INT(25, (int)EventType::MOVING_WITHOUT_KEY);   // números gravados nos ficheiros: não mudam
+    // Todos os tipos até EVENT_TYPE_LAST têm nome (a leitura dos ficheiros percorre-os).
+    for (uint8_t i = 0; i <= (uint8_t)EVENT_TYPE_LAST; ++i)
+        TEST_ASSERT_NOT_EQUAL_INT(0, strcmp("UNKNOWN", eventTypeStr((EventType)i)));
     TEST_ASSERT_EQUAL_STRING("PENDING",    eventStateStr(EventState::PENDING));
     TEST_ASSERT_EQUAL_STRING("SYNCING",    eventStateStr(EventState::SYNCING));
     TEST_ASSERT_EQUAL_STRING("CONFIRMED",  eventStateStr(EventState::CONFIRMED));
@@ -356,6 +393,15 @@ void test_SW19_critical_event_classification() {
     TEST_ASSERT_FALSE(isCriticalEventType(EventType::COMMUNICATION_RECOVERED));
     TEST_ASSERT_FALSE(isCriticalEventType(EventType::BACKUP_ACTIVE));
     TEST_ASSERT_FALSE(isCriticalEventType(EventType::UNKNOWN));
+    TEST_ASSERT_TRUE(isCriticalEventType(EventType::JAMMING_SUSPECTED));
+    TEST_ASSERT_FALSE(isCriticalEventType(EventType::JAMMING_CLEARED));
+    TEST_ASSERT_TRUE(isCriticalEventType(EventType::ACCESS_SUSPECTED));
+    TEST_ASSERT_TRUE(isCriticalEventType(EventType::OBD_SESSION_DETECTED));
+    TEST_ASSERT_TRUE(isCriticalEventType(EventType::IGNITION_WITHOUT_KEY));
+    TEST_ASSERT_TRUE(isCriticalEventType(EventType::PHONE_LEFT_MOVING));
+    TEST_ASSERT_TRUE(isCriticalEventType(EventType::RELAY_SUSPECTED));
+    TEST_ASSERT_TRUE(isCriticalEventType(EventType::MOVING_WITHOUT_KEY));
+    TEST_ASSERT_FALSE(isCriticalEventType(EventType::PHONE_FORGOTTEN));   // esquecimento: aviso, não ameaça
 }
 
 // ─── SW-20: Overflow level thresholds (updated for Missão 1.3.3.9) ───────────
@@ -748,6 +794,64 @@ void test_SW34_overflow_is_full_after_critical() {
     TEST_ASSERT_FALSE(overflow_is_full());
 }
 
+// ─── SW-35: NVS apagada não repete eventIds ──────────────────────────────────
+static uint64_t session_a() { return 0x1111111111111111ULL; }
+static uint64_t session_b() { return 0x2222222222222222ULL; }
+
+void test_SW35_event_id_unique_after_nvs_erase() {
+    identity_reset_persistence();
+    identity_set_session_source(session_a);
+    DeviceIdentity before;
+    TEST_ASSERT_TRUE(identity_init(&before));
+    char idBefore[EVENT_ID_MAX_LEN + 1];
+    TEST_ASSERT_TRUE(identity_next_event_id(&before, idBefore, sizeof(idBefore)));
+
+    identity_reset_persistence();               // NVS apagada: boot_cnt e global_seq recomeçam
+    identity_set_session_source(session_b);
+    DeviceIdentity after;
+    TEST_ASSERT_TRUE(identity_init(&after));
+    char idAfter[EVENT_ID_MAX_LEN + 1];
+    TEST_ASSERT_TRUE(identity_next_event_id(&after, idAfter, sizeof(idAfter)));
+
+    // O par (boot, seq) repete-se — era isto que colidia no formato antigo.
+    TEST_ASSERT_EQUAL_UINT32(before.bootCounter, after.bootCounter);
+    TEST_ASSERT_EQUAL_UINT32(identity_current_sequence(&before), identity_current_sequence(&after));
+    // Com a sessão de arranque, o eventId é diferente.
+    TEST_ASSERT_NOT_EQUAL_INT(0, strcmp(idBefore, idAfter));
+    TEST_ASSERT_LESS_OR_EQUAL(EVENT_ID_MAX_LEN, strlen(idAfter));
+
+    identity_set_session_source(nullptr);
+}
+
+// ─── SW-36: pausa 429 atravessa a volta do millis() ──────────────────────────
+void test_SW36_rate_limit_across_millis_wrap() {
+    const uint32_t start = 0xFFFFFFFFu - 30000u;   // 30 s antes da volta
+    sync_test_set_now_ms(start);
+    sync_enter_rate_limit();
+    TEST_ASSERT_TRUE(sync_is_rate_limited());
+
+    sync_test_set_now_ms(start + 60000u);          // já deu a volta; passaram 60 s
+    TEST_ASSERT_TRUE(sync_is_rate_limited());
+    TEST_ASSERT_EQUAL_UINT32(SYNC_429_BACKOFF_MS - 60000u, sync_rate_limit_remaining_ms());
+
+    sync_test_set_now_ms(start + SYNC_429_BACKOFF_MS);
+    TEST_ASSERT_FALSE(sync_is_rate_limited());
+    sync_test_clear_now_ms();
+}
+
+// ─── SW-37: o caso que deixava a sincronização parada ~49 dias ───────────────
+void test_SW37_rate_limit_not_stuck_after_wrap() {
+    const uint32_t start = 0xFFFFFFFFu - 70000u;   // fim da pausa ainda antes da volta
+    sync_test_set_now_ms(start);
+    sync_enter_rate_limit();
+    TEST_ASSERT_TRUE(sync_is_rate_limited());
+
+    sync_test_set_now_ms(start + 75000u);          // depois da volta: millis() é pequeno
+    TEST_ASSERT_FALSE(sync_is_rate_limited());     // a versão antiga ficava bloqueada aqui
+    TEST_ASSERT_EQUAL_UINT32(0, sync_rate_limit_remaining_ms());
+    sync_test_clear_now_ms();
+}
+
 // ─── HW-01: Hardware tests (BLOCKED) ─────────────────────────────────────────
 //
 // HW-01: Verify LittleFS mounts on target hardware
@@ -760,6 +864,20 @@ void test_SW34_overflow_is_full_after_critical() {
 
 void setUp()    {}
 void tearDown() {}
+
+void run_journal_tests();  // test/test_journal.cpp
+void run_gnss_tests();     // test/test_gnss.cpp
+void run_net_tests();      // test/test_net.cpp
+void run_health_tests();   // test/test_health.cpp
+void run_jamming_tests();  // test/test_jamming.cpp
+void run_modes_tests();    // test/test_modes.cpp
+void run_voltage_tests();  // test/test_voltage.cpp
+void run_can_tests();      // test/test_can.cpp
+void run_motion_tests();   // test/test_motion.cpp
+void run_power_tests();    // test/test_power.cpp
+void run_phonekey_tests(); // test/test_phonekey.cpp
+void run_occupant_tests(); // test/test_occupant.cpp
+void run_immob_tests();    // test/test_immob.cpp
 
 int main(int argc, char** argv) {
     UNITY_BEGIN();
@@ -802,6 +920,27 @@ int main(int argc, char** argv) {
     RUN_TEST(test_SW32_storage_count_events);
     RUN_TEST(test_SW33_scan_truncation_detected);
     RUN_TEST(test_SW34_overflow_is_full_after_critical);
+    // Fase 1 — defeitos da auditoria V6.2
+    RUN_TEST(test_SW35_event_id_unique_after_nvs_erase);
+    RUN_TEST(test_SW36_rate_limit_across_millis_wrap);
+    RUN_TEST(test_SW37_rate_limit_not_stuck_after_wrap);
+    RUN_TEST(test_SW38_jamming_event_roundtrip);
+    // Fase 1 — diário A/B + M (test/test_journal.cpp)
+    run_journal_tests();
+    // GNSS (lib/sxgnss)
+    run_gnss_tests();
+    // Histórico de posições e HTTPS pelo modem (lib/sxnet)
+    run_net_tests();
+    run_health_tests();
+    run_jamming_tests();
+    run_modes_tests();
+    run_voltage_tests();
+    run_can_tests();
+    run_motion_tests();
+    run_power_tests();
+    run_phonekey_tests();
+    run_occupant_tests();
+    run_immob_tests();
 
     return UNITY_END();
 }

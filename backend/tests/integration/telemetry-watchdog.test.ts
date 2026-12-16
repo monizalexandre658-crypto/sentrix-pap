@@ -218,7 +218,7 @@ describe("Watchdog L1", () => {
       );
 
       const results = await Promise.all(calls);
-      const created = results.filter(Boolean).length;
+      const created = results.filter(r => r.created).length;
       assert.equal(created, 1, `Expected exactly 1 created, got ${created}`);
 
       const count = await testPrisma.vehicleEvent.count({
@@ -498,7 +498,7 @@ describe("Watchdog L1", () => {
         });
       });
 
-      assert.equal(created, true, "New LOST should be created after a complete LOST→RECOVERED cycle");
+      assert.equal(created.created, true, "New LOST should be created after a complete LOST→RECOVERED cycle");
 
       const events = await testPrisma.vehicleEvent.findMany({
         where: {
@@ -625,7 +625,7 @@ describe("Watchdog L1", () => {
       });
 
       assert.equal(
-        created,
+        created.created,
         true,
         "Must create a new LOST after LOST→RECOVERED cycle even when both have identical occurredAt — id ordering is decisive",
       );
@@ -694,7 +694,7 @@ describe("Watchdog L1", () => {
         });
       });
 
-      assert.equal(created, true, "New GNSS_LOST must be created after a complete GNSS_LOST→RECOVERED cycle");
+      assert.equal(created.created, true, "New GNSS_LOST must be created after a complete GNSS_LOST→RECOVERED cycle");
 
       // Verify full sequence
       const events = await testPrisma.vehicleEvent.findMany({
@@ -725,7 +725,7 @@ describe("Watchdog L1", () => {
         });
       });
 
-      assert.equal(createdAgain, false, "Must NOT create a duplicate GNSS_LOST when already in LOST state");
+      assert.equal(createdAgain.created, false, "Must NOT create a duplicate GNSS_LOST when already in LOST state");
 
       // Confirm count is still 3
       const finalCount = await testPrisma.vehicleEvent.count({
@@ -807,7 +807,7 @@ describe("Watchdog L1", () => {
       assert.equal(events[0].type, "COMMUNICATION_LOST", "First event must be LOST");
       assert.equal(events[1].type, "COMMUNICATION_RECOVERED", "Second event must be RECOVERED");
       assert.ok(events[1].id > events[0].id, "RECOVERED id must be > LOST id");
-      assert.equal(lostCreated, true, "Watchdog transaction must have created the LOST event");
+      assert.equal(lostCreated.created, true, "Watchdog transaction must have created the LOST event");
     } finally {
       await prismaA.$disconnect().catch(() => {});
       await prismaB.$disconnect().catch(() => {});

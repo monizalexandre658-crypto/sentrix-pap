@@ -1,0 +1,18 @@
+node_modules
+.env
+.env.*
+!.env.example
+uploads
+tests
+src/generated
+*.log
+backups
+
+# Chaves e certificados nunca entram na imagem
+yes
+yes.pub
+id_*
+*.pem
+*.key
+*.jks
+*.keystore

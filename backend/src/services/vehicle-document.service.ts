@@ -362,16 +362,8 @@ export class VehicleDocumentService {
 
 
     try {
-      console.log("Ficheiro que será eliminado:");
-      console.log(document.filePath);
-
       await fs.unlink(document.filePath);
-
-      console.log("Ficheiro eliminado com sucesso.");
     } catch (error: unknown) {
-      console.error("Erro ao eliminar ficheiro:");
-      console.error(error);
-
       const isEnoent =
         error instanceof Error &&
         "code" in error &&

@@ -9,6 +9,7 @@ lerna-debug.log*
 
 node_modules
 dist
+dist-admin
 dist-ssr
 *.local
 
@@ -28,6 +29,9 @@ dist-ssr
 .env
 .env.*
 !.env.example
+!.env.android.example
+!.env.production.example
+!.env.android-production.example
 
 # Ferramentas auxiliares de desenvolvimento
 .agents/
