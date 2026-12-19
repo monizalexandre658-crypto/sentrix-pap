@@ -1,0 +1,66 @@
+/* ── Teclado do PIN, em toda a app: só vidro, números e o ecrã desfocado por trás ── */
+.pp { --pp-key: 76px; display: flex; flex-direction: column; align-items: center; width: 100%; color: #ffffff; color: light-dark(#0a0c0f, #ffffff); text-align: center; }
+.pp-title { margin: 0; font: 500 22px/1.25 'Inter', Arial, sans-serif; color: inherit; }
+.pp-hint { max-width: 32ch; margin: 8px auto 0; font-size: 14.5px; line-height: 1.45; color: rgba(255, 255, 255, 0.84); color: light-dark(rgba(10, 12, 15, 0.8), rgba(255, 255, 255, 0.84)); }
+.pp-dots, .pp-done { display: flex; align-items: center; justify-content: center; gap: 22px; height: 40px; margin-top: 14px; }
+.pp-dots span { width: 13px; height: 13px; border: 1.5px solid currentColor; border-radius: 50%; box-sizing: border-box; transition: background-color 120ms ease; }
+.pp-dots span[data-on] { background: currentColor; }
+.pp[data-busy] .pp-dots { opacity: 0.5; }
+.pp-error { min-height: 2.8em; max-width: 34ch; margin: 2px auto 6px; font-size: 14px; font-weight: 600; line-height: 1.4; color: #ffb4b4; color: light-dark(#a81818, #ffb4b4); }
+.pp-keys { display: grid; grid-template-columns: repeat(3, var(--pp-key)); gap: 16px 24px; }
+.pp-key {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  width: var(--pp-key); height: var(--pp-key); padding: 0; border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.5); border: 1px solid light-dark(rgba(10, 12, 15, 0.34), rgba(255, 255, 255, 0.5));
+  background: rgba(255, 255, 255, 0.08); background: light-dark(rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.08));
+  color: inherit; font-family: 'Inter', Arial, sans-serif; cursor: pointer;
+  touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+  transition: background-color 160ms ease;
+}
+.pp-key span { font-size: 32px; font-weight: 400; line-height: 1; }
+.pp-key small { height: 11px; font-size: 10px; font-weight: 700; line-height: 1.1; letter-spacing: 0.16em; text-indent: 0.16em; }
+.pp-key:active { background: rgba(255, 255, 255, 0.4); background: light-dark(rgba(10, 12, 15, 0.2), rgba(255, 255, 255, 0.4)); transition-duration: 0ms; }
+.pp-key:focus-visible, .pp-text:focus-visible { outline: 2px solid #5b9dff; outline: 2px solid light-dark(#1e6bff, #5b9dff); outline-offset: 3px; }
+.pp-zero { grid-column: 2; }
+.pp-foot { display: flex; justify-content: flex-end; width: calc(var(--pp-key) * 3 + 48px); min-height: 48px; margin-top: 6px; }
+.pp-text { min-width: 88px; min-height: 48px; padding: 0 6px; border: 0; background: none; color: inherit; font: 500 17px/1 'Inter', Arial, sans-serif; cursor: pointer; }
+.pp-text:disabled { opacity: 0.4; }
+
+.pp-dialog {
+  position: fixed; inset: 0; box-sizing: border-box; width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; border: 0; overflow-y: auto;
+  padding: calc(env(safe-area-inset-top, 0px) + 16px) 16px calc(env(safe-area-inset-bottom, 0px) + 12px);
+  background: rgba(8, 12, 22, 0.5); background: light-dark(rgba(236, 240, 248, 0.5), rgba(8, 12, 22, 0.5));
+  -webkit-backdrop-filter: blur(22px) saturate(1.5); backdrop-filter: blur(22px) saturate(1.5);
+}
+/* O mesmo teclado em página inteira (definir o PIN) ou por cima do painel (sessão expirada). */
+.pp-screen { box-sizing: border-box; display: grid; place-items: center; min-height: 100dvh; padding: calc(env(safe-area-inset-top, 0px) + 16px) 16px calc(env(safe-area-inset-bottom, 0px) + 12px); }
+.pp-overlay {
+  position: fixed; inset: 0; z-index: 10000; overflow-y: auto;
+  background: rgba(8, 12, 22, 0.5); background: light-dark(rgba(236, 240, 248, 0.5), rgba(8, 12, 22, 0.5));
+  -webkit-backdrop-filter: blur(22px) saturate(1.5); backdrop-filter: blur(22px) saturate(1.5);
+}
+.pp-link { margin-top: 4px; font-size: 15px; text-decoration: underline; text-underline-offset: 3px; }
+.pp-dialog[open] { display: grid; place-items: center; }
+.pp-dialog:focus { outline: none; }
+.pp-dialog::backdrop { background: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .pp-dialog[open] { animation: pp-in 240ms ease-out; }
+  .pp-dialog .pp-keys { animation: pp-rise 340ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .pp-dots.is-error { animation: pp-shake 380ms ease; }
+  @keyframes pp-in { from { opacity: 0; } }
+  @keyframes pp-rise { from { opacity: 0; transform: translateY(36px); } }
+  @keyframes pp-shake { 20% { transform: translateX(-12px); } 40% { transform: translateX(10px); } 60% { transform: translateX(-7px); } 80% { transform: translateX(4px); } }
+}
+@media (prefers-reduced-transparency: reduce) { .pp-dialog, .pp-overlay { background: #0b0d12; background: light-dark(#eef1f7, #0b0d12); } }
+/* Ecrã baixo ou deitado: tudo cabe sem deslizar. */
+@media (max-height: 700px) { .pp { --pp-key: 64px; } .pp-keys { gap: 10px 22px; } .pp-key span { font-size: 27px; } }
+@media (max-height: 520px) {
+  .pp { --pp-key: 46px; display: grid; grid-template-columns: 1fr auto; column-gap: 28px; max-width: 620px; }
+  .pp > * { grid-column: 1; }
+  .pp > .pp-keys { grid-column: 2; grid-row: 1 / span 6; align-self: center; gap: 8px 18px; }
+  .pp-key small { display: none; }
+  .pp-key span { font-size: 22px; }
+  .pp-foot { width: auto; justify-content: center; }
+}
+/* Sessão expirada com um diálogo aberto: ele espera escondido, para não tapar o pedido do PIN. */
+.app-shell[inert] dialog { display: none; }

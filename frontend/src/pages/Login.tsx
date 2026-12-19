@@ -295,6 +295,12 @@ function Login({ onVerificationRequired, onPinRequired, onLoginSuccess, onRegist
           </>
           )}
 
+          <p className="login-legal">
+            <a href="/termos/" target="_blank" rel="noopener">Termos de utilização</a>
+            <span aria-hidden="true">·</span>
+            <a href="/privacidade/" target="_blank" rel="noopener">Política de Privacidade</a>
+          </p>
+
           <footer className="login-footer">
             <span>© {new Date().getFullYear()} SentriX</span>
             <span>Segurança, sempre consigo.</span>

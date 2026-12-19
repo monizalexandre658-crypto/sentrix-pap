@@ -7,6 +7,32 @@ import {
 } from "../../services/phoneKey";
 import "./phone-key.css";
 import Skeleton from "../common/Skeleton";
+import { PinPrompt } from "../common/PinPad";
+import SwipeRow from "../common/SwipeRow";
+import XrayCar, { type XrayPart } from "../common/XrayCar";
+
+const KEY_PARTS: XrayPart[] = [{ id: "device", label: "Dispositivo SentriX", at: [421, 70] }];
+
+/** O telemóvel fala por Bluetooth com o dispositivo escondido no carro: o desenho em vez do texto. */
+function KeyPicture({ linked, vehicle }: { linked: boolean; vehicle: Vehicle }) {
+  return (
+    <div className="pk-picture">
+      <XrayCar label="O telemóvel liga-se por Bluetooth ao dispositivo SentriX dentro do carro" vehicle={vehicle} parts={KEY_PARTS}>
+        {({ device: [x, y] }) => (
+          <>
+            <path className={`pk-link${linked ? " is-linked" : ""}`} d={`M925 660C830 560 ${x + 190} ${y + 120} ${x + 31} ${y + 18}`} />
+            <g className="pk-phone">
+              <rect x="912" y="590" width="104" height="190" rx="22" />
+              <path d="M946 612h36" />
+              <path className="pk-phone-key" d="M964 660a20 20 0 1 1-.1 0zM964 700v48M964 728h16M964 746h12" />
+            </g>
+          </>
+        )}
+      </XrayCar>
+      <p className="pk-caption">O seu telemóvel é a chave. Sem ele por perto, recebe um aviso.</p>
+    </div>
+  );
+}
 
 interface PhoneKeyPanelProps {
   vehicle: Vehicle;
@@ -31,25 +57,6 @@ const STATE_TEXT: Record<KeySessionState, string> = {
   connected: "Ligado",
   error: "Sem ligação",
 };
-
-function PinField({ value, onChange, disabled }: { value: string; onChange: (v: string) => void; disabled: boolean }) {
-  return (
-    <label className="cc-field">
-      <span>PIN de 6 dígitos</span>
-      <input
-        type="password"
-        inputMode="numeric"
-        autoComplete="off"
-        pattern="\d{6}"
-        maxLength={6}
-        required
-        value={value}
-        onChange={(event) => onChange(event.target.value.replace(/\D/g, ""))}
-        disabled={disabled}
-      />
-    </label>
-  );
-}
 
 export default function PhoneKeyPanel({ vehicle }: PhoneKeyPanelProps) {
   const native = isPhoneKeyAvailable();
@@ -91,10 +98,7 @@ export default function PhoneKeyPanel({ vehicle }: PhoneKeyPanelProps) {
 
   return (
     <div className="pk-panel">
-      <p className="pk-lead">
-        O telemóvel do dono passa a ser a chave do carro: o SentriX reconhece-o por Bluetooth e avisa se o carro for ligado
-        ou andar sem ele.
-      </p>
+      <KeyPicture linked={localActive} vehicle={vehicle} />
 
       {!serial && <div className="pk-card pk-warn">Associe primeiro um dispositivo SentriX a este veículo.</div>}
 
@@ -112,7 +116,7 @@ export default function PhoneKeyPanel({ vehicle }: PhoneKeyPanelProps) {
 
       {serial && !native && (
         <div className="pk-card pk-muted">
-          Para usar o telemóvel como chave, abra a app SentriX no Android. Aqui pode ver e revogar os telemóveis registados.
+          Para registar a chave, abra a app SentriX no Android.
         </div>
       )}
 
@@ -150,23 +154,18 @@ function RegisterCard({ vehicleId, serial, disabledReason, stale, onRegistered }
   vehicleId: number; serial: string; disabledReason: string; stale: boolean; onRegistered: () => void;
 }) {
   const [label, setLabel] = useState("O meu telemóvel");
-  const [pin, setPin] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const [askPin, setAskPin] = useState(false);
 
-  async function submit(event: FormEvent) {
+  function submit(event: FormEvent) {
     event.preventDefault();
-    setBusy(true);
-    setError("");
+    setAskPin(true);
+  }
+
+  async function register(pin: string) {
     try {
       await registerThisPhone(vehicleId, serial, label.trim(), pin);
-      setPin("");
-      onRegistered();
     } catch (err) {
-      setPin("");
-      setError(describeKeyError(err));
-    } finally {
-      setBusy(false);
+      throw new Error(describeKeyError(err));
     }
   }
 
@@ -180,15 +179,19 @@ function RegisterCard({ vehicleId, serial, disabledReason, stale, onRegistered }
         <>
           <label className="cc-field">
             <span>Nome do telemóvel</span>
-            <input value={label} maxLength={40} required onChange={(e) => setLabel(e.target.value)} disabled={busy} />
+            <input value={label} maxLength={40} required onChange={(e) => setLabel(e.target.value)} />
           </label>
-          <PinField value={pin} onChange={setPin} disabled={busy} />
-          {error && <div className="cc-dialog-error" role="alert"><p>{error}</p></div>}
-          <button type="submit" className="cc-primary-button" disabled={busy || pin.length !== 6 || !label.trim()}>
-            {busy ? "A registar…" : "Registar como chave"}
-          </button>
+          <button type="submit" className="cc-primary-button" disabled={!label.trim()}>Registar como chave</button>
+          {askPin && (
+            <PinPrompt
+              hint="Para registar este telemóvel como chave."
+              onPin={register}
+              onDone={() => { setAskPin(false); onRegistered(); }}
+              onCancel={() => setAskPin(false)}
+            />
+          )}
           <p className="pk-fine">
-            A chave fica no cofre do Android. Para ligar o carro é pedida a impressão digital ou o código do telemóvel.
+            Ao ligar o carro, é pedida a impressão digital ou o código do telemóvel.
           </p>
         </>
       )}
@@ -323,7 +326,7 @@ function ThisPhoneCard({ keyInfo }: { keyInfo: LocalPhoneKey }) {
         <span className="pk-switch-track" aria-hidden="true" />
         <span className="pk-switch-text">
           <strong>Chave em segundo plano</strong>
-          <span>Funciona com a app fechada. Fica uma notificação com "Desbloquear" e "Parar".</span>
+          <span>Funciona com a app fechada.</span>
         </span>
       </label>
 
@@ -332,10 +335,8 @@ function ThisPhoneCard({ keyInfo }: { keyInfo: LocalPhoneKey }) {
         <div><dt>Prova de dono</dt><dd>{formatTime(authAt)}</dd></div>
       </dl>
       <p className="pk-fine">
-        {background
-          ? "O telemóvel liga-se sozinho quando está perto do carro. A presença funciona com o ecrã bloqueado; a prova de dono pede sempre a impressão digital ou o código."
-          : "Sem a chave em segundo plano, só funciona com a app aberta neste ecrã."}{" "}
-        O SentriX não confirma cada prova por Bluetooth: o resultado aparece nos Eventos do veículo.
+        {background ? "" : "Sem segundo plano, só funciona com este ecrã aberto. "}
+        O resultado de cada prova aparece nos Eventos.
       </p>
     </div>
   );
@@ -345,49 +346,49 @@ function KeyRow({ vehicleId, item, isThisPhone, onRevoked }: {
   vehicleId: number; item: PhoneKeyView; isThisPhone: boolean; onRevoked: () => void;
 }) {
   const [open, setOpen] = useState(false);
-  const [pin, setPin] = useState("");
   const [stolen, setStolen] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const [askPin, setAskPin] = useState(false);
 
-  async function submit(event: FormEvent) {
-    event.preventDefault();
-    setBusy(true);
-    setError("");
+  async function revoke(pin: string) {
     try {
       await revokePhoneKey(vehicleId, item.id, pin, stolen);
-      onRevoked();
     } catch (err) {
-      setPin("");
-      setError(describeKeyError(err));
-      setBusy(false);
+      throw new Error(describeKeyError(err));
     }
   }
 
   return (
-    <li className="pk-row">
-      <div className="pk-row-main">
-        <div>
-          <strong>{item.label}{isThisPhone && <em className="pk-badge">este</em>}</strong>
-          <span>Chave n.º {item.keyIndex} · desde {formatDate(item.createdAt)}</span>
-        </div>
-        {!open && <button type="button" className="pk-link" onClick={() => setOpen(true)}>Revogar</button>}
-      </div>
-      {open && (
-        <form className="pk-revoke" onSubmit={submit}>
-          <PinField value={pin} onChange={setPin} disabled={busy} />
-          <label className="pk-check">
-            <input type="checkbox" checked={stolen} onChange={(e) => setStolen(e.target.checked)} disabled={busy} />
-            <span>Este telemóvel foi roubado ou perdido</span>
-          </label>
-          {error && <div className="cc-dialog-error" role="alert"><p>{error}</p></div>}
-          <div className="pk-actions">
-            <button type="button" className="cc-button" onClick={() => { setOpen(false); setPin(""); setError(""); }} disabled={busy}>Cancelar</button>
-            <button type="submit" className="cc-primary-button pk-danger" disabled={busy || pin.length !== 6}>
-              {busy ? "A revogar…" : "Revogar"}
-            </button>
+    <li>
+      <SwipeRow disabled={open} action={{ label: "Revogar", doneLabel: "Revogado", icon: "trash", tone: "danger", confirms: true, run: () => setOpen(true) }}>
+        <div className="pk-row">
+          <div className="pk-row-main">
+            <div>
+              <strong>{item.label}{isThisPhone && <em className="pk-badge">este</em>}</strong>
+              <span>Chave n.º {item.keyIndex} · desde {formatDate(item.createdAt)}</span>
+            </div>
+            {!open && <button type="button" className="pk-link" onClick={() => setOpen(true)}>Revogar</button>}
           </div>
-        </form>
+          {open && (
+            <form className="pk-revoke" onSubmit={(event) => { event.preventDefault(); setAskPin(true); }}>
+              <label className="pk-check">
+                <input type="checkbox" checked={stolen} onChange={(e) => setStolen(e.target.checked)} />
+                <span>Este telemóvel foi roubado ou perdido</span>
+              </label>
+              <div className="pk-actions">
+                <button type="button" className="cc-button" onClick={() => setOpen(false)}>Cancelar</button>
+                <button type="submit" className="cc-primary-button pk-danger">Revogar</button>
+              </div>
+            </form>
+          )}
+        </div>
+      </SwipeRow>
+      {askPin && (
+        <PinPrompt
+          hint={`Para revogar a chave «${item.label}».`}
+          onPin={revoke}
+          onDone={onRevoked}
+          onCancel={() => setAskPin(false)}
+        />
       )}
     </li>
   );

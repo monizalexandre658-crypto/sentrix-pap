@@ -7,7 +7,9 @@ import {
   getEventLabel,
 } from "../../lib/eventLabels";
 import type { VehicleEvent } from "../../types/vehicle";
+import { readArchived, setArchived } from "../../lib/archive";
 import Skeleton from "../common/Skeleton";
+import SwipeRow from "../common/SwipeRow";
 
 const VISIBLE_EVENTS = 50;
 const EVENTS_POLL_MS = 15_000;
@@ -22,6 +24,8 @@ export default function EventsPanel({ vehicleId, refreshKey, isSimulated }: Even
   const [events, setEvents] = useState<VehicleEvent[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [archived, setArchivedIds] = useState(() => readArchived(vehicleId));
+  const [showArchived, setShowArchived] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -37,10 +41,18 @@ export default function EventsPanel({ vehicleId, refreshKey, isSimulated }: Even
   useEffect(() => {
     setLoading(true);
     setEvents([]);
+    setArchivedIds(readArchived(vehicleId));
+    setShowArchived(false);
     void load();
-  }, [load, refreshKey]);
+  }, [load, refreshKey, vehicleId]);
 
   useVisiblePolling(load, EVENTS_POLL_MS);
+
+  const hidden = new Set(archived);
+  const archivedCount = events.filter((event) => hidden.has(event.id)).length;
+  // Sem nada arquivado para ver, volta sozinho à lista.
+  const inArchive = showArchived && archivedCount > 0;
+  const shown = events.filter((event) => hidden.has(event.id) === inArchive);
 
   return (
     <div className="tx-events">
@@ -48,19 +60,42 @@ export default function EventsPanel({ vehicleId, refreshKey, isSimulated }: Even
       {!loading && error && <p className="cc-error-text" role="alert">{error}</p>}
       {!loading && !error && events.length === 0 && <p className="cc-muted">Ainda não há eventos registados.</p>}
 
-      {events.length > 0 && (
-        <ul className="cc-events">
-          {events.map((event) => (
-            <li key={event.id} className={event.type === "THEFT_BUTTON" ? "cc-event cc-event-alert" : "cc-event"}>
-              <span className="cc-event-type">{getEventLabel(event.type)}</span>
-              <span className="cc-event-meta">
-                {formatDateTime(event.occurredAt)} · {EVENT_SOURCE_LABELS[event.source] ?? event.source}
-                {isSimulated && event.source === "DEVICE" && " · simulação"}
-              </span>
-            </li>
-          ))}
-        </ul>
+      {archivedCount > 0 && (
+        <button type="button" className="cc-button tx-archive-toggle" aria-pressed={inArchive} onClick={() => setShowArchived(!inArchive)}>
+          {inArchive ? "Voltar aos eventos" : `Ver arquivados (${archivedCount})`}
+        </button>
       )}
+      {shown.length > 0 && (
+        <>
+          <p className="sw-tip">
+            {inArchive ? "Arquivados só neste aparelho. Arraste para a esquerda para repor." : "Arraste um evento para a esquerda para o arquivar."}
+          </p>
+          <ul className="cc-events">
+            {shown.map((event) => (
+              <li key={event.id}>
+                <SwipeRow
+                  action={{
+                    label: inArchive ? "Repor" : "Arquivar",
+                    doneLabel: inArchive ? "Evento reposto" : "Evento arquivado",
+                    icon: "archive",
+                    tone: "archive",
+                    run: () => setArchivedIds(setArchived(vehicleId, event.id, !inArchive)),
+                  }}
+                >
+                  <div className={event.type === "THEFT_BUTTON" ? "cc-event cc-event-alert" : "cc-event"}>
+                    <span className="cc-event-type">{getEventLabel(event.type)}</span>
+                    <span className="cc-event-meta">
+                      {formatDateTime(event.occurredAt)} · {EVENT_SOURCE_LABELS[event.source] ?? event.source}
+                      {isSimulated && event.source === "DEVICE" && " · simulação"}
+                    </span>
+                  </div>
+                </SwipeRow>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {!loading && !error && events.length > 0 && shown.length === 0 && <p className="cc-muted">Todos os eventos estão arquivados.</p>}
     </div>
   );
 }

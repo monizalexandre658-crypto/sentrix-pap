@@ -94,7 +94,7 @@
 }
 
 .verify-brand-tagline {
-  font-size: 13px;
+  font-size: 14px;
   color: rgba(240, 237, 230, 0.55); color: light-dark(rgba(25, 28, 36, 0.632), rgba(240, 237, 230, 0.55));
   line-height: 1.6;
 }
@@ -135,7 +135,7 @@
 }
 
 .verify-subheading {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--text-secondary);
   margin: 0 0 28px;
   line-height: 1.55;
@@ -152,7 +152,7 @@
   color: #b8860b; color: light-dark(#7e5c08, #b8860b);
   border-radius: 5px;
   padding: 11px 14px;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.5;
   margin-bottom: 12px;
 }
@@ -177,7 +177,7 @@
   color: var(--error-text);
   border-radius: 5px;
   padding: 11px 14px;
-  font-size: 13px;
+  font-size: 14px;
   margin-bottom: 18px;
 }
 
@@ -187,7 +187,7 @@
   color: var(--success-text);
   border-radius: 5px;
   padding: 11px 14px;
-  font-size: 13px;
+  font-size: 14px;
   margin-bottom: 18px;
 }
 
@@ -250,7 +250,7 @@
 
 .verify-resend {
   text-align: center;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--text-secondary);
 }
 
@@ -259,7 +259,7 @@
   border: none;
   color: var(--brand-blue);
   cursor: pointer;
-  font-size: 13px;
+  font-size: 14px;
   font-family: Arial, Helvetica, sans-serif;
   padding: 0;
   text-decoration: underline;
@@ -319,3 +319,16 @@
     align-items: flex-start;
   }
 }
+
+/* ── Confirmação automática: estado de espera e código num só campo ── */
+.verify-waiting { display: flex; align-items: center; gap: 10px; margin: -12px 0 22px; font-size: 14px; color: var(--text-secondary); }
+.verify-waiting span { width: 16px; height: 16px; flex: none; border: 2px solid var(--border-color); border-top-color: var(--brand-blue); border-radius: 50%; animation: verify-spin 900ms linear infinite; }
+@keyframes verify-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .verify-waiting span { animation-duration: 4s; } }
+.verify-code { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; font-size: 14px; color: var(--text-secondary); }
+.verify-code .verify-code-input { flex: none; width: 100%; box-sizing: border-box; letter-spacing: 0.5em; text-indent: 0.5em; }
+.verify-code-input::placeholder { color: var(--text-secondary); opacity: 0.5; }
+.verify-done { text-align: center; }
+.verify-done .verify-icon-wrap { margin-inline: auto; }
+.verify-done.is-ok .verify-icon-wrap { background: rgba(34, 197, 94, 0.16); }
+.verify-done.is-ok .verify-icon-wrap svg { color: #22c55e; color: light-dark(#15803d, #22c55e); }

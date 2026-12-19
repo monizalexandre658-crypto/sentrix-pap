@@ -119,14 +119,14 @@
       .toc ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       section { padding: 20px 18px; }
     }
-    @media (max-width: 440px) { .toc ol { grid-template-columns: minmax(0, 1fr); } .nav a:first-child { display: none; } }
+    @media (max-width: 440px) { .toc ol { grid-template-columns: minmax(0, 1fr); } .nav a[href="/download/"] { display: none; } }
   </style>
 </head>
 <body>
   <div class="topbar">
     <div class="topbar-in">
       <a class="brand" href="/"><img src="/download/app-icon.png" alt="" /><span>SENTRIX</span></a>
-      <nav class="nav"><a href="/download/">Download</a><a href="/">Entrar</a></nav>
+      <nav class="nav"><a href="/termos/">Termos</a><a href="/download/">Download</a><a href="/">Entrar</a></nav>
     </div>
   </div>
 
@@ -136,7 +136,7 @@
       <h1>Política de Privacidade</h1>
       <div class="rule"></div>
       <p class="lead">A SentriX protege o seu veículo. Para isso precisa de alguns dados seus e do carro. Aqui explicamos, sem letra miúda, o que guardamos, porquê, onde e como pode pedir para apagar tudo.</p>
-      <p class="meta">Última atualização: 25 de novembro de 2026 · Aplica-se a app.sentrixguard.pt, api.sentrixguard.pt e à app Android</p>
+      <p class="meta">Última atualização: 16 de dezembro de 2026 · Aplica-se a app.sentrixguard.pt, api.sentrixguard.pt e à app Android</p>
     </header>
 
     <nav class="toc" aria-label="Índice">
@@ -157,7 +157,7 @@
     <article>
       <section id="responsavel">
         <h2><span class="n">01</span>Quem somos</h2>
-        <p>A SentriX é um sistema de segurança automóvel desenvolvido como <strong>Prova de Aptidão Profissional (PAP)</strong>: um dispositivo instalado no veículo, uma app web e uma app Android. O responsável pelo tratamento dos dados é o autor do projeto, contactável pelo email indicado na secção <a href="#direitos">Os seus direitos</a>.</p>
+        <p>A SentriX é um sistema de segurança do veículo desenvolvido como <strong>Prova de Aptidão Profissional (PAP)</strong>: um dispositivo instalado no veículo, uma app web (que também se instala no iPhone a partir do Safari) e uma app Android. O responsável pelo tratamento dos dados é o autor do projeto, contactável pelo email indicado na secção <a href="#direitos">Os seus direitos</a>.</p>
         <p>A SentriX não vende dados, não mostra publicidade e não usa ferramentas de análise ou rastreio de terceiros.</p>
       </section>
 
@@ -166,13 +166,17 @@
         <div class="table"><table>
           <thead><tr><th>Categoria</th><th>O quê</th><th>De onde vem</th></tr></thead>
           <tbody>
-            <tr><td>Conta</td><td>Nome, email, palavra-passe (guardada apenas como hash), telefones e email de emergência (opcionais), PIN da app e PIN de coação (guardados apenas como hash)</td><td>Introduzidos por si</td></tr>
+            <tr><td>Conta</td><td>Nome, email, palavra-passe (guardada apenas como hash), telefone, telefone e email de emergência (obrigatórios no registo), PIN da app e PIN de coação (guardados apenas como hash)</td><td>Introduzidos por si</td></tr>
             <tr><td>Login com Google</td><td>Identificador da conta Google, nome e email. Não temos acesso à sua palavra-passe Google nem a outros dados da conta.</td><td>Google, com a sua autorização</td></tr>
-            <tr><td>Contactos de confiança</td><td>Nome e email das pessoas que escolher avisar em caso de alerta</td><td>Introduzidos por si</td></tr>
-            <tr><td>Veículo</td><td>Matrícula, dados do veículo e documentos que carregar (ex.: seguro, DUA)</td><td>Introduzidos por si</td></tr>
-            <tr><td>Localização e eventos</td><td>Posição GPS, velocidade, estado do veículo, alarmes e ocorrências</td><td>Dispositivo SentriX instalado no carro</td></tr>
+            <tr><td>Contacto de emergência e guardiões</td><td>O telefone e o email de emergência que indicar no registo, e o nome e o email de até 3 guardiões que escolher. Confirme com essas pessoas que aceitam receber os avisos.</td><td>Introduzidos por si</td></tr>
+            <tr><td>Veículo</td><td>Marca, modelo e matrícula. O PDF do documento único do veículo é lido para confirmar estes dados; se o carregar nos documentos do veículo, fica guardado até o apagar.</td><td>Introduzidos por si</td></tr>
+            <tr><td>Instalação e pagamentos</td><td>Dia, hora e morada da instalação, encomendas, anuidade e os comprovativos de pagamento que enviar (imagem ou PDF)</td><td>Introduzidos por si e pelo técnico</td></tr>
+            <tr><td>Localização e eventos</td><td>Posição GPS, velocidade, estado do veículo, alarmes, ocorrências e o estado do imobilizador do arranque</td><td>Dispositivo SentriX instalado no carro</td></tr>
             <tr><td>Chave do telemóvel</td><td>Identificador do telemóvel registado e chaves criptográficas (cifradas no servidor; no telemóvel ficam no Android Keystore). Quando usa a chave, a localização aproximada do telemóvel pode ir na prova enviada ao veículo.</td><td>App Android</td></tr>
-            <tr><td>Assistente</td><td>As mensagens que escreve ao assistente de IA da app</td><td>Introduzidas por si</td></tr>
+            <tr><td>Presença no habitáculo</td><td>Na função «Ninguém fica para trás»: se o radar sente alguém dentro do carro e a temperatura interior. O radar não tem câmara nem microfone.</td><td>Dispositivo SentriX instalado no carro</td></tr>
+            <tr><td>Notificações</td><td>O identificador de cada aparelho onde ativar as notificações (no Android, o do Firebase; no iPhone e nos browsers, a subscrição criada pelo browser)</td><td>A app, com a sua autorização</td></tr>
+            <tr><td>Rotas e locais</td><td>Os destinos que pesquisar e os locais que guardar (por exemplo, Casa e Trabalho)</td><td>Introduzidos por si</td></tr>
+            <tr><td>Assistente</td><td>As mensagens que escreve ao assistente de IA da app. São usadas só para responder e não ficam guardadas na base de dados.</td><td>Introduzidas por si</td></tr>
             <tr><td>Registos técnicos</td><td>Registo de auditoria de ações sensíveis (ex.: inícios de sessão, revogação de chaves), com data e identificadores internos</td><td>Gerados pelo sistema</td></tr>
           </tbody>
         </table></div>
@@ -182,7 +186,7 @@
         <h2><span class="n">03</span>Para que servem</h2>
         <ul>
           <li><strong>Prestar o serviço</strong>: mostrar onde está o veículo, detetar movimentos suspeitos, ativar modos de proteção e gerar relatórios de ocorrência (execução do contrato).</li>
-          <li><strong>Avisar</strong>: enviar emails de verificação de conta e alertas a si e aos contactos de confiança que indicou.</li>
+          <li><strong>Avisar</strong>: enviar emails e notificações a si e, nos casos graves, ao contacto de emergência e aos guardiões. Numa declaração de roubo ou num SOS, o contacto de emergência recebe por email o relatório em PDF com a localização do veículo e a esquadra ou o hospital mais próximo.</li>
           <li><strong>Segurança</strong>: proteger a conta, impedir acessos indevidos e manter um registo de auditoria (interesse legítimo).</li>
           <li><strong>Responder às suas perguntas</strong> através do assistente da app.</li>
         </ul>
@@ -194,9 +198,13 @@
         <p>Usamos apenas os fornecedores necessários para funcionar, cada um só com os dados de que precisa:</p>
         <ul>
           <li><strong>OVHcloud</strong>: servidor onde a SentriX está alojada, na Alemanha (União Europeia).</li>
-          <li><strong>Brevo</strong>: envio de emails (endereço de destino e conteúdo da mensagem).</li>
-          <li><strong>Google</strong>: apenas se escolher “Entrar com Google”.</li>
+          <li><strong>Brevo</strong>: envio de emails (endereço de destino, conteúdo da mensagem e os PDF anexados).</li>
+          <li><strong>Google</strong>: “Entrar com Google”, se o escolher, e o Firebase Cloud Messaging, que entrega as notificações no Android.</li>
+          <li><strong>Apple, Mozilla e Microsoft</strong>: entregam as notificações no iPhone e nos browsers. A mensagem vai cifrada, e só o seu aparelho a consegue ler.</li>
           <li><strong>Cloudflare Workers AI</strong>: recebe as mensagens que escreve ao assistente, para gerar a resposta. Não enviamos a localização nem os dados do veículo.</li>
+          <li><strong>OpenStreetMap (Nominatim)</strong>: procura a esquadra e o hospital mais próximos. Recebe só uma posição arredondada a cerca de 100 metros, sem dados seus nem do veículo.</li>
+          <li><strong>OpenRouteService (HeiGIT, Alemanha)</strong>: calcula as rotas. Recebe as coordenadas de partida e de destino.</li>
+          <li><strong>OpenFreeMap e OpenStreetMap</strong>: fornecem as imagens do mapa; <strong>Google Fonts</strong>: os tipos de letra; <strong>flagcdn</strong>: as bandeiras do indicativo telefónico. Como qualquer site, estes serviços recebem o endereço IP de quem os pede.</li>
           <li><strong>Let's Encrypt</strong>: certificado HTTPS. Não recebe dados pessoais.</li>
         </ul>
         <div class="chips"><span class="chip">Sem publicidade</span><span class="chip">Sem venda de dados</span><span class="chip">Sem analytics</span></div>
@@ -208,10 +216,10 @@
         <ul>
           <li>Dados de conta, veículo, localização e eventos: enquanto a conta estiver ativa.</li>
           <li>Fila de emails já enviados: apagada automaticamente ao fim de <strong>30 dias</strong>.</li>
-          <li>Cópias de segurança: diárias, no próprio servidor e com acesso restrito, guardadas durante <strong>14 dias</strong>.</li>
+          <li>Cópias de segurança: diárias, no próprio servidor e com acesso restrito, guardadas durante <strong>14 dias</strong>. Para não se perderem se o servidor falhar, são também copiadas todos os dias para o computador do responsável pelo projeto, onde ficam <strong>90 dias</strong>.</li>
           <li>Registo de auditoria: mantido mesmo após apagar a conta, só com identificadores internos, para provar a integridade do sistema.</li>
         </ul>
-        <p>Quando pede para apagar a conta, os dados são removidos da base de dados e desaparecem das cópias de segurança no máximo 14 dias depois.</p>
+        <p>Quando pede para apagar a conta, os dados são removidos da base de dados e desaparecem das cópias de segurança no máximo 90 dias depois.</p>
       </section>
 
       <section id="seguranca">
@@ -220,14 +228,14 @@
           <li>Todas as ligações usam <strong>HTTPS</strong> com HSTS.</li>
           <li>Palavras-passe e PIN guardados apenas como hash; chaves sensíveis cifradas.</li>
           <li>O dispositivo do carro comunica com mensagens assinadas e cifradas; os relatórios de ocorrência são assinados digitalmente.</li>
-          <li>A base de dados não está acessível pela internet; o servidor só expõe as portas web.</li>
+          <li>A base de dados não está acessível pela internet; o servidor só expõe as portas web e o acesso de administração, que só funciona com uma chave protegida por frase-passe.</li>
         </ul>
       </section>
 
       <section id="armazenamento">
         <h2><span class="n">07</span>Armazenamento no dispositivo</h2>
-        <p>A SentriX não usa cookies de publicidade nem de análise. Guarda no seu navegador ou telemóvel apenas o necessário: a sessão iniciada, preferências da app (por exemplo, se já viu a apresentação inicial) e, na app Android, as chaves do telemóvel dentro do Android Keystore.</p>
-        <p>A app Android pede permissões de <strong>Bluetooth</strong> (falar com o carro), <strong>localização</strong> (requisito do Android para Bluetooth e para a prova de proximidade), <strong>notificações</strong> e <strong>biometria</strong> (confirmar o desbloqueio). Pode retirá-las a qualquer momento nas definições do Android.</p>
+        <p>A SentriX não usa cookies. Por isso não lhe mostramos nenhum aviso de cookies. Guarda no seu navegador ou telemóvel apenas o necessário: a sessão iniciada, preferências da app (por exemplo, o veículo escolhido, o fundo claro ou escuro e se já viu a apresentação inicial) e, na app Android, as chaves do telemóvel dentro do Android Keystore.</p>
+        <p>A app Android pede permissões de <strong>Bluetooth</strong> (falar com o carro), <strong>localização</strong> (requisito do Android para Bluetooth e para a prova de proximidade), <strong>notificações</strong> e <strong>biometria</strong> (confirmar o desbloqueio). Pode retirá-las a qualquer momento nas definições do Android. No iPhone e nos browsers, a autorização das notificações retira-se nas definições do próprio aparelho.</p>
       </section>
 
       <section id="direitos">
@@ -245,6 +253,6 @@
     </article>
   </div>
 
-  <footer>© 2026 SentriX · Segurança, sempre consigo.</footer>
+  <footer>© 2026 SentriX · Segurança, sempre consigo. · <a href="/termos/">Termos de utilização</a></footer>
 </body>
 </html>

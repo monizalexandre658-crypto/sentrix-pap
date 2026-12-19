@@ -13,6 +13,7 @@ import {
   passwordResetRequestRateLimit,
   passwordResetConfirmRateLimit,
 } from "../middlewares/auth-rate-limit.middleware";
+import { verificationStatusRateLimit } from "../middlewares/verify-status-rate-limit";
 
 const router = Router();
 const authController = new AuthController();
@@ -20,6 +21,7 @@ const authController = new AuthController();
 router.post("/register", registerRateLimit, (req, res) => authController.register(req, res));
 router.post("/login", loginRateLimit, (req, res) => authController.login(req, res));
 router.post("/verify-email", verifyEmailRateLimit, (req, res) => authController.verifyEmail(req, res));
+router.post("/verification-status", verificationStatusRateLimit, (req, res) => authController.verificationStatus(req, res));
 router.post("/resend-verification", resendVerificationRateLimit, (req, res) => authController.resendVerification(req, res));
 // Diz ao frontend se o botão "Entrar com Google" deve aparecer. Só devolve o Client ID (público).
 router.get("/google/config", (_req, res) => {

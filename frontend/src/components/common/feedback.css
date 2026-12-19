@@ -64,7 +64,7 @@
   animation: sx-toast-in 0.18s ease-out;
 }
 .sx-toast > svg { flex: none; margin-top: 1px; color: #7dd3fc; color: light-dark(#0369a1, #7dd3fc); }
-.sx-toast p { flex: 1; min-width: 0; margin: 0; font-size: 13.5px; line-height: 1.45; overflow-wrap: anywhere; }
+.sx-toast p { flex: 1; min-width: 0; margin: 0; font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
 .sx-toast-success { border-left-color: var(--sx-ok, #22c55e); border-left-color: var(--sx-ok, light-dark(#16a34a, #22c55e)); }
 .sx-toast-success > svg { color: #4ade80; color: light-dark(#15803d, #4ade80); }
 .sx-toast-error { border-left-color: var(--sx-alert, #ef4444); border-left-color: var(--sx-alert, light-dark(#dc2626, #ef4444)); }

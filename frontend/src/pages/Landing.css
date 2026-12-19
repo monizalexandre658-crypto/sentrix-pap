@@ -68,7 +68,7 @@
 .btn-ghost {
   padding: 9px 18px;
   border-radius: 9px;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .btn-outline {
@@ -99,7 +99,7 @@
 .btn-primary-sm {
   padding: 10px 20px;
   border-radius: 9px;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .btn-primary {
@@ -156,7 +156,7 @@
   border-radius: 999px;
   background: rgba(56, 189, 248, 0.08);
   font-family: var(--sx-mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: #a5e3ff; color: light-dark(#006b9b, #a5e3ff);
@@ -238,7 +238,7 @@
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   font-family: var(--sx-mono);
-  font-size: 10px;
+  font-size: 11.5px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: #a5e3ff; color: light-dark(#006b9b, #a5e3ff);
@@ -284,7 +284,7 @@
   top: 8px;
   right: 11px;
   font-family: var(--sx-mono);
-  font-size: 10px;
+  font-size: 11.5px;
   color: rgba(165, 227, 255, 0.55); color: light-dark(rgba(0, 107, 155, 0.55), rgba(165, 227, 255, 0.55));
 }
 
@@ -296,7 +296,7 @@
 
 .feature-label {
   padding-right: 12px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   line-height: 1.35;
   color: rgba(232, 234, 242, 0.88); color: light-dark(#181b22, rgba(232, 234, 242, 0.88));
@@ -332,3 +332,16 @@
     padding: 14px;
   }
 }
+
+/* Termos e privacidade no fundo da página inicial. */
+.landing-legal {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 20px auto 8px;
+  font-size: 13.5px;
+  color: rgba(232,234,242,0.45); color: light-dark(rgba(24, 27, 34, 0.55), rgba(232,234,242,0.45));
+}
+.landing-legal a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.landing-legal a:hover { color: #6ea8ff; color: light-dark(#1557e0, #6ea8ff); }

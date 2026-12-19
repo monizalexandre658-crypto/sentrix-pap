@@ -1,6 +1,8 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { acceptInstallation, installerPhotoUrl, pendingInstallation, type PendingInstallation } from "../../services/documents";
 import Dialog from "../common/Dialog";
+import DrawnCheck from "../common/DrawnCheck";
+import { PinPrompt } from "../common/PinPad";
 import Icon from "../common/Icon";
 
 const DATE = new Intl.DateTimeFormat("pt-PT", { dateStyle: "long", timeStyle: "short" });
@@ -19,9 +21,8 @@ export default function InstallationAcceptance({
 }) {
   const [pending, setPending] = useState<PendingInstallation | null>(null);
   const [open, setOpen] = useState(false);
-  const [pin, setPin] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const [askPin, setAskPin] = useState(false);
+  const resultRef = useRef<{ certificate: string; warranty: string; emailed: boolean } | null>(null);
   const [done, setDone] = useState<{ certificate: string; warranty: string; emailed: boolean } | null>(null);
   // F6.2: fotografia do técnico, para o cliente confirmar quem fez a instalação.
   const [photo, setPhoto] = useState<string | null>(null);
@@ -55,28 +56,28 @@ export default function InstallationAcceptance({
     void load();
   }, [load]);
 
-  async function submit(event: FormEvent) {
+  function submit(event: FormEvent) {
     event.preventDefault();
+    setAskPin(true);
+  }
+
+  async function accept(pin: string) {
     if (!pending) return;
-    setBusy(true);
-    setError("");
-    try {
-      const r = await acceptInstallation(vehicleId, pending.id, pin);
-      setDone({ certificate: r.certificate.number, warranty: r.warranty.number, emailed: r.email === "QUEUED" });
-      setPending(null);
-      setOpen(false);
-    } catch (err) {
-      setPin("");
-      setError(err instanceof Error ? err.message : "Não foi possível confirmar.");
-    } finally {
-      setBusy(false);
-    }
+    const r = await acceptInstallation(vehicleId, pending.id, pin);
+    resultRef.current = { certificate: r.certificate.number, warranty: r.warranty.number, emailed: r.email === "QUEUED" };
+  }
+
+  function accepted() {
+    setAskPin(false);
+    setOpen(false);
+    setPending(null);
+    setDone(resultRef.current);
   }
 
   if (done) {
     return (
       <div className="dc-banner dc-banner-ok" role="status">
-        <Icon name="check" size={18} />
+        <DrawnCheck size={22} />
         <p>
           Instalação confirmada. Certificado <strong>{done.certificate}</strong> e garantia <strong>{done.warranty}</strong>
           {done.emailed ? " emitidos e enviados por email." : " emitidos."}
@@ -92,11 +93,11 @@ export default function InstallationAcceptance({
       <div className="dc-banner" role="status">
         {photo ? <img className="dc-tech-photo" src={photo} alt={`Fotografia de ${pending.installerName}`} /> : <Icon name="wrench" size={18} />}
         <p><strong>{pending.installerName}</strong> concluiu a instalação do dispositivo no {pending.plate}. Confirma?</p>
-        <button type="button" className="cc-primary-button" onClick={() => { setError(""); setPin(""); setOpen(true); }}>Confirmar</button>
+        <button type="button" className="cc-primary-button" onClick={() => setOpen(true)}>Confirmar</button>
       </div>
 
       {open && (
-        <Dialog title="Confirmar a instalação" onClose={() => setOpen(false)} busy={busy}>
+        <Dialog title="Confirmar a instalação" onClose={() => setOpen(false)}>
           <form className="cc-dialog-body" onSubmit={submit}>
             <dl className="dc-facts">
               <div>
@@ -115,19 +116,12 @@ export default function InstallationAcceptance({
               A sua confirmação substitui a assinatura em papel. Fica registada com a data e a posição do dispositivo, e recebe o
               certificado de instalação e a garantia, assinados digitalmente.
             </p>
-            <label className="cc-field">
-              <span>PIN de 6 dígitos</span>
-              <input type="password" inputMode="numeric" autoComplete="off" pattern="\d{6}" maxLength={6} required autoFocus
-                value={pin} onChange={(event) => setPin(event.target.value.replace(/\D/g, ""))} disabled={busy} />
-            </label>
-            {error && <div className="cc-dialog-error" role="alert"><p>{error}</p></div>}
             <div className="cc-dialog-actions">
-              <button type="button" className="cc-button" onClick={() => setOpen(false)} disabled={busy}>Agora não</button>
-              <button type="submit" className="cc-primary-button" disabled={busy || pin.length !== 6}>
-                {busy ? "A confirmar..." : "Confirmar instalação"}
-              </button>
+              <button type="button" className="cc-button" onClick={() => setOpen(false)}>Agora não</button>
+              <button type="submit" className="cc-primary-button">Confirmar instalação</button>
             </div>
           </form>
+          {askPin && <PinPrompt hint="Para confirmar a instalação." onPin={accept} onDone={accepted} onCancel={() => setAskPin(false)} />}
         </Dialog>
       )}
     </>

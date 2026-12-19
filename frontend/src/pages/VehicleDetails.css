@@ -68,7 +68,7 @@
 
 .vehicle-brand-slogan {
   color: rgba(232,234,242,0.3); color: light-dark(rgba(24, 27, 34, 0.345), rgba(232,234,242,0.3));
-  font-size: 9px;
+  font-size: 11px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
@@ -130,7 +130,7 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
   color: rgba(232,234,242,0.6); color: light-dark(rgba(24, 27, 34, 0.69), rgba(232,234,242,0.6));
   background: rgba(11, 12, 14,0.7); background: light-dark(rgba(246, 247, 250, 0.7), rgba(11, 12, 14,0.7));
@@ -166,7 +166,7 @@
 }
 
 .vehicle-make {
-  font-size: 10px;
+  font-size: 11.5px;
   font-weight: 600;
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -187,7 +187,7 @@
   border: 1px solid rgba(255,255,255,0.15); border: 1px solid light-dark(rgba(16, 24, 40, 0.165), rgba(255,255,255,0.15));
   border-radius: 5px;
   padding: 5px 12px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   color: #e8eaf2; color: light-dark(#181b22, #e8eaf2);
   letter-spacing: 0.12em;
@@ -199,7 +199,7 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   padding: 4px 10px;
   border-radius: 5px;
@@ -282,7 +282,7 @@
   color: #6ea8ff; color: light-dark(#1557e0, #6ea8ff);
   padding: 10px 22px;
   border-radius: 7px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
   transition: background 0.15s;
@@ -326,7 +326,7 @@
 
 .vehicle-panel-eyebrow {
   display: block;
-  font-size: 10px;
+  font-size: 11.5px;
   font-weight: 600;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -374,7 +374,7 @@
 }
 
 .vehicle-panel-brand {
-  font-size: 10px;
+  font-size: 11.5px;
   font-weight: 600;
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -407,7 +407,7 @@
 }
 
 .vehicle-panel-section h3 {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -423,7 +423,7 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .vehicle-panel-row span:first-child { color: rgba(232,234,242,0.45); color: light-dark(rgba(24, 27, 34, 0.517), rgba(232,234,242,0.45)); }
@@ -438,7 +438,7 @@
 .security-section { /* inherits from .vehicle-panel-section */ }
 
 .security-sim-note {
-  font-size: 9px;
+  font-size: 11px;
   background: rgba(245,158,11,0.15);
   color: #fcd34d; color: light-dark(#b45309, #fcd34d);
   border: 1px solid rgba(245,158,11,0.2); border: 1px solid light-dark(rgba(217, 119, 6, 0.2), rgba(245,158,11,0.2));
@@ -456,12 +456,12 @@
 }
 
 .security-trust-label {
-  font-size: 12px;
+  font-size: 13px;
   color: rgba(232,234,242,0.5); color: light-dark(rgba(24, 27, 34, 0.575), rgba(232,234,242,0.5));
 }
 
 .security-trust-badge {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   padding: 4px 12px;
   border-radius: 5px;
@@ -511,7 +511,7 @@
 }
 
 .security-indicator-name {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.05em;
   color: rgba(232,234,242,0.6); color: light-dark(rgba(24, 27, 34, 0.69), rgba(232,234,242,0.6));
@@ -519,19 +519,19 @@
 }
 
 .security-indicator-value {
-  font-size: 13px;
+  font-size: 14px;
   color: #e8eaf2; color: light-dark(#181b22, #e8eaf2);
   font-weight: 500;
 }
 
 .security-indicator-note {
-  font-size: 11px;
+  font-size: 12px;
   color: rgba(232,234,242,0.4); color: light-dark(rgba(24, 27, 34, 0.46), rgba(232,234,242,0.4));
   line-height: 1.4;
 }
 
 .security-sim-disclaimer {
-  font-size: 11px;
+  font-size: 12px;
   color: rgba(245,158,11,0.7); color: light-dark(rgba(180, 83, 9, 0.7), rgba(245,158,11,0.7));
   line-height: 1.5;
   margin: 0;
@@ -557,14 +557,14 @@
   gap: 6px;
   flex-wrap: wrap;
   justify-content: flex-end;
-  font-size: 11px;
+  font-size: 12px;
   font-family: monospace;
   color: rgba(232,234,242,0.7); color: light-dark(rgba(24, 27, 34, 0.805), rgba(232,234,242,0.7));
   font-weight: 400;
 }
 
 .vehicle-device-sim-badge {
-  font-size: 9px;
+  font-size: 11px;
   background: rgba(245,158,11,0.15);
   color: #fcd34d; color: light-dark(#b45309, #fcd34d);
   border: 1px solid rgba(245,158,11,0.2); border: 1px solid light-dark(rgba(217, 119, 6, 0.2), rgba(245,158,11,0.2));
@@ -581,7 +581,7 @@
 
 /* Verification notes */
 .vehicle-verification-notes {
-  font-size: 12px;
+  font-size: 13px;
   color: rgba(232,234,242,0.5); color: light-dark(rgba(24, 27, 34, 0.575), rgba(232,234,242,0.5));
   line-height: 1.55;
   padding: 10px;
@@ -591,13 +591,13 @@
 
 /* Events */
 .events-loading, .events-empty {
-  font-size: 12px;
+  font-size: 13px;
   color: rgba(232,234,242,0.4); color: light-dark(rgba(24, 27, 34, 0.46), rgba(232,234,242,0.4));
   margin: 0;
 }
 
 .events-error {
-  font-size: 12px;
+  font-size: 13px;
   color: #fca5a5; color: light-dark(#b91c1c, #fca5a5);
   margin: 0;
 }
@@ -629,12 +629,12 @@
 }
 
 .event-time {
-  font-size: 10px;
+  font-size: 11.5px;
   color: rgba(232,234,242,0.35); color: light-dark(rgba(24, 27, 34, 0.402), rgba(232,234,242,0.35));
 }
 
 .event-source {
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -645,7 +645,7 @@
 }
 
 .event-sim-badge {
-  font-size: 9px;
+  font-size: 11px;
   background: rgba(245,158,11,0.15);
   color: #fcd34d; color: light-dark(#b45309, #fcd34d);
   padding: 1px 5px;
@@ -653,19 +653,19 @@
 }
 
 .event-type {
-  font-size: 13px;
+  font-size: 14px;
   color: #e8eaf2; color: light-dark(#181b22, #e8eaf2);
   font-weight: 500;
 }
 
 .event-detail {
-  font-size: 11px;
+  font-size: 12px;
   color: rgba(232,234,242,0.45); color: light-dark(rgba(24, 27, 34, 0.517), rgba(232,234,242,0.45));
 }
 
 /* Panel footnote / back */
 .vehicle-panel-footnote {
-  font-size: 11px;
+  font-size: 12px;
   color: rgba(232,234,242,0.3); color: light-dark(rgba(24, 27, 34, 0.345), rgba(232,234,242,0.3));
   text-align: center;
   margin: 0;
@@ -679,7 +679,7 @@
   border: 1px solid rgba(30,107,255,0.25);
   border-radius: 8px;
   color: #6ea8ff; color: light-dark(#1557e0, #6ea8ff);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
   transition: background 0.15s;

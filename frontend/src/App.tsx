@@ -18,6 +18,7 @@ import { introAlreadyShown, markIntroShown, markTourPending, shouldShowTour, mar
 import Toaster from "./components/common/Toaster";
 import { Capacitor } from "@capacitor/core";
 import { COMPACT_QUERY } from "./hooks/useMediaQuery";
+import ConfirmEmail, { readConfirmLink } from "./pages/ConfirmEmail";
 
 // Carregado só quando se abre /admin; com VITE_ADMIN=off fica fora do pacote.
 // (A condição fica escrita aqui, e não via ADMIN_ENABLED, para o compilador a resolver antes de criar o pedaço.)
@@ -31,6 +32,7 @@ type AppView =
   | "login"
   | "register"
   | "pending_verification"
+  | "confirm_email"
   | "pending_pin"
   | "unlock"
   | "dashboard"
@@ -54,11 +56,14 @@ function publicStartView(): AppView {
 
 function App() {
   const [view, setView] = useState<AppView>("loading");
+  // Botão "Confirmar a conta" do email: lido uma vez, ao abrir.
+  const [confirmLink] = useState(() => readConfirmLink(window.location.hash));
 
   // Transient registration / verification state (not persisted)
   const [pendingUserId, setPendingUserId] = useState<number>(0);
   const [pendingEmail, setPendingEmail] = useState<string>("");
   const [pendingToken, setPendingToken] = useState<string>("");
+  const [pendingWaitToken, setPendingWaitToken] = useState<string>("");
   // Whether email was just verified (show success hint on login page)
   const [verifiedJustNow, setVerifiedJustNow] = useState(false);
   // Whether the verification email was sent successfully during registration
@@ -67,7 +72,7 @@ function App() {
   // Sessão expirada com o painel aberto: o PIN aparece por cima, sem fechar o que estava aberto.
   const [locked, setLocked] = useState(false);
   // Abertura animada: só antes do login (sem sessão) e uma vez por arranque da app.
-  const [showIntro, setShowIntro] = useState(() => !isStaffPath() && !localStorage.getItem("sentrix_token") && !introAlreadyShown());
+  const [showIntro, setShowIntro] = useState(() => !confirmLink && !isStaffPath() && !localStorage.getItem("sentrix_token") && !introAlreadyShown());
   // Guia de boas-vindas: depois de criar a conta (PIN definido) ou na primeira vez na app Android.
   const [showTour, setShowTour] = useState(false);
   const viewRef = useRef(view);
@@ -83,8 +88,14 @@ function App() {
     // Site da administração: qualquer endereço que não seja da equipa leva à entrada do /admin.
     if (import.meta.env.VITE_SITE === "admin" && !isStaffPath()) window.history.replaceState({}, "", "/admin");
     if (isStaffPath()) { setView("admin"); return; }
+    if (confirmLink) {
+      // O código sai logo do endereço e do histórico do navegador.
+      window.history.replaceState(window.history.state, "", window.location.pathname);
+      setView("confirm_email");
+      return;
+    }
     setView(token ? "dashboard" : expired ? "unlock" : publicStartView());
-  }, []);
+  }, [confirmLink]);
 
   // /admin ↔ resto do site: o endereço decide. Sair do /admin volta ao início da app (com ou sem sessão).
   useEffect(() => {
@@ -120,6 +131,7 @@ function App() {
       const code = (event as CustomEvent<{ code?: string }>).detail?.code;
       const token = localStorage.getItem("sentrix_token") ?? "";
       setPendingToken(token);
+      setPendingWaitToken("");
 
       if (code === "PIN_NOT_SET") {
         setView("pending_pin");
@@ -146,7 +158,9 @@ function App() {
 
   // ── Callbacks ────────────────────────────────────────────────
 
-  function handleRegistered(userId: number, email: string, emailSent: boolean) {
+  function handleRegistered(userId: number, email: string, emailSent: boolean, waitToken: string) {
+    setPendingWaitToken(waitToken);
+    setPendingToken("");
     setPendingUserId(userId);
     setPendingEmail(email);
     setEmailWasSent(emailSent);
@@ -154,6 +168,7 @@ function App() {
   }
 
   function handleVerificationRequired(userId: number, email: string, token: string) {
+    setPendingWaitToken("");
     setPendingUserId(userId);
     setPendingEmail(email);
     setPendingToken(token);
@@ -232,7 +247,18 @@ function App() {
           userId={pendingUserId}
           email={pendingEmail}
           emailSent={emailWasSent}
+          waitToken={pendingWaitToken}
+          token={pendingToken}
           onVerified={handleEmailVerified}
+        />
+      );
+      break;
+
+    case "confirm_email":
+      page = confirmLink && (
+        <ConfirmEmail
+          link={confirmLink}
+          onContinue={() => setView(localStorage.getItem("sentrix_token") ? "dashboard" : "login")}
         />
       );
       break;

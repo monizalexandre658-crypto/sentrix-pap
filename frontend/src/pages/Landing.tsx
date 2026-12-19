@@ -96,6 +96,12 @@ export default function Landing({ onLogin, onRegister }: LandingProps) {
           </div>
         ))}
       </footer>
+
+      <p className="landing-legal">
+        <a href="/termos/">Termos de utilização</a>
+        <span aria-hidden="true">·</span>
+        <a href="/privacidade/">Política de Privacidade</a>
+      </p>
     </div>
   );
 }

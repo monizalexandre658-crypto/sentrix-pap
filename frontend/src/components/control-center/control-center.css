@@ -46,7 +46,7 @@
   border: 1px solid rgba(245, 158, 11, 0.4); border: 1px solid light-dark(rgba(217, 119, 6, 0.4), rgba(245, 158, 11, 0.4));
   border-radius: 999px;
   background: rgba(245, 158, 11, 0.12);
-  font-size: 11px;
+  font-size: 12px;
   color: #fcd34d; color: light-dark(#b45309, #fcd34d);
 }
 
@@ -100,7 +100,7 @@
 .tx-model-note {
   margin: 0;
   padding: 0 20px 8px;
-  font-size: 11px;
+  font-size: 12px;
   text-align: center;
   color: var(--sx-faint);
 }
@@ -133,7 +133,7 @@
 .tx-callout-c { top: 10%; right: 7%; align-items: flex-end; }
 .tx-callout-c::after { margin-right: 6px; }
 
-.tx-callout-title { font-size: 12px; color: var(--sx-muted); }
+.tx-callout-title { font-size: 13px; color: var(--sx-muted); }
 
 .tx-callout-value {
   font-size: 14px;
@@ -169,7 +169,7 @@
 
 /* unslop: marca e títulos dos cartões em letra normal e discreta; o destaque fica para os valores. */
 .tx-identity-brand {
-  font-size: 12px;
+  font-size: 13px;
   letter-spacing: 0.01em;
   color: var(--sx-muted);
 }
@@ -184,7 +184,7 @@
   overflow-wrap: anywhere;
 }
 
-.tx-identity-sub { font-size: 12px; color: var(--sx-muted); }
+.tx-identity-sub { font-size: 13px; color: var(--sx-muted); }
 
 .tx-identity-side {
   flex-shrink: 0;
@@ -223,7 +223,7 @@
 
 .tx-info-block h2 {
   margin: 0 0 4px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
   letter-spacing: 0.01em;
   color: var(--sx-faint);
@@ -231,7 +231,7 @@
 
 .tx-info-value {
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: #ffffff; color: light-dark(#0a0c0f, #ffffff);
 }
@@ -243,7 +243,7 @@
 
 .tx-info-note {
   margin: 3px 0 0;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.4;
   color: var(--sx-muted);
   overflow-wrap: anywhere;
@@ -254,7 +254,7 @@
   padding: 6px 8px;
   border-radius: 6px;
   background: rgba(245, 158, 11, 0.1);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.4;
   color: #fcd34d; color: light-dark(#b45309, #fcd34d);
 }
@@ -272,7 +272,7 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 2px 10px;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .tx-info-rows dt { color: var(--sx-muted); }
@@ -289,7 +289,7 @@
   padding: 1px 5px;
   border-radius: 3px;
   background: rgba(245, 158, 11, 0.15);
-  font-size: 9px;
+  font-size: 11px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: #fcd34d; color: light-dark(#b45309, #fcd34d);
@@ -361,7 +361,7 @@
   background: #101113; background: light-dark(#ffffff, #101113);
   color: #e8eaf2; color: light-dark(#181b22, #e8eaf2);
   font-family: 'Inter', Arial, Helvetica, sans-serif;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
 }
 
@@ -385,7 +385,7 @@
 
 .tx-map-fallback {
   margin: 6px 0 0;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.4;
   color: #fcd34d; color: light-dark(#b45309, #fcd34d);
 }
@@ -408,7 +408,7 @@
   padding: 6px 12px;
   border-radius: 8px;
   background: var(--sx-glass-strong);
-  font-size: 12px;
+  font-size: 13px;
   color: var(--sx-muted);
 }
 
@@ -450,7 +450,7 @@
   border: 0;
   background: transparent;
   font-family: var(--sx-mono);
-  font-size: 12px;
+  font-size: 13px;
   color: var(--sx-muted);
   cursor: pointer;
 }
@@ -472,7 +472,7 @@
   border-radius: 8px;
   background: var(--sx-glass-strong);
   font-family: inherit;
-  font-size: 12px;
+  font-size: 13px;
   color: #e8eaf2; color: light-dark(#181b22, #e8eaf2);
   cursor: pointer;
 }
@@ -526,7 +526,7 @@
   display: flex;
   flex-direction: column;
   gap: 1px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--sx-muted);
 }
 
@@ -590,7 +590,7 @@
   border-radius: 9px;
   background: transparent;
   font-family: inherit;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--sx-muted);
   cursor: pointer;
 }
@@ -669,7 +669,7 @@
 .tx-round-icon { display: flex; }
 
 .tx-round-text {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   line-height: 1.12;
   text-align: center;
@@ -705,12 +705,12 @@
   border: 1px solid #f87171; border: 1px solid light-dark(#dc2626, #f87171);
   border-radius: 8px;
   background: rgba(127, 29, 29, 0.5);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   color: #fecaca; color: light-dark(#b91c1c, #fecaca);
 }
 
-.tx-theft-unknown { font-size: 12px; color: #fcd34d; color: light-dark(#b45309, #fcd34d); }
+.tx-theft-unknown { font-size: 13px; color: #fcd34d; color: light-dark(#b45309, #fcd34d); }
 
 /* Motor de modos: botão com o modo atual (ocupa a largura da barra de segurança). */
 .tx-mode-chip {
@@ -722,7 +722,7 @@
   background: rgba(19, 20, 22, 0.55); background: light-dark(rgba(255, 255, 255, 0.55), rgba(19, 20, 22, 0.55));
   color: #e2e8f0; color: light-dark(#1b1e26, #e2e8f0);
   font: inherit;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
@@ -745,7 +745,7 @@
   border: 1px solid #fcd34d; border: 1px solid light-dark(#d97706, #fcd34d);
   border-radius: 8px;
   background: var(--sx-glass-strong);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.4;
   color: #fde68a; color: light-dark(#b45309, #fde68a);
 }
@@ -767,8 +767,8 @@
 .cc-mode-option[aria-checked="true"] { border-color: #60a5fa; border-color: light-dark(#1e6bff, #60a5fa); background: rgba(30, 107, 255, 0.16); }
 .cc-mode-option:disabled { opacity: 0.45; cursor: not-allowed; }
 .cc-mode-option-name { font-weight: 700; font-size: 14px; }
-.cc-mode-option-summary { font-size: 12px; line-height: 1.45; color: var(--sx-muted); }
-.cc-mode-check { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; line-height: 1.4; cursor: pointer; }
+.cc-mode-option-summary { font-size: 13px; line-height: 1.45; color: var(--sx-muted); }
+.cc-mode-check { display: flex; align-items: flex-start; gap: 8px; font-size: 14px; line-height: 1.4; cursor: pointer; }
 .cc-field select {
   width: 100%;
   min-width: 0;
@@ -847,7 +847,7 @@
 
 .cc-selector-name {
   overflow: hidden;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -855,12 +855,12 @@
 
 .cc-selector-plate {
   font-family: var(--sx-mono);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--sx-muted);
 }
 
-.cc-muted { margin: 0; font-size: 13px; color: var(--sx-faint); }
-.cc-error-text { margin: 0; font-size: 13px; color: #fca5a5; color: light-dark(#b91c1c, #fca5a5); }
+.cc-muted { margin: 0; font-size: 14px; color: var(--sx-faint); }
+.cc-error-text { margin: 0; font-size: 14px; color: #fca5a5; color: light-dark(#b91c1c, #fca5a5); }
 
 .cc-events {
   display: flex;
@@ -886,8 +886,8 @@
   background: rgba(185, 28, 28, 0.16);
 }
 
-.cc-event-type { font-size: 13px; font-weight: 500; color: #e8eaf2; color: light-dark(#181b22, #e8eaf2); }
-.cc-event-meta { font-size: 11px; color: var(--sx-muted); }
+.cc-event-type { font-size: 14px; font-weight: 500; color: #e8eaf2; color: light-dark(#181b22, #e8eaf2); }
+.cc-event-meta { font-size: 12px; color: var(--sx-muted); }
 
 /* ── Botões ── */
 .cc-button,
@@ -897,7 +897,7 @@
   padding: 8px 14px;
   border-radius: 9px;
   font-family: inherit;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
@@ -954,7 +954,7 @@
   border: 1px solid #fbbf24; border: 1px solid light-dark(#d97706, #fbbf24);
   border-radius: 10px;
   background: rgba(146, 64, 14, 0.28);
-  font-size: 13px;
+  font-size: 14px;
   text-decoration: none;
   color: #e8eaf2; color: light-dark(#181b22, #e8eaf2);
 }
@@ -1026,7 +1026,7 @@
 }
 
 .cc-dialog-lead { margin: 0; font-size: 14px; line-height: 1.55; }
-.cc-dialog-note { margin: 0; font-size: 13px; line-height: 1.5; color: var(--sx-muted); }
+.cc-dialog-note { margin: 0; font-size: 14px; line-height: 1.5; color: var(--sx-muted); }
 .cc-dialog-note strong { color: #ffffff; color: light-dark(#0a0c0f, #ffffff); }
 
 .cc-dialog-list {
@@ -1035,7 +1035,7 @@
   gap: 6px;
   margin: 0;
   padding-left: 18px;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.5;
   color: var(--sx-muted);
 }
@@ -1047,7 +1047,7 @@
   flex-direction: column;
   gap: 8px;
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .cc-dialog-facts dt { color: var(--sx-muted); }
@@ -1058,7 +1058,7 @@
   border: 1px solid rgba(239, 68, 68, 0.36); border: 1px solid light-dark(rgba(220, 38, 38, 0.36), rgba(239, 68, 68, 0.36));
   border-radius: 8px;
   background: rgba(239, 68, 68, 0.1);
-  font-size: 13px;
+  font-size: 14px;
   color: #fca5a5; color: light-dark(#b91c1c, #fca5a5);
 }
 
@@ -1084,7 +1084,7 @@
   flex-direction: column;
   gap: 5px;
   min-width: 0;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--sx-muted);
 }
 
@@ -1126,16 +1126,16 @@
 
 .cc-fieldset legend {
   padding: 0 6px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: #ffffff; color: light-dark(#0a0c0f, #ffffff);
 }
 
 .cc-fieldset .cc-field-grid { width: 100%; }
 
-.cc-field-help { margin: 0; font-size: 12px; line-height: 1.5; color: var(--sx-muted); }
-.cc-field-ok { margin: 0; font-size: 12px; color: #86efac; color: light-dark(#15803d, #86efac); }
-.cc-field-warning { margin: 0; font-size: 12px; line-height: 1.45; color: #fcd34d; color: light-dark(#b45309, #fcd34d); }
+.cc-field-help { margin: 0; font-size: 13px; line-height: 1.5; color: var(--sx-muted); }
+.cc-field-ok { margin: 0; font-size: 13px; color: #86efac; color: light-dark(#15803d, #86efac); }
+.cc-field-warning { margin: 0; font-size: 13px; line-height: 1.45; color: #fcd34d; color: light-dark(#b45309, #fcd34d); }
 
 .cc-qr {
   display: flex;
@@ -1157,7 +1157,7 @@
 @container tx-left (max-width: 330px) {
   .tx-left-top { flex-wrap: wrap; gap: 6px; padding: 8px 10px 0; }
   .tx-logo { height: 28px; }
-  .tx-sim-chip { padding: 2px 8px; font-size: 10px; }
+  .tx-sim-chip { padding: 2px 8px; font-size: 11.5px; }
 
   .tx-stage {
     flex: 0 0 auto;
@@ -1177,13 +1177,13 @@
   }
 
   .tx-callout::after { display: none; }
-  .tx-callout-title { font-size: 11px; }
-  .tx-callout-value { font-size: 12px; text-align: right; }
+  .tx-callout-title { font-size: 12px; }
+  .tx-callout-value { font-size: 13px; text-align: right; }
 
   .tx-car { flex: 0 0 auto; order: -1; min-height: 0; height: 130px; padding: 0 4px; }
   .cc-vehicle-3d { min-height: 0; }
 
-  .tx-model-note { padding: 0 10px 6px; font-size: 10px; line-height: 1.3; }
+  .tx-model-note { padding: 0 10px 6px; font-size: 11.5px; line-height: 1.3; }
 
   .tx-identity {
     flex-direction: column;
@@ -1209,7 +1209,7 @@
     background: #0b0c0e; background: light-dark(#f6f7fa, #0b0c0e);
   }
 
-  .tx-dock-button { min-height: 44px; padding: 4px 1px; font-size: 10px; line-height: 1.15; text-align: center; }
+  .tx-dock-button { min-height: 44px; padding: 4px 1px; font-size: 11.5px; line-height: 1.15; text-align: center; }
 
   .tx-dock-nav + .tx-security {
     position: sticky;
@@ -1226,9 +1226,9 @@
   .tx-round { --round-size: 62px; padding: 3px; }
   .tx-round-sos-text { font-size: 19px; }
   .tx-round-icon { display: none; }
-  .tx-round-text { font-size: 10px; }
+  .tx-round-text { font-size: 11.5px; }
 
-  .tx-theft-alert { font-size: 11px; }
+  .tx-theft-alert { font-size: 12px; }
 }
 
 /* ── Mapa estreito: os controlos descem para não ficarem sob o cartão de estado ── */
@@ -1266,7 +1266,7 @@
 }
 .cc-method:hover,
 .cc-method:focus-visible { background: rgba(30, 107, 255, 0.18); border-color: rgba(120, 170, 255, 0.6); border-color: light-dark(rgba(3, 96, 255, 0.6), rgba(120, 170, 255, 0.6)); }
-.cc-method span { font-size: 12px; line-height: 1.45; color: var(--sx-muted); }
+.cc-method span { font-size: 13px; line-height: 1.45; color: var(--sx-muted); }
 
 .cc-dropzone {
   position: relative;
@@ -1284,7 +1284,7 @@
 .cc-dropzone:focus-within,
 .cc-dropzone.is-dragging { background: rgba(30, 107, 255, 0.1); border-color: rgba(120, 170, 255, 0.8); border-color: light-dark(rgba(3, 96, 255, 0.8), rgba(120, 170, 255, 0.8)); }
 .cc-dropzone.is-busy { cursor: default; opacity: 0.7; }
-.cc-dropzone span { font-size: 12px; color: var(--sx-muted); }
+.cc-dropzone span { font-size: 13px; color: var(--sx-muted); }
 .cc-dropzone-input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .cc-dropzone-name { max-width: 100%; overflow-wrap: anywhere; }
 
@@ -1293,7 +1293,7 @@
   align-items: center;
   gap: 10px;
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
 }
 .cc-spinner {
   flex: none;
@@ -1316,14 +1316,14 @@
   border: 1px solid rgba(120, 170, 255, 0.25); border: 1px solid light-dark(rgba(3, 96, 255, 0.25), rgba(120, 170, 255, 0.25));
   border-radius: 10px;
 }
-.cc-document-summary > span { font-size: 12px; line-height: 1.45; color: var(--sx-muted); }
-.cc-document-extra { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 6px 0 0; font-size: 12px; }
+.cc-document-summary > span { font-size: 13px; line-height: 1.45; color: var(--sx-muted); }
+.cc-document-extra { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 6px 0 0; font-size: 13px; }
 .cc-document-extra dt { color: var(--sx-muted); }
 .cc-document-extra dd { margin: 0; overflow-wrap: anywhere; }
 .cc-document-extra-note { width: 100%; color: var(--sx-faint); }
 
 .cc-field-flagged input { border-color: #fcd34d; border-color: light-dark(#d97706, #fcd34d); }
-.cc-field-flag { font-size: 12px; line-height: 1.4; color: #fcd34d; color: light-dark(#b45309, #fcd34d); }
+.cc-field-flag { font-size: 13px; line-height: 1.4; color: #fcd34d; color: light-dark(#b45309, #fcd34d); }
 .cc-field-options { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .cc-field-option {
   padding: 4px 8px;
@@ -1336,7 +1336,7 @@
 }
 .cc-field-option[aria-pressed="true"] { background: rgba(252, 211, 77, 0.16); border-color: #fcd34d; border-color: light-dark(#d97706, #fcd34d); }
 
-.cc-document-confirm { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; line-height: 1.4; cursor: pointer; }
+.cc-document-confirm { display: flex; align-items: flex-start; gap: 8px; font-size: 14px; line-height: 1.4; cursor: pointer; }
 
 @media (max-width: 560px) {
   .cc-method-grid { grid-template-columns: minmax(0, 1fr); }
@@ -1349,7 +1349,7 @@
   padding: 4px 8px;
   color: #dbeafe; color: light-dark(#1557e0, #dbeafe);
   font: inherit;
-  font-size: 11px;
+  font-size: 12px;
   cursor: pointer;
   background: rgba(30, 107, 255, 0.14);
   border: 1px solid rgba(120, 170, 255, 0.45); border: 1px solid light-dark(rgba(3, 96, 255, 0.45), rgba(120, 170, 255, 0.45));
@@ -1372,10 +1372,10 @@
 .cc-compare-outcome.is-warn { color: #fcd34d; color: light-dark(#b45309, #fcd34d); background: rgba(245, 158, 11, 0.1); border-color: rgba(252, 211, 77, 0.4); border-color: light-dark(rgba(217, 119, 6, 0.4), rgba(252, 211, 77, 0.4)); }
 
 .cc-compare-scroll { overflow-x: auto; }
-.cc-compare-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.cc-compare-table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .cc-compare-table th,
 .cc-compare-table td { padding: 8px 6px; text-align: left; overflow-wrap: break-word; border-bottom: 1px solid var(--sx-hair); }
-.cc-compare-table thead th { font-size: 11px; font-weight: 600; color: var(--sx-muted); }
+.cc-compare-table thead th { font-size: 12px; font-weight: 600; color: var(--sx-muted); }
 .cc-compare-table tbody th { font-weight: 600; }
 .cc-compare-result { white-space: nowrap; font-weight: 600; }
 .cc-compare-result.is-match { color: #86efac; color: light-dark(#15803d, #86efac); }
@@ -1408,18 +1408,18 @@
 
   .tx-stage { flex: 0 0 auto; min-height: 170px; }
   .tx-car { min-height: 0; height: 120px; }
-  .tx-model-note { font-size: 10px; }
+  .tx-model-note { font-size: 11.5px; }
 
   .tx-dock { gap: 8px; padding: 6px 10px calc(6px + env(safe-area-inset-bottom, 0px)); }
   .tx-dock-nav { grid-template-columns: repeat(7, minmax(0, 1fr)); }
-  .tx-dock-button { min-height: 44px; padding: 4px 0; font-size: 9px; line-height: 1.1; text-align: center; }
+  .tx-dock-button { min-height: 44px; padding: 4px 0; font-size: 11px; line-height: 1.1; text-align: center; }
 
   .tx-security { gap: 8px; }
   .tx-round { --round-size: 54px; padding: 3px; }
   .tx-round-sos-text { font-size: 16px; }
   .tx-round-icon { display: none; }
-  .tx-round-text { font-size: 9px; }
-  .tx-theft-alert, .tx-theft-unknown { font-size: 10px; }
+  .tx-round-text { font-size: 11px; }
+  .tx-theft-alert, .tx-theft-unknown { font-size: 11.5px; }
 }
 
 /* Mapa expandido no telemóvel: os botões de segurança ficam acima das ferramentas e do chip do modo,
@@ -1458,7 +1458,7 @@
   border-radius: 10px;
   background: var(--sx-glass-strong);
   box-shadow: 0 6px 22px rgba(0, 0, 0, 0.45); box-shadow: 0 6px 22px light-dark(rgba(0, 0, 0, 0.158), rgba(0, 0, 0, 0.45));
-  font-size: 13px;
+  font-size: 14px;
   color: #e8eaf2; color: light-dark(#181b22, #e8eaf2);
 }
 
@@ -1509,7 +1509,7 @@
 .cc-location-unavailable .cc-location-dot { background: #6b7482; }
 .cc-location-error .cc-location-dot { background: #ef4444; border-radius: 2px; }
 
-.cc-location-times { margin-top: 4px; font-size: 11px; color: var(--sx-muted); }
+.cc-location-times { margin-top: 4px; font-size: 12px; color: var(--sx-muted); }
 .cc-location-times summary { cursor: pointer; color: #bcd4ff; color: light-dark(#1557e0, #bcd4ff); }
 .cc-location-times dl { display: grid; gap: 2px; margin: 4px 0 0; }
 .cc-location-times dl div { display: flex; justify-content: space-between; gap: 10px; }
@@ -1548,14 +1548,14 @@
   background: rgba(10, 11, 13, 0.55); background: light-dark(rgba(245, 246, 249, 0.55), rgba(10, 11, 13, 0.55));
 }
 .cc-report-header h3 { margin: 0; font-size: 15px; color: #ffffff; color: light-dark(#0a0c0f, #ffffff); }
-.cc-report-header span { font-size: 12px; color: var(--sx-muted); }
-.cc-report-rows { display: flex; flex-direction: column; gap: 7px; margin: 0; font-size: 13px; }
+.cc-report-header span { font-size: 13px; color: var(--sx-muted); }
+.cc-report-rows { display: flex; flex-direction: column; gap: 7px; margin: 0; font-size: 14px; }
 .cc-report-rows > div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 10px; }
 .cc-report-rows dt { color: var(--sx-muted); }
 .cc-report-rows dd { margin: 0; overflow-wrap: anywhere; color: #e8eaf2; color: light-dark(#181b22, #e8eaf2); }
 .cc-report-rows a { color: #7dd3fc; color: light-dark(#0369a1, #7dd3fc); }
 .cc-report-rows small { display: block; color: var(--sx-muted); }
-.cc-report-delivery { margin: 0; font-size: 13px; font-weight: 600; color: #bcd4ff; color: light-dark(#1557e0, #bcd4ff); overflow-wrap: anywhere; }
+.cc-report-delivery { margin: 0; font-size: 14px; font-weight: 600; color: #bcd4ff; color: light-dark(#1557e0, #bcd4ff); overflow-wrap: anywhere; }
 .cc-report-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .cc-report-sms { display: inline-flex; align-items: center; justify-content: center; text-align: center; text-decoration: none; }
 .tx-theft-report {
@@ -1588,7 +1588,7 @@
   color: #ffffff; color: light-dark(#0a0c0f, #ffffff);
 }
 .cc-brand-logo-medium.cc-brand-initial { font-size: 16px; }
-.cc-brand-logo-small.cc-brand-initial { font-size: 11px; }
+.cc-brand-logo-small.cc-brand-initial { font-size: 12px; }
 .cc-selector-item .cc-brand-logo { margin-bottom: 4px; }
 
 /* Histórico: período, lista e reprodução no mapa */
@@ -1601,12 +1601,12 @@
   border-radius: 8px;
   background: transparent;
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
   color: #e8eaf2; color: light-dark(#181b22, #e8eaf2);
   cursor: pointer;
 }
 .tx-history-range > button[aria-pressed="true"] { border-color: #5b9dff; border-color: light-dark(#1e6bff, #5b9dff); background: rgba(30, 107, 255, 0.28); color: #ffffff; color: light-dark(#0a0c0f, #ffffff); }
-.tx-history-day { display: flex; flex-direction: column; gap: 2px; font-size: 11px; color: var(--sx-muted); }
+.tx-history-day { display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: var(--sx-muted); }
 .tx-history-day input {
   min-height: 40px;
   padding: 4px 8px;
@@ -1614,7 +1614,7 @@
   border-radius: 8px;
   background: rgba(10, 11, 13, 0.7); background: light-dark(rgba(245, 246, 249, 0.7), rgba(10, 11, 13, 0.7));
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
   color: #e8eaf2; color: light-dark(#181b22, #e8eaf2);
 }
 .tx-history-list { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
@@ -1626,18 +1626,18 @@
   padding: 10px 12px;
   border: 1px solid var(--sx-hair);
   border-radius: 10px;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.4;
   color: var(--sx-muted);
   text-align: left;
 }
 .tx-history-trip { background: rgba(30, 107, 255, 0.1); }
 .tx-history-stop { border-left: 3px solid #f59e0b; border-left: 3px solid light-dark(#d97706, #f59e0b); }
-.tx-history-trip strong, .tx-history-stop strong { font-size: 13px; color: #ffffff; color: light-dark(#0a0c0f, #ffffff); }
+.tx-history-trip strong, .tx-history-stop strong { font-size: 14px; color: #ffffff; color: light-dark(#0a0c0f, #ffffff); }
 
 @media (max-width: 700px) and (orientation: portrait) {
   .tx-dock-nav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .tx-dock-button { font-size: 8.5px; }
+  .tx-dock-button { font-size: 11px; }
 }
 
 /* Pré-visualização 3D no registo e na edição do veículo */
@@ -1654,10 +1654,10 @@
 .cc-vehicle-preview-stage { height: 180px; }
 .cc-vehicle-preview-stage .cc-vehicle-3d { min-height: 0; }
 .cc-vehicle-preview-stage .cc-vehicle-static { display: block; width: 100%; height: 100%; }
-.cc-vehicle-preview figcaption { display: flex; flex-direction: column; gap: 2px; font-size: 11px; color: var(--sx-muted); text-align: center; }
-.cc-vehicle-preview-name { display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; color: #ffffff; color: light-dark(#0a0c0f, #ffffff); }
+.cc-vehicle-preview figcaption { display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: var(--sx-muted); text-align: center; }
+.cc-vehicle-preview-name { display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px; color: #ffffff; color: light-dark(#0a0c0f, #ffffff); }
 .cc-vehicle-preview-empty { align-items: center; justify-content: center; min-height: 64px; }
-.cc-vehicle-preview-empty p { margin: 0; font-size: 12px; color: var(--sx-muted); text-align: center; }
+.cc-vehicle-preview-empty p { margin: 0; font-size: 13px; color: var(--sx-muted); text-align: center; }
 
 @media (max-width: 560px) {
   .cc-vehicle-preview-stage { height: 140px; }
@@ -1705,7 +1705,7 @@
     border: 0;
     background: none;
   }
-  .tx-root .tx-dock .tx-dock-button { font-size: 10px; }
+  .tx-root .tx-dock .tx-dock-button { font-size: 11.5px; }
   .tx-left .tx-info { margin-bottom: 8px; }
 
   /* O botão IA fica no canto do mapa (à direita), como no PC; os controlos do mapa sobem para não ficarem por baixo. */
@@ -1832,7 +1832,7 @@
   padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
 }
 .tx-root.tx-compact .tx-sheet .tx-dock .tx-dock-nav { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
-.tx-root.tx-compact .tx-sheet .tx-dock .tx-dock-button { min-height: 50px; font-size: 11px; }
+.tx-root.tx-compact .tx-sheet .tx-dock .tx-dock-button { min-height: 50px; font-size: 12px; }
 
 @keyframes tx-sheet-in { from { transform: translateX(-100%); } to { transform: translateX(0); } }
 @keyframes tx-fade-in { from { opacity: 0; } to { opacity: 1; } }
@@ -1866,7 +1866,7 @@
   min-width: 34px;
   min-height: 32px;
   padding: 4px 8px;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 /* ── Estado da localização: discreto, por baixo do botão de menu ── */
@@ -1880,8 +1880,8 @@
   padding: 7px 11px;
   border-radius: 10px;
 }
-.tx-root.tx-compact .tx-map-card .cc-location-text strong { font-size: 12.5px; }
-.tx-root.tx-compact .tx-map-card .cc-location-text span { font-size: 11px; }
+.tx-root.tx-compact .tx-map-card .cc-location-text strong { font-size: 13.5px; }
+.tx-root.tx-compact .tx-map-card .cc-location-text span { font-size: 12px; }
 
 .tx-root.tx-compact .cc-map-recenter {
   /* Por baixo do chip do modo (que fica logo abaixo das ferramentas): os dois não se sobrepõem. */
@@ -1891,7 +1891,7 @@
   left: auto;
   transform: none;
   min-height: 32px;
-  font-size: 11.5px;
+  font-size: 12.5px;
 }
 
 /* ── Aproximar, afastar e orientação: margem direita, ao meio (longe dos botões de segurança) ── */
@@ -1946,7 +1946,7 @@ html body .tx-root.tx-compact .tx-map .leaflet-control-zoom a {
   border-width: 1.5px;
 }
 .tx-root.tx-compact .tx-compact-security .tx-round-icon { display: none; }
-.tx-root.tx-compact .tx-compact-security .tx-round-text { font-size: 9.5px; line-height: 1.05; }
+.tx-root.tx-compact .tx-compact-security .tx-round-text { font-size: 11px; line-height: 1.05; }
 .tx-root.tx-compact .tx-compact-security .tx-round-sos-text { font-size: 17px; }
 .tx-root.tx-compact .tx-compact-security .tx-theft-alert,
 .tx-root.tx-compact .tx-compact-security .tx-theft-unknown {
@@ -1954,7 +1954,7 @@ html body .tx-root.tx-compact .tx-map .leaflet-control-zoom a {
   justify-self: center;
   padding: 4px 8px;
   border-radius: 8px;
-  font-size: 10.5px;
+  font-size: 12px;
 }
 .tx-root.tx-compact .tx-compact-security .tx-theft-unknown { background: var(--sx-glass-strong); }
 
@@ -1962,7 +1962,7 @@ html body .tx-root.tx-compact .tx-map .leaflet-control-zoom a {
 .tx-root.tx-compact .tx-mode-chip-map {
   max-width: 190px;
   padding: 4px 10px;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 /* ── Assistente IA: translúcido, no canto inferior esquerdo ── */
@@ -1992,7 +1992,7 @@ html body .tx-root.tx-compact .sx-ai-panel {
 @media (max-height: 540px) {
   .tx-root.tx-compact .tx-compact-security .tx-security { gap: 4px 10px; }
   .tx-root.tx-compact .tx-compact-security .tx-round { --round-size: 48px; }
-  .tx-root.tx-compact .tx-compact-security .tx-round-text { font-size: 8.5px; }
+  .tx-root.tx-compact .tx-compact-security .tx-round-text { font-size: 11px; }
   .tx-root.tx-compact .tx-compact-security .tx-round-sos-text { font-size: 15px; }
   .tx-root.tx-compact .tx-compact-security { bottom: calc(env(safe-area-inset-bottom, 0px) + 8px); }
   .tx-root.tx-compact .tx-map-card { top: 10px; left: 60px; max-width: min(260px, calc(100% - 300px)); }
@@ -2027,7 +2027,7 @@ html body .tx-root.tx-compact .sx-ai-panel {
   background: transparent;
   color: #cbd5e1; color: light-dark(#292e3b, #cbd5e1);
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -2037,9 +2037,9 @@ html body .tx-root.tx-compact .sx-ai-panel {
 /* ── RouteGuard: origem, destino e comparação de percursos ── */
 .rg-panel { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .rg-point { display: flex; flex-direction: column; gap: 6px; min-width: 0; margin: 0; }
-.rg-point-label { font-size: 12px; color: var(--sx-muted); }
+.rg-point-label { font-size: 13px; color: var(--sx-muted); }
 .rg-origin-choice { display: flex; width: 100%; }
-.rg-origin-choice button { flex: 1; font-family: inherit; font-size: 13px; }
+.rg-origin-choice button { flex: 1; font-family: inherit; font-size: 14px; }
 .rg-origin-choice button:disabled { opacity: 0.5; cursor: not-allowed; }
 /* Caixa de pesquisa com lupa ("Para onde?") */
 .rg-search {
@@ -2076,7 +2076,7 @@ html body .tx-root.tx-compact .sx-ai-panel {
   border-radius: 8px;
   background: rgba(148, 190, 255, 0.06); background: light-dark(rgba(30, 107, 255, 0.06), rgba(148, 190, 255, 0.06));
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
   color: #e8eaf2; color: light-dark(#181b22, #e8eaf2);
   cursor: pointer;
 }
@@ -2105,7 +2105,7 @@ html body .tx-root.tx-compact .sx-ai-panel {
   border-radius: 10px;
   background: rgba(148, 190, 255, 0.06); background: light-dark(rgba(30, 107, 255, 0.06), rgba(148, 190, 255, 0.06));
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
   color: #e8eaf2; color: light-dark(#181b22, #e8eaf2);
   cursor: pointer;
 }
@@ -2135,7 +2135,7 @@ html body .tx-root.tx-compact .sx-ai-panel {
   border: 0;
   background: transparent;
   font: inherit;
-  font-size: 12px;
+  font-size: 13px;
   color: #93c5fd; color: light-dark(#1557e0, #93c5fd);
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -2163,8 +2163,8 @@ html body .tx-root.tx-compact .sx-ai-panel {
   color: #e8eaf2; color: light-dark(#181b22, #e8eaf2);
 }
 .rg-input:focus { outline: none; border-color: #5b9dff; border-color: light-dark(#1e6bff, #5b9dff); box-shadow: 0 0 0 3px rgba(30, 107, 255, 0.22); box-shadow: 0 0 0 3px light-dark(rgba(30, 107, 255, 0.132), rgba(30, 107, 255, 0.22)); }
-.rg-result-note { font-size: 11px; color: #fcd34d; color: light-dark(#b45309, #fcd34d); }
-.rg-error { margin: 0; font-size: 12px; color: #fca5a5; color: light-dark(#b91c1c, #fca5a5); }
+.rg-result-note { font-size: 12px; color: #fcd34d; color: light-dark(#b45309, #fcd34d); }
+.rg-error { margin: 0; font-size: 13px; color: #fca5a5; color: light-dark(#b91c1c, #fca5a5); }
 .rg-results, .rg-routes, .rg-notes { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .rg-results button, .rg-route {
   display: flex;
@@ -2176,14 +2176,14 @@ html body .tx-root.tx-compact .sx-ai-panel {
   border-radius: 10px;
   background: rgba(148, 190, 255, 0.04); background: light-dark(rgba(30, 107, 255, 0.04), rgba(148, 190, 255, 0.04));
   font: inherit;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.4;
   color: var(--sx-muted);
   text-align: left;
   cursor: pointer;
 }
 .rg-results button:hover, .rg-route:hover { border-color: rgba(91, 157, 255, 0.55); border-color: light-dark(rgba(30, 107, 255, 0.55), rgba(91, 157, 255, 0.55)); }
-.rg-results strong, .rg-route strong { font-size: 13px; font-weight: 600; color: #ffffff; color: light-dark(#0a0c0f, #ffffff); }
+.rg-results strong, .rg-route strong { font-size: 14px; font-weight: 600; color: #ffffff; color: light-dark(#0a0c0f, #ffffff); }
 .rg-point-chosen {
   display: flex;
   align-items: center;
@@ -2194,25 +2194,25 @@ html body .tx-root.tx-compact .sx-ai-panel {
   border-radius: 10px;
   background: rgba(30, 107, 255, 0.08);
 }
-.rg-point-chosen > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 12px; color: var(--sx-muted); }
-.rg-point-chosen strong { font-size: 13px; font-weight: 600; color: #ffffff; color: light-dark(#0a0c0f, #ffffff); overflow-wrap: anywhere; }
-.rg-check { display: flex; align-items: center; gap: 10px; min-height: 40px; font-size: 13px; color: #e8eaf2; color: light-dark(#181b22, #e8eaf2); cursor: pointer; }
+.rg-point-chosen > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 13px; color: var(--sx-muted); }
+.rg-point-chosen strong { font-size: 14px; font-weight: 600; color: #ffffff; color: light-dark(#0a0c0f, #ffffff); overflow-wrap: anywhere; }
+.rg-check { display: flex; align-items: center; gap: 10px; min-height: 40px; font-size: 14px; color: #e8eaf2; color: light-dark(#181b22, #e8eaf2); cursor: pointer; }
 .rg-check input { width: 18px; height: 18px; accent-color: #1e6bff; }
 .rg-result { display: flex; flex-direction: column; gap: 12px; }
 .rg-route[aria-pressed="true"] { border-color: #38bdf8; border-color: light-dark(#0284c7, #38bdf8); background: rgba(56, 189, 248, 0.1); }
 .rg-route-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.rg-tag { padding: 1px 8px; border: 1px solid rgba(56, 189, 248, 0.5); border: 1px solid light-dark(rgba(2, 132, 199, 0.5), rgba(56, 189, 248, 0.5)); border-radius: 999px; font-size: 11px; color: #bae6fd; color: light-dark(#0369a1, #bae6fd); }
-.rg-diff { margin-left: auto; font-family: var(--sx-mono); font-size: 11px; color: var(--sx-faint); }
+.rg-tag { padding: 1px 8px; border: 1px solid rgba(56, 189, 248, 0.5); border: 1px solid light-dark(rgba(2, 132, 199, 0.5), rgba(56, 189, 248, 0.5)); border-radius: 999px; font-size: 12px; color: #bae6fd; color: light-dark(#0369a1, #bae6fd); }
+.rg-diff { margin-left: auto; font-family: var(--sx-mono); font-size: 12px; color: var(--sx-faint); }
 .rg-route-main { font-family: var(--sx-mono); font-size: 14px; color: #e8eaf2; color: light-dark(#181b22, #e8eaf2); }
-.rg-route-meta { font-size: 12px; color: var(--sx-muted); }
+.rg-route-meta { font-size: 13px; color: var(--sx-muted); }
 .rg-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .rg-steps { border-top: 1px solid var(--sx-hair); padding-top: 10px; }
-.rg-steps summary { min-height: 36px; font-size: 13px; color: #e8eaf2; color: light-dark(#181b22, #e8eaf2); cursor: pointer; }
-.rg-steps ol { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 0; padding-left: 20px; font-size: 13px; line-height: 1.45; color: var(--sx-muted); }
+.rg-steps summary { min-height: 36px; font-size: 14px; color: #e8eaf2; color: light-dark(#181b22, #e8eaf2); cursor: pointer; }
+.rg-steps ol { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 0; padding-left: 20px; font-size: 14px; line-height: 1.45; color: var(--sx-muted); }
 .rg-steps li span { display: block; }
-.rg-step-distance { font-family: var(--sx-mono); font-size: 11px; color: var(--sx-faint); }
-.rg-notes li { font-size: 12px; line-height: 1.45; color: var(--sx-muted); }
-.rg-attribution { margin: 0; font-size: 11px; color: var(--sx-faint); }
+.rg-step-distance { font-family: var(--sx-mono); font-size: 12px; color: var(--sx-faint); }
+.rg-notes li { font-size: 13px; line-height: 1.45; color: var(--sx-muted); }
+.rg-attribution { margin: 0; font-size: 12px; color: var(--sx-faint); }
 
 /* Resumo do percurso no cartão do mapa */
 .rg-map-info {
@@ -2222,7 +2222,7 @@ html body .tx-root.tx-compact .sx-ai-panel {
   margin-top: 8px;
   padding-top: 8px;
   border-top: 1px solid var(--sx-hair);
-  font-size: 12px;
+  font-size: 13px;
   color: var(--sx-muted);
 }
 .rg-map-info strong { font-weight: 600; color: #ffffff; color: light-dark(#0a0c0f, #ffffff); }
@@ -2254,13 +2254,13 @@ html body .tx-root.tx-compact .sx-ai-panel {
   pointer-events: auto;
 }
 .dc-banner > svg { flex: none; color: #7dd3fc; color: light-dark(#0369a1, #7dd3fc); }
-.dc-banner p { flex: 1; min-width: 0; margin: 0; font-size: 13px; line-height: 1.45; color: #e8eaf2; color: light-dark(#181b22, #e8eaf2); }
+.dc-banner p { flex: 1; min-width: 0; margin: 0; font-size: 14px; line-height: 1.45; color: #e8eaf2; color: light-dark(#181b22, #e8eaf2); }
 .dc-banner p strong { font-weight: 600; color: #ffffff; color: light-dark(#0a0c0f, #ffffff); }
 .dc-banner .cc-primary-button, .dc-banner .cc-button { flex: none; }
 .dc-banner-ok { border-color: rgba(74, 222, 128, 0.45); border-color: light-dark(rgba(22, 163, 74, 0.45), rgba(74, 222, 128, 0.45)); }
 .dc-banner-ok > svg { color: #4ade80; color: light-dark(#15803d, #4ade80); }
 .dc-facts { display: grid; gap: 6px; margin: 0 0 4px; }
-.dc-facts > div { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 8px; font-size: 13px; }
+.dc-facts > div { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 8px; font-size: 14px; }
 .dc-facts dt { color: var(--sx-faint); }
 .dc-facts dd { margin: 0; min-width: 0; color: #e8eaf2; color: light-dark(#181b22, #e8eaf2); overflow-wrap: anywhere; }
 .dc-mono { font-family: var(--sx-mono); }
@@ -2276,8 +2276,8 @@ html body .tx-root.tx-compact .sx-ai-panel {
   background: rgba(148, 190, 255, 0.04); background: light-dark(rgba(30, 107, 255, 0.04), rgba(148, 190, 255, 0.04));
 }
 .dc-item-icon { grid-row: span 2; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: rgba(56, 189, 248, 0.1); color: #7dd3fc; color: light-dark(#0369a1, #7dd3fc); }
-.dc-item-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 12px; color: var(--sx-muted); }
-.dc-item-main strong { font-size: 13.5px; font-weight: 600; color: #ffffff; color: light-dark(#0a0c0f, #ffffff); }
+.dc-item-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 13px; color: var(--sx-muted); }
+.dc-item-main strong { font-size: 14px; font-weight: 600; color: #ffffff; color: light-dark(#0a0c0f, #ffffff); }
 .dc-item-meta { overflow-wrap: anywhere; }
 .dc-item-actions { display: flex; gap: 6px; }
 .dc-link { display: inline-flex; align-items: center; text-decoration: none; }
@@ -2302,7 +2302,7 @@ html body .tx-root.tx-compact .sx-ai-panel {
   border-radius: 9px;
   background: transparent;
   font-family: inherit;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--sx-muted);
   cursor: pointer;
@@ -2329,7 +2329,7 @@ html body .tx-root.tx-compact .sx-ai-panel {
   border-radius: 8px;
   background: transparent;
   font-family: inherit;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--sx-muted);
   cursor: pointer;
@@ -2436,12 +2436,12 @@ html body .tx-root.tx-compact .sx-ai-panel {
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-.tx-root.tx-compact .tx-peek-main span { font-size: 12px; letter-spacing: 0.06em; color: var(--sx-faint, #9aa3b2); color: var(--sx-faint, light-dark(#4c556e, #9aa3b2)); }
+.tx-root.tx-compact .tx-peek-main span { font-size: 13px; letter-spacing: 0.06em; color: var(--sx-faint, #9aa3b2); color: var(--sx-faint, light-dark(#4c556e, #9aa3b2)); }
 .tx-root.tx-compact .tx-peek-trust {
   padding: 4px 10px;
   border: 1px solid currentColor;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -2559,7 +2559,7 @@ body:has(.tx-root.tx-compact:not(.tx-root-expanded)) .sx-toaster {
   border-radius: 999px;
   background: none;
   font: inherit;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
   color: rgba(226, 232, 240, 0.62); color: light-dark(rgba(27, 30, 38, 0.713), rgba(226, 232, 240, 0.62));
@@ -2575,11 +2575,11 @@ body:has(.tx-root.tx-compact:not(.tx-root-expanded)) .sx-toaster {
   padding: 2px 8px;
   border-radius: 6px;
   background: var(--sx-glass-strong);
-  font-size: 11px;
+  font-size: 12px;
   color: #cbd5e1; color: light-dark(#292e3b, #cbd5e1);
   text-align: right;
 }
-.tx-root.tx-compact .tx-mode-seg-option { padding: 4px 8px; font-size: 11px; }
+.tx-root.tx-compact .tx-mode-seg-option { padding: 4px 8px; font-size: 12px; }
 .tx-root .tx-mode-seg-wrap.tx-mode-chip-map { max-width: none; padding: 0; border: 0; background: none; }
 
 /* ── Etiquetas ligadas ao carro 3D (fase 2) ──
@@ -2630,7 +2630,7 @@ body:has(.tx-root.tx-compact:not(.tx-root-expanded)) .sx-toaster {
   border-radius: 999px;
   background: rgba(161, 98, 7, 0.22);
   color: #fde68a; color: light-dark(#b45309, #fde68a);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   animation: sx-rise-in var(--sx-dur-panel) var(--sx-ease-out) both;
 }
@@ -2706,8 +2706,8 @@ button.tx-history-trip:focus-visible { outline: 2px solid #5b9dff; outline: 2px 
 }
 .cc-place-chip svg { flex: none; width: 18px; height: 18px; padding: 4px; border-radius: 8px; background: var(--sx-place, #5b9dff); fill: #ffffff; fill: light-dark(#0a0c0f, #ffffff); }
 .cc-place-chip > span { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
-.cc-place-chip strong { font-size: 12px; font-weight: 600; white-space: nowrap; }
-.cc-place-chip small { font-size: 11px; color: #9aa3b5; color: light-dark(#4b546c, #9aa3b5); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cc-place-chip strong { font-size: 13px; font-weight: 600; white-space: nowrap; }
+.cc-place-chip small { font-size: 12px; color: #9aa3b5; color: light-dark(#4b546c, #9aa3b5); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cc-place-stem { width: 2px; height: 10px; background: var(--sx-place, #5b9dff); border-radius: 0 0 1px 1px; }
 .cc-place-police { --sx-place: #3b82f6; }
 .cc-place-hospital { --sx-place: #ef4444; }
@@ -2725,9 +2725,9 @@ button.tx-history-trip:focus-visible { outline: 2px solid #5b9dff; outline: 2px 
 }
 .rg-nav-arrow { width: 26px; height: 26px; fill: none; stroke: #ffffff; stroke: light-dark(#0a0c0f, #ffffff); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .rg-nav-text { display: flex; flex-direction: column; min-width: 0; animation: sx-rise-in var(--sx-dur-small) var(--sx-ease-out) both; }
-.rg-nav-text strong { font-size: 13px; line-height: 1.3; color: #ffffff; color: light-dark(#0a0c0f, #ffffff); }
-.rg-nav-text span { font-size: 11px; color: #9aa3b5; color: light-dark(#4b546c, #9aa3b5); }
-.rg-nav-stepper { display: flex; align-items: center; gap: 2px; font-size: 11px; color: #9aa3b5; color: light-dark(#4b546c, #9aa3b5); font-variant-numeric: tabular-nums; }
+.rg-nav-text strong { font-size: 14px; line-height: 1.3; color: #ffffff; color: light-dark(#0a0c0f, #ffffff); }
+.rg-nav-text span { font-size: 12px; color: #9aa3b5; color: light-dark(#4b546c, #9aa3b5); }
+.rg-nav-stepper { display: flex; align-items: center; gap: 2px; font-size: 12px; color: #9aa3b5; color: light-dark(#4b546c, #9aa3b5); font-variant-numeric: tabular-nums; }
 .rg-nav-stepper button {
   width: 26px;
   height: 26px;
@@ -2782,7 +2782,7 @@ button.tx-history-trip:focus-visible { outline: 2px solid #5b9dff; outline: 2px 
   border-radius: 8px;
   background: #15171b; background: light-dark(#ffffff, #15171b);
 }
-.vm-map-empty { display: grid; place-items: center; font-size: 10px; color: var(--sx-faint); }
+.vm-map-empty { display: grid; place-items: center; font-size: 11.5px; color: var(--sx-faint); }
 .vm-tiles { position: absolute; top: 0; left: 0; width: 512px; height: 512px; }
 .vm-tiles img {
   position: absolute;
@@ -2804,12 +2804,12 @@ button.tx-history-trip:focus-visible { outline: 2px solid #5b9dff; outline: 2px 
   background: #1e6bff;
   box-shadow: 0 0 0 4px rgba(30, 107, 255, 0.3); box-shadow: 0 0 0 4px light-dark(rgba(30, 107, 255, 0.18), rgba(30, 107, 255, 0.3));
 }
-.vm-attribution { margin: -4px 0 0; font-size: 10px; color: var(--sx-faint); text-align: right; }
+.vm-attribution { margin: -4px 0 0; font-size: 11.5px; color: var(--sx-faint); text-align: right; }
 
 /* ── Opções: aparência (escuro | claro) ── */
 .op-panel { display: flex; flex-direction: column; gap: 18px; }
 .op-section { display: flex; flex-direction: column; gap: 10px; }
-.op-title { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--sx-faint); }
+.op-title { margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--sx-faint); }
 .op-seg {
   position: relative;
   display: grid;
@@ -2904,15 +2904,15 @@ button.tx-history-trip:focus-visible { outline: 2px solid #5b9dff; outline: 2px 
    "Declarar roubo" é uma das funções principais: no telemóvel o rótulo tinha 9,5 px.
    O círculo cresce um pouco (58 → 64 px) para o rótulo passar a 11 px, o mínimo legível de uma legenda. */
 .tx-root.tx-compact .tx-compact-security .tx-round { --round-size: 64px; }
-.tx-root.tx-compact .tx-compact-security .tx-round-text { font-size: 11px; line-height: 1.1; }
+.tx-root.tx-compact .tx-compact-security .tx-round-text { font-size: 12px; line-height: 1.1; }
 .tx-root.tx-compact .tx-compact-security .tx-round-sos-text { font-size: 18px; }
 @media (max-height: 540px) {
   .tx-root.tx-compact .tx-compact-security .tx-round { --round-size: 54px; }
-  .tx-root.tx-compact .tx-compact-security .tx-round-text { font-size: 10px; }
+  .tx-root.tx-compact .tx-compact-security .tx-round-text { font-size: 11.5px; }
 }
 .tx-model-note,
-.vm-attribution { font-size: 11px; }
-@media (max-width: 760px) { .tx-model-note { font-size: 11px; } }
+.vm-attribution { font-size: 12px; }
+@media (max-width: 760px) { .tx-model-note { font-size: 12px; } }
 
 /* ── Modo do veículo: um botão e uma escada ──
    Fechado, só o modo atual (ponto da cor do modo + nome): ocupa pouco mapa.
@@ -2934,7 +2934,7 @@ button.tx-history-trip:focus-visible { outline: 2px solid #5b9dff; outline: 2px 
   color: #e8eaf2;
   color: light-dark(#181b22, #e8eaf2);
   font: inherit;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 650;
   letter-spacing: 0.01em;
   cursor: pointer;
@@ -3101,7 +3101,7 @@ button.tx-history-trip:focus-visible { outline: 2px solid #5b9dff; outline: 2px 
   height: 100%;
   padding: 4px 2px;
   scroll-snap-align: start;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 /* Painel lateral: ocupa a altura toda e entra pela esquerda. */
@@ -3200,7 +3200,7 @@ button.tx-history-trip:focus-visible { outline: 2px solid #5b9dff; outline: 2px 
 }
 
 /* Estados por cima do carro: o valor manda, o título é só uma etiqueta. */
-.tx-root.tx-compact .tx-sheet .tx-callout-title { font-size: 11px; letter-spacing: 0.02em; }
+.tx-root.tx-compact .tx-sheet .tx-callout-title { font-size: 12px; letter-spacing: 0.02em; }
 .tx-root.tx-compact .tx-sheet .tx-callout-value { font-size: 16px; font-weight: 750; }
 
 /* Cartões: uma barra de cor à esquerda diz logo se está bem, em aviso ou em alerta. */
@@ -3209,7 +3209,7 @@ button.tx-history-trip:focus-visible { outline: 2px solid #5b9dff; outline: 2px 
 .tx-root.tx-compact .tx-sheet .tx-info-block.security-warn { border-left-color: #f59e0b; border-left-color: light-dark(#d97706, #f59e0b); }
 .tx-root.tx-compact .tx-sheet .tx-info-block.security-alert { border-left-color: #ef4444; border-left-color: light-dark(#dc2626, #ef4444); }
 .tx-root.tx-compact .tx-sheet .tx-info-value { font-size: 15px; font-weight: 750; }
-.tx-root.tx-compact .tx-sheet .tx-info-block h2 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; }
+.tx-root.tx-compact .tx-sheet .tx-info-block h2 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; }
 
 /* Identidade: modelo e matrícula à frente; marca e ano atrás. */
 .tx-root.tx-compact .tx-sheet .tx-identity-name { font-weight: 800; }
@@ -3333,3 +3333,369 @@ button.tx-history-trip:focus-visible { outline: 2px solid #5b9dff; outline: 2px 
   /* O aviso de localização passa para a direita do painel aberto, em vez de se ver por trás dele. */
   .tx-root.tx-compact.tx-menu-open .tx-map-card { left: 412px; max-width: calc(100% - 640px); }
 }
+
+/* Termos e privacidade no fim do painel do veículo. */
+.tx-legal {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 14px 0 6px;
+  font-size: 12.5px;
+  color: rgba(232,234,242,0.5); color: light-dark(rgba(24, 27, 34, 0.6), rgba(232,234,242,0.5));
+}
+.tx-legal a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.tx-legal a:hover { color: #6ea8ff; color: light-dark(#1557e0, #6ea8ff); }
+
+/* ══ Fácil de usar para todos (pedido de 16 dez.): letra maior, botões maiores e com nome,
+      e menos transparência onde há texto. Vem por último para valer sobre as regras anteriores. ══ */
+
+/* Botão do painel: ícone e nome, para se perceber o que faz sem adivinhar. */
+.tx-root.tx-compact .tx-panel-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: auto;
+  height: 44px;
+  padding: 0 14px 0 11px;
+  border-radius: 14px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.tx-panel-button-text { line-height: 1; }
+
+/* Ferramentas do mapa e 2D/3D: 44 px, o tamanho mínimo confortável para um dedo. */
+.tx-root.tx-compact .tx-map-tool {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 12px;
+}
+.tx-root.tx-compact .tx-map-tool svg { width: 20px; height: 20px; }
+.tx-root.tx-compact .cc-segmented button { min-width: 44px; min-height: 44px; font-size: 13.5px; font-weight: 600; }
+
+/* Modo: mais alto e com letra maior. */
+.tx-root.tx-compact .tx-mode-pill { min-height: 40px; font-size: 13.5px; padding-inline: 12px; }
+
+/* SOS e Declarar roubo: maiores, com o nome legível. */
+.tx-root.tx-compact .tx-compact-security .tx-round { --round-size: 62px; }
+.tx-root.tx-compact .tx-compact-security .tx-round-text { font-size: 12px; line-height: 1.1; font-weight: 700; }
+.tx-root.tx-compact .tx-compact-security .tx-round-sos-text { font-size: 17px; }
+@media (max-height: 540px) {
+  .tx-root.tx-compact .tx-compact-security .tx-round { --round-size: 56px; }
+  .tx-root.tx-compact .tx-compact-security .tx-round-text { font-size: 10.5px; }
+  .tx-root.tx-compact .tx-compact-security .tx-round-sos-text { font-size: 16px; }
+}
+
+/* Barra de baixo: botões maiores, ícone maior e nome bem legível. */
+.tx-root.tx-compact .tx-bottom-nav .tx-dock-button {
+  flex: 0 0 80px;
+  min-height: 58px;
+  font-size: 12px;
+  font-weight: 600;
+  gap: 4px;
+}
+.tx-root.tx-compact .tx-bottom-nav .tx-dock-button svg { width: 22px; height: 22px; }
+.tx-root.tx-compact .tx-bottom-nav {
+  background: rgba(12, 13, 16, 0.32); background: light-dark(rgba(255, 255, 255, 0.4), rgba(12, 13, 16, 0.32));
+}
+
+/* Painel do veículo: os cartões com texto ficam mais sólidos, para ler sem esforço. */
+.tx-root.tx-compact .tx-sheet .tx-identity,
+.tx-root.tx-compact .tx-sheet .tx-info-block {
+  background: rgba(16, 17, 20, 0.66); background: light-dark(rgba(255, 255, 255, 0.8), rgba(16, 17, 20, 0.66));
+}
+
+/* Campos de escrever: 16 px no mínimo (o iPhone deixa de aproximar o ecrã ao tocar). */
+.tx-root input:not([type="checkbox"]):not([type="radio"]),
+.tx-root select,
+.tx-root textarea { font-size: 16px; }
+
+/* O botão «Veículo» tem agora nome: no telemóvel, o aviso de localização passa para baixo dele,
+   à esquerda do modo; com ecrã largo (computador ou telemóvel deitado) fica na linha de cima, a seguir ao botão. */
+.tx-root.tx-compact .tx-map-card { top: 62px; left: 10px; max-width: calc(100% - 190px); }
+.tx-root.tx-compact .tx-map-card:has(.rg-nav) { top: 112px; right: 12px; max-width: none; }
+@media (min-width: 761px), (max-height: 540px) {
+  .tx-root.tx-compact .tx-map-card { top: 10px; left: 128px; max-width: min(300px, calc(100% - 420px)); }
+}
+@media (min-width: 761px) and (min-height: 541px), (min-width: 761px) and (pointer: fine) {
+  .tx-root.tx-compact.tx-menu-open .tx-map-card { left: 412px; max-width: calc(100% - 640px); }
+}
+
+/* Painel do veículo: botões do topo, descrições e ações com letra confortável. */
+.tx-root.tx-compact .tx-head-button { min-height: 40px; font-size: 13.5px; padding-inline: 11px; }
+.tx-root.tx-compact .tx-sheet .tx-info-block p,
+.tx-root.tx-compact .tx-sheet .tx-info-block button { font-size: 14px; }
+.tx-root.tx-compact .tx-sheet .tx-info-block button { min-height: 44px; padding-inline: 14px; }
+.tx-root.tx-compact .tx-sheet .tx-legal { font-size: 12.5px; }
+
+/* Topo do painel em duas linhas: logótipo e fechar em cima, as três opções por baixo, sem se taparem. */
+.tx-root.tx-compact .tx-sheet .tx-left-top { flex-wrap: wrap; row-gap: 10px; }
+.tx-root.tx-compact .tx-left-top .tx-sheet-close { margin-left: auto; width: 44px; height: 44px; }
+.tx-root.tx-compact .tx-left-top .tx-left-actions {
+  order: 3;
+  flex: 1 0 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 8px;
+  margin: 0;
+}
+.tx-root.tx-compact .tx-theme-toggle { width: 44px; min-width: 44px; padding: 0; justify-content: center; }
+
+/* Painel do veículo: imobilizador e documentação sempre um por cima do outro, e letra mais contida. */
+.tx-root.tx-compact .tx-sheet .tx-info { grid-template-columns: minmax(0, 1fr); }
+.tx-root.tx-compact .tx-sheet .tx-callout-title { font-size: 11.5px; }
+.tx-root.tx-compact .tx-sheet .tx-callout-value { font-size: 14.5px; }
+.tx-root.tx-compact .tx-sheet .tx-info-value { font-size: 14px; }
+.tx-root.tx-compact .tx-sheet .tx-info-block p,
+.tx-root.tx-compact .tx-sheet .tx-info-block button,
+.tx-root.tx-compact .tx-sheet .tx-info-rows { font-size: 13px; }
+.tx-root.tx-compact .tx-sheet .tx-info-block h2 { font-size: 11.5px; }
+.tx-root.tx-compact .tx-sheet .tx-identity-name { font-size: 16px; }
+.tx-root.tx-compact .tx-sheet .cc-plate { font-size: 15px; }
+.tx-root.tx-compact .tx-sheet .tx-model-note { font-size: 12px; }
+.tx-root.tx-compact .tx-sheet .tx-info-block .tx-info-value { font-size: 14.5px; }
+
+/* Topo do painel numa só linha: logótipo, claro/escuro, Ocultar 3D e Sair à mesma altura, e o ✕ à direita. */
+.tx-root.tx-compact .tx-sheet .tx-left-top { flex-wrap: nowrap; align-items: center; row-gap: 0; }
+.tx-root.tx-compact .tx-left-top .tx-left-actions {
+  order: 0;
+  flex: 0 1 auto;
+  flex-wrap: nowrap;
+  gap: 6px;
+  min-width: 0;
+}
+.tx-root.tx-compact .tx-left-top .tx-sheet-close { width: 40px; height: 40px; flex: none; }
+/* Telemóvel estreito: tudo um pouco mais compacto para caber na linha. */
+@media (max-width: 420px) {
+  .tx-root.tx-compact .tx-sheet .tx-left-top { gap: 6px; padding-left: 10px; padding-right: 10px; }
+  .tx-root.tx-compact .tx-sheet .tx-logo { width: 50px; height: auto; flex: none; }
+  .tx-root.tx-compact .tx-head-button { min-height: 38px; font-size: 12.5px; padding-inline: 8px; gap: 4px; }
+  .tx-root.tx-compact .tx-theme-toggle { width: 38px; min-width: 38px; }
+  .tx-root.tx-compact .tx-left-top .tx-sheet-close { width: 38px; height: 38px; }
+}
+
+/* Topo do painel: botões mais pequenos e redondos, como o «Protegido» — círculo no claro/escuro e no ✕, pílula no Ocultar 3D e no Sair. */
+.tx-root.tx-compact .tx-head-button { min-height: 34px; height: 34px; padding-inline: 11px; font-size: 12.5px; border-radius: 999px; gap: 5px; }
+.tx-root.tx-compact .tx-head-button svg { width: 14px; height: 14px; }
+.tx-root.tx-compact .tx-theme-toggle { width: 34px; min-width: 34px; padding: 0; border-radius: 50%; }
+.tx-root.tx-compact .tx-left-top .tx-sheet-close { width: 34px; height: 34px; border-radius: 50%; }
+@media (max-width: 420px) {
+  .tx-root.tx-compact .tx-head-button { min-height: 32px; height: 32px; padding-inline: 9px; font-size: 12px; }
+  .tx-root.tx-compact .tx-theme-toggle { width: 32px; min-width: 32px; }
+  .tx-root.tx-compact .tx-left-top .tx-sheet-close { width: 32px; height: 32px; }
+}
+
+/* Botões dentro dos cartões (ex.: «Bloquear arranque») em pílula, como o «Protegido». */
+.tx-root .tx-info-block .tx-info-action,
+.tx-root .tx-info-block button { border-radius: 999px; padding-inline: 16px; }
+
+/* ══ Barra de baixo em pílula (como o «Protegido») e só desliza: os botões não sobem nem descem. ══ */
+.tx-root.tx-compact .tx-bottom-nav { border-radius: 999px; padding-inline: 10px; }
+.tx-root.tx-compact .tx-bottom-nav .tx-dock-button { border-radius: 999px; animation: none; }
+.tx-root.tx-compact .tx-bottom-nav .tx-dock-button:active { transform: none; }
+.tx-root.tx-compact .tx-bottom-nav .tx-dock-button:active svg { animation: none; }
+.tx-root.tx-compact .tx-bottom-nav .tx-dock-button[aria-pressed="true"] svg { transform: none; }
+
+/* A barra só desliza para os lados: os botões cabem na altura (antes 58 px numa barra de 54 px, o que a deixava
+   deslizar também para cima e para baixo) e o deslize vertical fica bloqueado. */
+.tx-root.tx-compact .tx-bottom-nav { overflow-y: hidden; touch-action: pan-x; overscroll-behavior: contain; align-items: stretch; }
+.tx-root.tx-compact .tx-bottom-nav .tx-dock-button { min-height: 0; height: 100%; }
+
+/* ══ Vidro, círculos e saídas suaves (pedido de 18 dez.) ══
+   Vidro como no iPhone: desfoque forte, cor do mapa mais viva por trás, e uma linha de luz na margem de cima. */
+:root {
+  /* Distância da barra ao fundo: entra na margem do iPhone, mas fica acima do traço do sistema. */
+  --tx-nav-bottom: max(8px, calc(env(safe-area-inset-bottom, 0px) - 16px));
+}
+.tx-root.tx-compact {
+  --tx-glass: rgba(22, 24, 30, 0.42); --tx-glass: light-dark(rgba(255, 255, 255, 0.46), rgba(22, 24, 30, 0.42));
+  --tx-glass-line: rgba(255, 255, 255, 0.2); --tx-glass-line: light-dark(rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.2));
+  --tx-glass-shine: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+  --tx-glass-shadow: 0 8px 28px rgba(0, 0, 0, 0.3); --tx-glass-shadow: 0 8px 28px light-dark(rgba(16, 24, 40, 0.18), rgba(0, 0, 0, 0.3));
+}
+.tx-root.tx-compact .tx-bottom-nav,
+.tx-root.tx-compact .tx-panel-button,
+.tx-root.tx-compact .tx-map-tool,
+.tx-root.tx-compact .cc-segmented,
+.tx-root.tx-compact .tx-left.tx-sheet {
+  background: var(--tx-glass);
+  border-color: var(--tx-glass-line);
+  -webkit-backdrop-filter: blur(20px) saturate(1.8);
+  backdrop-filter: blur(20px) saturate(1.8);
+  box-shadow: var(--tx-glass-shine), var(--tx-glass-shadow);
+}
+/* O painel tem muito texto: um pouco mais de fundo e de desfoque, e cartões leves por cima do vidro. */
+.tx-root.tx-compact .tx-left.tx-sheet {
+  background: rgba(16, 18, 23, 0.54); background: light-dark(rgba(248, 249, 252, 0.58), rgba(16, 18, 23, 0.54));
+  -webkit-backdrop-filter: blur(28px) saturate(1.8);
+  backdrop-filter: blur(28px) saturate(1.8);
+}
+.tx-root.tx-compact .tx-left.tx-sheet .tx-identity.tx-identity,
+.tx-root.tx-compact .tx-left.tx-sheet .tx-info-block.tx-info-block {
+  background: rgba(255, 255, 255, 0.07); background: light-dark(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.07));
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  text-shadow: none;
+}
+/* Quem pede menos transparência no telemóvel recebe fundos sólidos. */
+@media (prefers-reduced-transparency: reduce) {
+  .tx-root.tx-compact { --tx-glass: #16181d; --tx-glass: light-dark(#ffffff, #16181d); }
+  .tx-root.tx-compact .tx-left.tx-sheet { background: #101217; background: light-dark(#f8f9fc, #101217); }
+}
+
+/* Barra mais em baixo; SOS, roubo, assistente e avisos acompanham-na. */
+.tx-root.tx-compact .tx-bottom-nav { bottom: var(--tx-nav-bottom); }
+.tx-root.tx-compact:not(.tx-root-expanded) .tx-compact-security,
+.tx-root.tx-compact:not(.tx-root-expanded) .sx-ai-fab { bottom: calc(var(--tx-nav-bottom) + var(--tx-peek-h) + 12px); }
+.tx-root.tx-compact .tx-compact-security { transition: bottom 420ms var(--sx-ease-out); }
+body:has(.tx-root.tx-compact:not(.tx-root-expanded)) .sx-toaster { bottom: calc(var(--tx-nav-bottom) + 154px); }
+
+/* 2D/3D e ferramentas do mapa: círculos. */
+.tx-root.tx-compact .tx-map-tool { border-radius: 50%; }
+.tx-root.tx-compact .cc-segmented { gap: 2px; padding: 3px; border-radius: 999px; }
+.tx-root.tx-compact .cc-segmented button { min-width: 38px; width: 38px; min-height: 38px; height: 38px; padding: 0; border-radius: 50%; position: relative; }
+.tx-root.tx-compact .tx-panel-button { border-radius: 999px; }
+
+/* «Veículo» amarelo: o arranque está bloqueado, ou o bloqueio foi pedido. */
+.tx-root.tx-compact .tx-panel-button.is-locked { background: #facc15; border-color: #fde68a; color: #1c1500; }
+.tx-root.tx-compact .tx-panel-button { transition: background-color 260ms ease, color 260ms ease, transform 120ms ease; }
+
+/* Entradas e saídas suaves: a barra desce, o botão e o painel deslizam para a esquerda. */
+@media (prefers-reduced-motion: no-preference) {
+  .tx-root.tx-compact .tx-bottom-nav { animation: tx-nav-rise 460ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .tx-root.tx-compact .tx-bottom-nav.is-leaving { animation: tx-nav-sink 420ms cubic-bezier(0.45, 0, 0.3, 1) forwards; }
+  .tx-root.tx-compact .tx-panel-button { animation: tx-button-in 420ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .tx-root.tx-compact .tx-panel-button.is-leaving { animation: tx-button-out 420ms cubic-bezier(0.45, 0, 0.3, 1) forwards; }
+  .tx-root.tx-compact .tx-left.tx-sheet { animation-duration: 420ms; }
+  .tx-root.tx-compact .tx-left.tx-sheet.is-closing { animation: sx-sheet-left 380ms cubic-bezier(0.45, 0, 0.3, 1) forwards; }
+  @keyframes tx-nav-rise { from { transform: translateY(calc(100% + 40px)); } }
+  @keyframes tx-nav-sink { to { transform: translateY(calc(100% + 40px)); } }
+  @keyframes tx-button-in { from { opacity: 0; transform: translateX(-70px); } }
+  @keyframes tx-button-out { to { opacity: 0; transform: translateX(-70px); } }
+}
+
+/* Telemóvel deitado: a bússola fica por baixo do modo («Protegido»), em vez de ficar tapada por ele. */
+@media (max-height: 540px) {
+  html body .tx-root.tx-compact .tx-map .maplibregl-ctrl-bottom-right.maplibregl-ctrl-bottom-right { top: 112px; }
+}
+
+/* ══ Vidro da dock do iPhone (pedido de 18 dez.): quase sem cor, o mapa vê-se por trás, e a margem apanha a luz. ══ */
+.tx-root.tx-compact .tx-bottom-nav,
+.tx-root.tx-compact .tx-left.tx-sheet {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.06) 45%, rgba(255, 255, 255, 0.1)), rgba(20, 22, 27, 0.2);
+  background: linear-gradient(160deg, light-dark(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.16)), light-dark(rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.06)) 45%, light-dark(rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.1))), light-dark(rgba(240, 243, 250, 0.2), rgba(20, 22, 27, 0.2));
+  border-color: rgba(255, 255, 255, 0.26); border-color: light-dark(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.26));
+  -webkit-backdrop-filter: blur(7px) saturate(1.6);
+  backdrop-filter: blur(7px) saturate(1.6);
+  box-shadow: inset 1px 1px 1px rgba(255, 255, 255, 0.34), inset -1px -1px 1px rgba(255, 255, 255, 0.16), var(--tx-glass-shadow);
+}
+/* O painel tem texto pequeno: um pouco mais de desfoque, e os cartões seguram a leitura. */
+.tx-root.tx-compact .tx-left.tx-sheet {
+  -webkit-backdrop-filter: blur(10px) saturate(1.6);
+  backdrop-filter: blur(10px) saturate(1.6);
+}
+.tx-root.tx-compact .tx-left.tx-sheet .tx-identity.tx-identity,
+.tx-root.tx-compact .tx-left.tx-sheet .tx-info-block.tx-info-block {
+  background: rgba(14, 16, 20, 0.5); background: light-dark(rgba(255, 255, 255, 0.62), rgba(14, 16, 20, 0.5));
+}
+@media (prefers-reduced-transparency: reduce) {
+  .tx-root.tx-compact .tx-bottom-nav,
+  .tx-root.tx-compact .tx-left.tx-sheet { background: #101217; background: light-dark(#f8f9fc, #101217); }
+}
+
+/* Barra de baixo ainda mais transparente: quase só a margem de luz; a sombra das letras segura a leitura. */
+.tx-root.tx-compact .tx-bottom-nav {
+  background: rgba(255, 255, 255, 0.05); background: light-dark(rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.05));
+  -webkit-backdrop-filter: blur(3px) saturate(1.4);
+  backdrop-filter: blur(3px) saturate(1.4);
+  box-shadow: inset 1px 1px 1px rgba(255, 255, 255, 0.34), inset -1px -1px 1px rgba(255, 255, 255, 0.16), 0 4px 16px rgba(0, 0, 0, 0.14);
+}
+.tx-root.tx-compact .tx-bottom-nav .tx-dock-button span {
+  font-weight: 700;
+  text-shadow: 0 0 3px rgba(0, 0, 0, 0.9), 0 0 8px rgba(0, 0, 0, 0.7); text-shadow: 0 0 3px light-dark(#ffffff, rgba(0, 0, 0, 0.9)), 0 0 8px light-dark(#ffffff, rgba(0, 0, 0, 0.7));
+}
+.tx-root.tx-compact .tx-bottom-nav .tx-dock-button svg { filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.8)); filter: drop-shadow(0 0 3px light-dark(#ffffff, rgba(0, 0, 0, 0.8))); }
+@media (prefers-reduced-transparency: reduce) {
+  .tx-root.tx-compact .tx-bottom-nav { background: #101217; background: light-dark(#f8f9fc, #101217); }
+}
+
+/* ── Carro do painel em raio-X: sem fundo próprio, assenta no tom transparente do painel ── */
+.tx-root .tx-stage { margin: 8px 10px 10px; background: none; }
+/* O reflexo desvanece em vez de acabar num corte a direito. */
+.cc-vehicle-3d[data-xray] {
+  -webkit-mask-image: linear-gradient(#000 80%, transparent);
+  mask-image: linear-gradient(#000 80%, transparent);
+}
+.tx-root .tx-stage .tx-leaders path { stroke-width: 1.4; }
+.tx-root .tx-stage .tx-leaders circle { stroke-width: 3; }
+/* Etiquetas sempre por cima do carro, também no painel estreito do telemóvel. */
+.tx-root .tx-stage { flex: 0 0 auto; min-height: 0; gap: 0; padding-top: 46px; }
+.tx-root .tx-stage .tx-car { order: 0; flex: 0 0 auto; height: 205px; min-height: 0; padding: 0; }
+.tx-root .tx-stage .cc-vehicle-3d { min-height: 0; }
+.tx-root .tx-stage .tx-callout { position: absolute; top: 12px; flex-direction: column; justify-content: flex-start; gap: 2px; padding: 0; }
+.tx-root .tx-stage .tx-callout-a { left: 14px; align-items: flex-start; }
+.tx-root .tx-stage .tx-callout-b { left: 50%; transform: translateX(-50%); align-items: center; }
+.tx-root .tx-stage .tx-callout-c { right: 14px; align-items: flex-end; }
+.tx-root .tx-stage .tx-model-note { padding: 0 14px 12px; }
+@media (min-width: 761px) and (min-height: 700px) { .tx-root .tx-stage .tx-car { height: 240px; } }
+
+/* ══ 19 dez. ══ Etiquetas do carro em dois degraus: o GNSS fica mais acima, e os estados compridos nunca se tocam. */
+.tx-root .tx-stage { padding-top: 70px; }
+.tx-root .tx-stage .tx-callout-a, .tx-root .tx-stage .tx-callout-c { top: 34px; max-width: 46%; }
+.tx-root .tx-stage .tx-callout-b { top: 4px; flex-direction: row; align-items: baseline; gap: 6px; max-width: 94%; white-space: nowrap; }
+
+/* Painéis abertos pela barra de baixo: o mesmo vidro do painel do veículo, e entram pelo mesmo lado. */
+.tx-root.tx-compact .tx-drawer:not(:has(button.tx-history-trip[aria-pressed="true"])) {
+  top: 0; right: auto; bottom: 0; left: 0; box-sizing: border-box; width: min(88vw, 400px); height: 100%;
+  padding: calc(env(safe-area-inset-top, 0px) + 14px) 14px calc(env(safe-area-inset-bottom, 0px) + 20px) calc(env(safe-area-inset-left, 0px) + 14px);
+  border: 0; border-right: 1px solid var(--tx-glass-line); border-radius: 0 22px 22px 0;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.06) 45%, rgba(255, 255, 255, 0.1)), rgba(20, 22, 27, 0.2);
+  background: linear-gradient(160deg, light-dark(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.16)), light-dark(rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.06)) 45%, light-dark(rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.1))), light-dark(rgba(240, 243, 250, 0.2), rgba(20, 22, 27, 0.2));
+  -webkit-backdrop-filter: blur(10px) saturate(1.6); backdrop-filter: blur(10px) saturate(1.6);
+  box-shadow: inset 1px 1px 1px rgba(255, 255, 255, 0.34), inset -1px -1px 1px rgba(255, 255, 255, 0.16), var(--tx-glass-shadow);
+  animation: tx-sheet-in 420ms var(--sx-ease-out);
+}
+.tx-root.tx-compact .tx-drawer.is-closing.is-closing { animation: sx-sheet-left 380ms cubic-bezier(0.45, 0, 0.3, 1) forwards; }
+/* O que tem texto assenta num cartão leve, como no painel do veículo. */
+.tx-root.tx-compact .tx-drawer :is(.cc-event, .bk-card, .pk-row, .pk-card, .bk-xray, .pk-picture, .cc-selector-item, .oc-flow li, .oc-history li, .rg-manage-row) {
+  background: rgba(14, 16, 20, 0.5); background: light-dark(rgba(255, 255, 255, 0.62), rgba(14, 16, 20, 0.5));
+}
+.tx-root.tx-compact .tx-drawer :is(.cc-event-alert) { background: rgba(120, 20, 20, 0.5); background: light-dark(rgba(254, 226, 226, 0.75), rgba(120, 20, 20, 0.5)); }
+.tx-root.tx-compact .tx-drawer :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]) { background-color: rgba(14, 16, 20, 0.55); background-color: light-dark(rgba(255, 255, 255, 0.78), rgba(14, 16, 20, 0.55)); }
+/* Texto solto sobre o vidro: tinta mais forte para se ler com qualquer mapa por trás. */
+.tx-root.tx-compact .tx-drawer { --sx-muted: #c3cad8; --sx-muted: light-dark(#434b5a, #c3cad8); }
+@media (prefers-reduced-transparency: reduce) {
+  .tx-root.tx-compact .tx-drawer.tx-drawer { background: #101217; background: light-dark(#f8f9fc, #101217); }
+}
+.tx-archive-toggle { align-self: flex-start; min-height: 44px; }
+.tx-events { display: flex; flex-direction: column; gap: 10px; }
+.rg-manage { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.rg-manage-row { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 14px; border: 1px solid var(--sx-hair); border-radius: 14px; }
+.rg-manage-row span { display: grid; min-width: 0; }
+.rg-manage-row strong { font-size: 14px; }
+.rg-manage-row small { overflow: hidden; font-size: 12.5px; color: var(--sx-muted); text-overflow: ellipsis; white-space: nowrap; }
+/* Fechar ao tocar fora: por baixo do painel, para os toques nele chegarem ao conteúdo. */
+.tx-root.tx-compact .tx-drawer.tx-drawer { z-index: 46; }
+.tx-root.tx-compact .tx-sheet-backdrop.tx-drawer-backdrop { z-index: 45; }
+
+/* Relatório aberto pela barra de baixo: o mesmo painel de vidro, do mesmo lado. */
+dialog.cc-dialog.cc-dialog-panel {
+  inset: 0 auto 0 0; box-sizing: border-box; width: min(88vw, 400px); max-width: none; height: 100%; max-height: none; margin: 0; overflow-y: auto;
+  padding: env(safe-area-inset-top, 0px) 0 calc(env(safe-area-inset-bottom, 0px) + 20px) env(safe-area-inset-left, 0px);
+  border: 0; border-right: 1px solid var(--tx-glass-line); border-radius: 0 22px 22px 0;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.06) 45%, rgba(255, 255, 255, 0.1)), rgba(20, 22, 27, 0.2);
+  background: linear-gradient(160deg, light-dark(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.16)), light-dark(rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.06)) 45%, light-dark(rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.1))), light-dark(rgba(240, 243, 250, 0.2), rgba(20, 22, 27, 0.2));
+  -webkit-backdrop-filter: blur(10px) saturate(1.6); backdrop-filter: blur(10px) saturate(1.6);
+  box-shadow: inset 1px 1px 1px rgba(255, 255, 255, 0.34), inset -1px -1px 1px rgba(255, 255, 255, 0.16), var(--tx-glass-shadow);
+  --sx-muted: #c3cad8; --sx-muted: light-dark(#434b5a, #c3cad8);
+  animation: tx-sheet-in 420ms var(--sx-ease-out);
+}
+dialog.cc-dialog.cc-dialog-panel::backdrop { background: rgba(5, 6, 8, 0.12); -webkit-backdrop-filter: none; backdrop-filter: none; }
+dialog.cc-dialog.cc-dialog-panel.is-closing { animation: sx-sheet-left 380ms cubic-bezier(0.45, 0, 0.3, 1) forwards; }
+dialog.cc-dialog.cc-dialog-panel .cc-dialog-header { background: none; }
+dialog.cc-dialog.cc-dialog-panel :is(select, input) { background-color: rgba(14, 16, 20, 0.55); background-color: light-dark(rgba(255, 255, 255, 0.78), rgba(14, 16, 20, 0.55)); }
+@media (prefers-reduced-transparency: reduce) { dialog.cc-dialog.cc-dialog-panel { background: #101217; background: light-dark(#f8f9fc, #101217); } }
+.rg-manage-remove { flex: none; width: 44px; height: 44px; margin: -4px -10px -4px auto; border: 0; border-radius: 50%; background: none; color: var(--sx-muted); font-size: 22px; cursor: pointer; }
+.rg-manage-remove:hover { color: #f87171; color: light-dark(#b91c1c, #f87171); }

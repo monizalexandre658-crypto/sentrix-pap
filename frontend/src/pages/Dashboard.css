@@ -75,7 +75,7 @@
 }
 
 .account-label {
-  font-size: 12px;
+  font-size: 13px;
   color: rgba(232,234,242,0.4); color: light-dark(rgba(24, 27, 34, 0.46), rgba(232,234,242,0.4));
   letter-spacing: 0.05em;
 }
@@ -86,7 +86,7 @@
   color: rgba(232,234,242,0.65); color: light-dark(rgba(24, 27, 34, 0.747), rgba(232,234,242,0.65));
   padding: 8px 18px;
   border-radius: 6px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
   cursor: pointer;
   transition: border-color 0.15s, color 0.15s, background 0.15s;
@@ -159,7 +159,7 @@
 }
 
 .dashboard-message-card .eyebrow {
-  font-size: 10px;
+  font-size: 11.5px;
   font-weight: 600;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -204,7 +204,7 @@
 }
 
 .dashboard-welcome .eyebrow {
-  font-size: 10px;
+  font-size: 11.5px;
   font-weight: 600;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -230,7 +230,7 @@
 }
 
 .account-email {
-  font-size: 12px;
+  font-size: 13px;
   color: rgba(232,234,242,0.3); color: light-dark(rgba(24, 27, 34, 0.345), rgba(232,234,242,0.3));
   margin: 0;
   letter-spacing: 0.03em;
@@ -251,7 +251,7 @@
 }
 
 .section-header .eyebrow {
-  font-size: 10px;
+  font-size: 11.5px;
   font-weight: 600;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -269,7 +269,7 @@
 }
 
 .section-description {
-  font-size: 13px;
+  font-size: 14px;
   color: rgba(232,234,242,0.4); color: light-dark(rgba(24, 27, 34, 0.46), rgba(232,234,242,0.4));
   margin: 0;
 }
@@ -290,7 +290,7 @@
 }
 
 .vehicle-count span:not(.vehicle-count-number) {
-  font-size: 11px;
+  font-size: 12px;
   color: rgba(232,234,242,0.4); color: light-dark(rgba(24, 27, 34, 0.46), rgba(232,234,242,0.4));
   text-transform: uppercase;
   letter-spacing: 0.1em;
@@ -334,7 +334,7 @@
 }
 
 .vehicle-brand {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -372,7 +372,7 @@
 }
 
 .plate-country {
-  font-size: 10px;
+  font-size: 11.5px;
   font-weight: 700;
   color: rgba(232,234,242,0.4); color: light-dark(rgba(24, 27, 34, 0.46), rgba(232,234,242,0.4));
   letter-spacing: 0.08em;
@@ -397,7 +397,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .vehicle-detail-row span:first-child { color: rgba(232,234,242,0.4); color: light-dark(rgba(24, 27, 34, 0.46), rgba(232,234,242,0.4)); }
@@ -410,7 +410,7 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   padding: 3px 9px;
   border-radius: 4px;
@@ -446,7 +446,7 @@
   border: 1px solid rgba(30,107,255,0.25);
   border-radius: 8px;
   color: #6ea8ff; color: light-dark(#1557e0, #6ea8ff);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
   transition: background 0.15s, border-color 0.15s;
@@ -560,7 +560,7 @@
 }
 
 .dashboard-footer span:last-child {
-  font-size: 12px;
+  font-size: 13px;
   color: rgba(232,234,242,0.25); color: light-dark(rgba(24, 27, 34, 0.287), rgba(232,234,242,0.25));
 }
 

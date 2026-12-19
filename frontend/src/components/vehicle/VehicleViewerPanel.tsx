@@ -52,7 +52,7 @@ export function StaticVehicle({ color }: { color: string }) {
 // instalado; a Confiança ao carro como um todo. Frações do tamanho do modelo, a partir do centro.
 // Pontos fora do eixo central, para que as linhas se mexam com o carro quando roda (e se veja que estão presas a ele).
 const ANCHORS: VehicleAnchor[] = [
-  { id: "a", at: [0.08, 0.14, 0] },
+  { id: "a", at: [0.08, 0.14, 0], part: "device" },
   { id: "b", at: [-0.12, 0.5, 0] },
   { id: "c", at: [0, -0.2, 0] },
 ];
@@ -154,7 +154,7 @@ export default function VehicleViewerPanel({ vehicle, device, show3d, onVehicleC
         <div className="tx-car">
           {show3d && !unavailable ? (
             <Suspense fallback={<StaticVehicle color={color} />}>
-              <Vehicle3DViewer modelUrl={vehicleModel.url} shape={vehicleModel.shape} label={vehicleModel.label} color={color} onUnavailable={handleUnavailable} anchors={ANCHORS} onAnchors={handleAnchors} />
+              <Vehicle3DViewer modelUrl={vehicleModel.url} shape={vehicleModel.shape} label={vehicleModel.label} color={color} xray onUnavailable={handleUnavailable} anchors={ANCHORS} onAnchors={handleAnchors} />
             </Suspense>
           ) : (
             <StaticVehicle color={color} />

@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import type { RouteGuardState } from "../../hooks/useRouteGuard";
 import {
   compareToFastest,
@@ -21,6 +21,7 @@ import {
 } from "../../lib/savedPlaces";
 import { fetchSavedPlaces, saveSavedPlaces, searchPlaces } from "../../services/routeguard";
 import Icon, { type IconName } from "../common/Icon";
+import SwipeRow from "../common/SwipeRow";
 
 function toPoint(place: PlaceResult): RoutePoint {
   return {
@@ -234,7 +235,12 @@ export default function RouteGuardPanel({ guard, accountId, onShowOnMap }: Route
     return () => { alive = false; };
   }, [accountId]);
 
+  // Dois locais eliminados de seguida: o segundo parte da lista já sem o primeiro.
+  const placesRef = useRef(places);
+  useEffect(() => { placesRef.current = places; }, [places]);
+
   function persist(next: SavedPlace[]) {
+    placesRef.current = next;
     setPlaces(next);
     setStorageWarning(!storeSavedPlaces(accountId, next));
     saveSavedPlaces(next)
@@ -285,9 +291,6 @@ export default function RouteGuardPanel({ guard, accountId, onShowOnMap }: Route
               <Icon name={KIND_ICON[kind]} size={16} />
               <span>{KIND_LABEL[kind]}</span>
             </button>
-            {managing && place && (
-              <button type="button" className="rg-chip-remove" onClick={() => persist(removePlace(places, place.id))} aria-label={`Apagar ${KIND_LABEL[kind]}`}>×</button>
-            )}
           </span>
         ))}
         {custom.map((place) => (
@@ -296,9 +299,6 @@ export default function RouteGuardPanel({ guard, accountId, onShowOnMap }: Route
               <Icon name="pin" size={16} />
               <span>{place.label}</span>
             </button>
-            {managing && (
-              <button type="button" className="rg-chip-remove" onClick={() => persist(removePlace(places, place.id))} aria-label={`Apagar ${place.label}`}>×</button>
-            )}
           </span>
         ))}
         {canAddCustom(places) && (
@@ -313,6 +313,42 @@ export default function RouteGuardPanel({ guard, accountId, onShowOnMap }: Route
           </button>
         )}
       </div>
+      {managing && (
+        <>
+          <p className="sw-tip">Arraste um local para a esquerda para o eliminar.</p>
+          <ul className="rg-manage">
+            {places.map((place) => (
+              <li key={place.id}>
+                <SwipeRow
+                  action={{
+                    label: "Eliminar",
+                    doneLabel: "Local eliminado",
+                    icon: "trash",
+                    tone: "danger",
+                    run: () => persist(removePlace(placesRef.current, place.id)),
+                  }}
+                >
+                  <div className="rg-manage-row">
+                    <Icon name={KIND_ICON[place.kind]} size={18} />
+                    <span>
+                      <strong>{place.kind === "custom" ? place.label : KIND_LABEL[place.kind]}</strong>
+                      <small>{place.point.label}</small>
+                    </span>
+                    <button
+                      type="button"
+                      className="rg-manage-remove"
+                      aria-label={`Eliminar ${place.kind === "custom" ? place.label : KIND_LABEL[place.kind]}`}
+                      onClick={() => persist(removePlace(placesRef.current, place.id))}
+                    >
+                      ×
+                    </button>
+                  </div>
+                </SwipeRow>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
       {storageWarning && <p className="cc-field-help">Este dispositivo não deixou guardar: o local fica só até fechar a app.</p>}
       {syncWarning && <p className="cc-field-help">Sem ligação: o local ficou só neste dispositivo e passa para a conta na próxima alteração com rede.</p>}
 

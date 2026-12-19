@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { inkFrames } from "./inkReveal";
 
 // Aparência da app: escuro (o original da SentriX) ou claro. A escolha fica guardada neste aparelho.
 // O tema claro liga-se com o atributo data-sx-theme="light" na raiz: as cores usam light-dark(), que segue o
@@ -24,7 +25,8 @@ function apply(theme: Theme) {
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", META_COLOR[theme]);
 }
 
-export function setTheme(theme: Theme) {
+/** `from`: o botão tocado; o tema novo espalha-se a partir dele, como tinta. */
+export function setTheme(theme: Theme, from?: Element | null) {
   if (theme === getTheme()) return;
   try {
     localStorage.setItem(KEY, theme);
@@ -37,9 +39,29 @@ export function setTheme(theme: Theme) {
   };
   // O ecrã inteiro passa de um tema ao outro num só gesto, em vez de mudar aos bocados.
   const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-  const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
-  if (!reduce && typeof doc.startViewTransition === "function") doc.startViewTransition(change);
-  else change();
+  const doc = document as Document & { startViewTransition?: (cb: () => void) => { ready: Promise<void>; finished: Promise<void> } };
+  if (reduce || typeof doc.startViewTransition !== "function") {
+    change();
+    return;
+  }
+  if (!from) {
+    doc.startViewTransition(change);
+    return;
+  }
+  const box = from.getBoundingClientRect();
+  const root = document.documentElement;
+  root.setAttribute("data-ink", "");
+  const transition = doc.startViewTransition(change);
+  transition.ready
+    .then(() => {
+      root.animate(
+        { clipPath: inkFrames(box.left + box.width / 2, box.top + box.height / 2, window.innerWidth, window.innerHeight) },
+        { duration: 900, easing: "cubic-bezier(0.45, 0.05, 0.35, 1)", pseudoElement: "::view-transition-new(root)" },
+      );
+    })
+    // Um segundo toque a meio cancela a mancha: o tema já mudou, só não há animação.
+    .catch(() => undefined);
+  void transition.finished.catch(() => undefined).then(() => root.removeAttribute("data-ink"));
 }
 
 function subscribe(listener: () => void) {

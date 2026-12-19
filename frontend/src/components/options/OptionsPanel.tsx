@@ -23,7 +23,7 @@ export default function OptionsPanel() {
               role="radio"
               aria-checked={theme === choice.value}
               className="op-seg-option"
-              onClick={() => setTheme(choice.value)}
+              onClick={(event) => setTheme(choice.value, event.currentTarget)}
             >
               <span className={`op-swatch op-swatch-${choice.value}`} aria-hidden="true" />
               {choice.label}

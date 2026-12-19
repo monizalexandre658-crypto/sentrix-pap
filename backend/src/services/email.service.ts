@@ -187,6 +187,7 @@ export class EmailService {
     to: string,
     name: string,
     code: string,
+    confirmUrl?: string,
   ): Promise<void> {
     const transporter = this.resolveTransport();
 
@@ -194,8 +195,15 @@ export class EmailService {
       <p style="margin:0 0 8px;font-size:16px;color:#e5e7eb;">Olá, <strong>${escapeHtml(name)}</strong></p>
       <p style="margin:0 0 28px;font-size:14px;color:#9ca3af;line-height:1.6;">
         Recebemos um pedido de verificação da sua conta SentriX.<br/>
-        Introduza o código abaixo para confirmar o seu endereço de email.
+        ${confirmUrl
+          ? "Toque no botão para confirmar o seu email. A aplicação continua sozinha."
+          : "Introduza o código abaixo para confirmar o seu endereço de email."}
       </p>
+      ${confirmUrl ? `<div style="text-align:center;margin:0 0 24px;">
+        <a href="${escapeHtml(confirmUrl)}" style="display:inline-block;background:#1e6bff;color:#ffffff;text-decoration:none;
+           font-size:16px;font-weight:700;border-radius:999px;padding:14px 34px;">Confirmar a conta</a>
+      </div>
+      <p style="margin:0 0 12px;font-size:13px;color:#9ca3af;text-align:center;">Ou escreva este código na aplicação:</p>` : ""}
       <div style="text-align:center;margin:0 0 28px;">
         <div style="display:inline-block;background:#0f1117;border:2px solid #4f9cf9;
                     border-radius:10px;padding:18px 40px;">

@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { dismissToast, subscribeToasts, type ToastItem } from "../../lib/toast";
+import DrawnCheck from "./DrawnCheck";
 import Icon from "./Icon";
 import "./feedback.css";
 
-const ICON = { success: "check", error: "alert", info: "info" } as const;
+const ICON = { error: "alert", info: "info" } as const;
 
 /** Mostra os toasts. Montado uma vez na App, fora da área que fica inerte com o ecrã de PIN. */
 export default function Toaster() {
@@ -16,7 +17,7 @@ export default function Toaster() {
         <div key={group} className="sx-toast-region" role={group === "error" ? "alert" : "status"} aria-live={group === "error" ? "assertive" : "polite"}>
           {items.filter((t) => (group === "error") === (t.kind === "error")).map((t) => (
             <div key={t.id} className={`sx-toast sx-toast-${t.kind}`}>
-              <Icon name={ICON[t.kind]} size={18} />
+              {t.kind === "success" ? <DrawnCheck size={22} /> : <Icon name={ICON[t.kind]} size={18} />}
               <p>{t.message}</p>
               <button type="button" className="sx-toast-close" onClick={() => dismissToast(t.id)} aria-label="Fechar aviso">
                 <Icon name="close" size={14} />

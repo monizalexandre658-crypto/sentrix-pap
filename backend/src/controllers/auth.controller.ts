@@ -27,12 +27,18 @@ import {
   rotateSessionJti,
   SessionStoreUnavailableError,
 } from "../lib/session-tokens";
+import { createVerifyWaitToken, readVerifyWaitToken } from "../lib/verify-wait";
 
 function safeUser(user: Record<string, unknown>) {
   // O hash do PIN de coação também nunca sai do servidor (antes saía em /me, no login e no Google).
   const { passwordHash, pinHash, duressPinHash, ...safe } = user;
   void passwordHash; void pinHash; void duressPinHash;
   return safe;
+}
+
+// Link do botão do email. Vai a seguir ao # para o código nunca chegar aos registos dos servidores.
+function confirmUrl(userId: number, code: string): string {
+  return `${publicAppOrigin()}/#confirmar=${userId}.${code}`;
 }
 
 export class AuthController {
@@ -58,7 +64,7 @@ export class AuthController {
       // Step 1: Send the email.  The outcome is classified by EmailService.
       let smtpErr: SmtpDeliveryError | null = null;
       try {
-        await this.emailService.sendVerificationCode(user.email, user.name, code);
+        await this.emailService.sendVerificationCode(user.email, user.name, code, confirmUrl(user.id, code));
       } catch (raw) {
         smtpErr = raw instanceof SmtpDeliveryError
           ? raw
@@ -94,6 +100,7 @@ export class AuthController {
             : "Conta criada. Não foi possível enviar o email de verificação. " +
               "Utilize a opção de reenvio para tentar novamente.",
           userId: user.id,
+          waitToken: createVerifyWaitToken(user.id),
         });
       }
 
@@ -115,6 +122,7 @@ export class AuthController {
         emailSent: true,
         message: "Conta criada. Verifique o seu email para activar a conta.",
         userId: user.id,
+        waitToken: createVerifyWaitToken(user.id),
       });
     } catch (error) {
       if (error instanceof ValidationError) {
@@ -160,6 +168,25 @@ export class AuthController {
     }
   }
 
+  // POST /api/auth/verification-status
+  // O ecrã de espera pergunta se o email já foi confirmado (por exemplo, pelo botão do email noutro aparelho).
+  async verificationStatus(req: Request, res: Response) {
+    const userId = readVerifyWaitToken(req.body?.waitToken);
+    if (userId === null) {
+      return res.status(400).json({ success: false, message: "Pedido inválido ou expirado." });
+    }
+    try {
+      const user = await this.userService.getUserById(userId);
+      return res.status(200).json({ success: true, verified: user.emailVerified === true });
+    } catch (error) {
+      if (error instanceof ValidationError) {
+        return res.status(400).json({ success: false, message: "Pedido inválido ou expirado." });
+      }
+      console.error("Erro no estado da verificação:", error instanceof Error ? error.message : error);
+      return res.status(500).json({ success: false, message: "Ocorreu um erro ao processar o pedido." });
+    }
+  }
+
   // POST /api/auth/resend-verification
   // Accepts optional header X-Idempotency-Key to prevent duplicate sends.
   // If the same key is received within 10 minutes for the same user, the
@@ -200,7 +227,7 @@ export class AuthController {
       // Step 1: Send the email — classify the SMTP outcome.
       let smtpErr: SmtpDeliveryError | null = null;
       try {
-        await this.emailService.sendVerificationCode(user.email, user.name, code);
+        await this.emailService.sendVerificationCode(user.email, user.name, code, confirmUrl(user.id, code));
       } catch (raw) {
         smtpErr = raw instanceof SmtpDeliveryError
           ? raw

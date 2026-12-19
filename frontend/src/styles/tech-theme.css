@@ -50,7 +50,7 @@ body { background: var(--sx-bg); }
   border: 1px solid rgba(245, 158, 11, 0.32); border: 1px solid light-dark(rgba(217, 119, 6, 0.32), rgba(245, 158, 11, 0.32));
   border-radius: 8px;
   background: rgba(245, 158, 11, 0.1);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.45;
   color: #fcd34d; color: light-dark(#b45309, #fcd34d);
 }
@@ -76,7 +76,7 @@ body { background: var(--sx-bg); }
 .register-brand-eyebrow,
 .dashboard-welcome .eyebrow,
 .vehicle-panel-eyebrow {
-  font-size: 11px;
+  font-size: 12px;
   color: #7dd3fc; color: light-dark(#0369a1, #7dd3fc);
 }
 
@@ -262,7 +262,7 @@ body { background: var(--sx-bg); }
 
 .vehicle-number {
   font-family: var(--sx-mono);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   color: #7dd3fc; color: light-dark(#0369a1, #7dd3fc);
 }
@@ -518,4 +518,56 @@ body { background: var(--sx-bg); }
 /* O Safari do iPhone aproxima a página ao tocar num campo com letra menor do que 16 px. */
 @media (max-width: 900px) {
   input, select, textarea { font-size: 16px !important; }
+}
+
+/* ══ Cartões com o formato do botão «Protegido» (pedido de 16 dez.): fundo translúcido escuro (ou claro),
+      contorno fino e cantos bem redondos. Os de uma linha ficam em pílula; os de várias linhas com 22 px. ══ */
+.tx-root .tx-identity.tx-identity,
+.tx-root .tx-info-block.tx-info-block,
+.tx-root .tx-map-card.tx-map-card,
+.tx-root .tx-map-noti.tx-map-noti,
+.tx-root .dc-banner.dc-banner,
+.tx-root .dc-item.dc-item,
+.tx-root .cc-event.cc-event,
+.tx-root .cc-selector-item.cc-selector-item,
+.tx-root .cc-document-summary.cc-document-summary,
+.bk-card.bk-card,
+.bk-notice.bk-notice,
+.pk-card.pk-card,
+.sx-ai-panel.sx-ai-panel,
+.vehicle-card.vehicle-card,
+.dashboard-message-card.dashboard-message-card,
+.login-info-notice.login-info-notice,
+.login-verified-notice.login-verified-notice {
+  border-width: 1px;
+  border-style: solid;
+  border-color: var(--sx-hair-strong);
+  border-radius: 22px;
+  background-color: var(--sx-glass-strong);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+/* Os cartões do painel do veículo mantêm a barra de cor à esquerda (bem, aviso, alerta). */
+.tx-root .tx-sheet .tx-info-block.tx-info-block { border-left-width: 3px; }
+.tx-root .tx-sheet .tx-info-block.security-ok { border-left-color: #22c55e; border-left-color: light-dark(#16a34a, #22c55e); }
+.tx-root .tx-sheet .tx-info-block.security-warn { border-left-color: #f59e0b; border-left-color: light-dark(#d97706, #f59e0b); }
+.tx-root .tx-sheet .tx-info-block.security-alert { border-left-color: #ef4444; border-left-color: light-dark(#dc2626, #ef4444); }
+/* Uma linha só: pílula, como o «Protegido». */
+.tx-root .rg-chip.rg-chip,
+.tx-root .cc-place-chip.cc-place-chip,
+.landing-scope-chip.landing-scope-chip { border-radius: 999px; }
+/* O painel e as gavetas têm cantos redondos do lado do mapa. */
+.tx-root.tx-compact .tx-left.tx-sheet { border-radius: 0 22px 22px 0; }
+/* Os avisos com cor de estado mantêm a sua cor no contorno. */
+.tx-root .dc-banner.dc-banner-ok { border-color: rgba(74, 222, 128, 0.45); border-color: light-dark(rgba(22, 163, 74, 0.45), rgba(74, 222, 128, 0.45)); }
+.tx-root .dc-banner.dc-banner-anomaly { border-color: rgba(251, 191, 36, 0.55); border-color: light-dark(rgba(217, 119, 6, 0.55), rgba(251, 191, 36, 0.55)); }
+/* Cartões com significado (alerta, escolhido, sucesso) mantêm a sua cor por cima do formato novo. */
+.tx-root .cc-event.cc-event-alert {
+  border-color: rgba(248, 113, 113, 0.5); border-color: light-dark(rgba(220, 38, 38, 0.5), rgba(248, 113, 113, 0.5));
+  background-color: rgba(185, 28, 28, 0.16);
+}
+.tx-root .cc-selector-item.cc-selector-item[aria-pressed="true"] { border-color: #1e6bff; background-color: rgba(30, 107, 255, 0.2); }
+.bk-notice.bk-notice {
+  border-color: rgba(62, 207, 142, 0.45); border-color: light-dark(rgba(31, 126, 83, 0.45), rgba(62, 207, 142, 0.45));
+  background-color: rgba(62, 207, 142, 0.08);
 }

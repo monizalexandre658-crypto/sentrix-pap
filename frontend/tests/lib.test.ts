@@ -25,8 +25,11 @@ import {
   type PublicReportPayload,
 } from "../src/lib/eventChain.ts";
 import { hasTheftReport, publicOrigin, REPORT_MAX_MS, theftReportPeriod } from "../src/lib/theftReport.ts";
-import { Box3, Mesh, Vector3, type Material } from "three";
+import { Box3, Mesh, Vector3, type Material, type ShaderMaterial } from "three";
 import { buildVehicle } from "../src/lib/vehicleGeometry.ts";
+import { applyXray, createXrayFloor, tintXray, xrayTint } from "../src/lib/vehicleXray.ts";
+import { inkFrames } from "../src/lib/inkReveal.ts";
+import { readArchived, setArchived } from "../src/lib/archive.ts";
 import { buildShape, type BodyType, type Era } from "../src/lib/vehicleShape.ts";
 
 const NOW = Date.parse("2026-11-04T12:00:00.000Z");
@@ -775,6 +778,48 @@ describe("modelo 3D construído no navegador", () => {
     }
   });
 
+  test("raio-X: em todas as carroçarias, a mecânica e as peças da SentriX ficam dentro do carro", () => {
+    for (const body of bodies) {
+      for (const era of eras) {
+        const tag = `${body}/${era}`;
+        const shape = buildShape(body, era);
+        const model = buildVehicle(shape);
+        const outside = new Box3().setFromObject(model);
+        const parts = applyXray(model, "#c0303a", shape);
+        const [, inner] = model.children;
+        const inside = new Box3();
+        inner.traverse((node) => {
+          if (!(node instanceof Mesh)) return;
+          assert.ok(Array.from(node.geometry.getAttribute("position").array as Float32Array).every(Number.isFinite), `${tag}: coordenadas inválidas`);
+          inside.expandByObject(node);
+        });
+        assert.ok(outside.containsBox(inside), `${tag}: a mecânica sai do carro`);
+        for (const [name, point] of Object.entries(parts)) assert.ok(outside.containsPoint(point), `${tag}: ${name} fora do carro`);
+        assert.ok(parts.radar.y > parts.device.y && parts.power.x > parts.device.x, `${tag}: peças no sítio errado`);
+      }
+    }
+  });
+
+  test("raio-X: a cor do carro nota-se no vidro e o reflexo acompanha", () => {
+    assert.ok(xrayTint("#c0303a").r > xrayTint("#2a6fdb").r);
+    const spread = (c: { r: number; g: number; b: number }) => Math.max(c.r, c.g, c.b) - Math.min(c.r, c.g, c.b);
+    assert.ok(xrayTint("#000000").g > 0.12, "um carro preto vê-se no fundo escuro");
+    assert.ok(xrayTint("#000000", true).g < 0.01, "e fica preto no fundo claro");
+    assert.ok(spread(xrayTint("#808080")) < 0.01, "um carro cinzento não fica azulado");
+    assert.ok(xrayTint("#ffffff", true).g < 0.5, "um carro branco vê-se no fundo claro");
+    const shape = buildShape("sedan", "current");
+    const model = buildVehicle(shape);
+    applyXray(model, "#2a6fdb", shape);
+    model.add(createXrayFloor(model, 0, shape.length));
+    tintXray(model, "#c0303a");
+    const tints: number[] = [];
+    model.traverse((node) => {
+      if (node instanceof Mesh && (node.material as Material).name === "SentrixBody") tints.push((node.material as ShaderMaterial).uniforms.uColor.value.r);
+    });
+    assert.equal(tints.length, 2);
+    assert.ok(tints.every((r) => r === xrayTint("#c0303a").r));
+  });
+
   test("normais para fora e cavas das rodas abertas", () => {
     const shape = buildShape("sedan", "current");
     const mesh = buildVehicle(shape).getObjectByName("Body") as Mesh;
@@ -1107,5 +1152,37 @@ describe("latestCarEvent (anel do carro no mapa)", () => {
     const glyph = latestCarEvent([ev(3, "MODE_CHANGED", 1), ev(2, "ACCESS_SUSPECTED", 4)], now);
     assert.equal(glyph?.label, "Porta aberta");
     assert.equal(glyph?.key, "2");
+  });
+});
+
+describe("tinta do tema", () => {
+  const points = (shape: string) => [...shape.matchAll(/(-?[\d.]+)px (-?[\d.]+)px/g)].map((m) => [Number(m[1]), Number(m[2])]);
+  test("começa no botão e acaba a cobrir os quatro cantos, sempre com os mesmos pontos", () => {
+    const frames = inkFrames(80, 60, 375, 812);
+    assert.equal(new Set(frames.map((f) => points(f).length)).size, 1);
+    assert.ok(points(frames[0]).every(([x, y]) => Math.hypot(x - 80, y - 60) < 2));
+    const far = Math.hypot(375 - 80, 812 - 60);
+    assert.ok(points(frames.at(-1)!).every(([x, y]) => Math.hypot(x - 80, y - 60) > far));
+  });
+});
+
+describe("eventos arquivados", () => {
+  test("arquivar e repor, separado por veículo; dados estragados não partem a lista", () => {
+    const store = new Map<string, string>();
+    const before = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+    Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v) } });
+    try {
+      setArchived(1, 10, true);
+      setArchived(1, 11, true);
+      setArchived(1, 10, true);
+      assert.deepEqual(readArchived(1), [11, 10]);
+      assert.deepEqual(readArchived(2), []);
+      assert.deepEqual(setArchived(1, 11, false), [10]);
+      store.set("sentrix_archived_events_1", "{estragado");
+      assert.deepEqual(readArchived(1), []);
+    } finally {
+      if (before) Object.defineProperty(globalThis, "localStorage", before);
+      else delete (globalThis as { localStorage?: unknown }).localStorage;
+    }
   });
 });

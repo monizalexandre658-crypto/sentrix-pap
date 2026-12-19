@@ -6,20 +6,74 @@ interface VerifyEmailProps {
   userId: number;
   email: string;
   emailSent?: boolean;
+  /** Senha do registo, para perguntar se o email já foi confirmado noutro aparelho ou separador. */
+  waitToken?: string;
+  /** Sessão de uma conta com o registo a meio (entrou sem confirmar o email). */
+  token?: string;
   onVerified: () => void;
 }
 
-export default function VerifyEmail({ userId, email, emailSent = true, onVerified }: VerifyEmailProps) {
-  const [digits, setDigits] = useState(["", "", "", "", "", ""]);
+const POLL_MS = 4000;
+
+async function isVerified(waitToken: string, token: string): Promise<boolean> {
+  if (waitToken) {
+    const res = await fetch(`${API_URL}/api/auth/verification-status`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ waitToken }),
+    });
+    return res.ok && (await res.json()).verified === true;
+  }
+  if (token) {
+    const res = await fetch(`${API_URL}/api/auth/me`, { headers: { Authorization: `Bearer ${token}` } });
+    return res.ok && (await res.json()).user?.emailVerified === true;
+  }
+  return false;
+}
+
+// O caminho normal é tocar em "Confirmar a conta" no email: este ecrã percebe e continua sozinho.
+// O código fica como alternativa; ao sexto dígito confirma logo.
+export default function VerifyEmail({ userId, email, emailSent = true, waitToken = "", token = "", onVerified }: VerifyEmailProps) {
+  const [code, setCode] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [resendMsg, setResendMsg] = useState("");
   const [resendCooldown, setResendCooldown] = useState(0);
-  const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const doneRef = useRef(false);
+  const onVerifiedRef = useRef(onVerified);
+  useEffect(() => { onVerifiedRef.current = onVerified; });
 
+  function finish() {
+    if (doneRef.current) return;
+    doneRef.current = true;
+    onVerifiedRef.current();
+  }
+
+  // Pergunta de 4 em 4 segundos, e logo que se volta à app depois de ver o email.
   useEffect(() => {
-    inputRefs.current[0]?.focus();
-  }, []);
+    let alive = true;
+    let asking = false;
+    async function check() {
+      if (asking || document.hidden) return;
+      asking = true;
+      try {
+        if (await isVerified(waitToken, token) && alive) finish();
+      } catch { /* sem rede: tenta outra vez a seguir */ } finally {
+        asking = false;
+      }
+    }
+    const timer = window.setInterval(() => void check(), POLL_MS);
+    const onBack = () => void check();
+    document.addEventListener("visibilitychange", onBack);
+    window.addEventListener("focus", onBack);
+    return () => {
+      alive = false;
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onBack);
+      window.removeEventListener("focus", onBack);
+    };
+  }, [waitToken, token]);
 
   useEffect(() => {
     if (resendCooldown <= 0) return;
@@ -27,63 +81,36 @@ export default function VerifyEmail({ userId, email, emailSent = true, onVerifie
     return () => clearTimeout(t);
   }, [resendCooldown]);
 
-  function handleDigitChange(idx: number, value: string) {
-    const clean = value.replace(/\D/g, "").slice(-1);
-    const next = [...digits];
-    next[idx] = clean;
-    setDigits(next);
+  function handleCode(value: string) {
+    const clean = value.replace(/\D/g, "").slice(0, 6);
+    setCode(clean);
     setError("");
-
-    if (clean && idx < 5) {
-      inputRefs.current[idx + 1]?.focus();
-    }
+    if (clean.length === 6 && clean !== code) void submit(clean);
   }
 
-  function handleKeyDown(idx: number, e: React.KeyboardEvent<HTMLInputElement>) {
-    if (e.key === "Backspace" && !digits[idx] && idx > 0) {
-      inputRefs.current[idx - 1]?.focus();
-    }
-    if (e.key === "ArrowLeft" && idx > 0) inputRefs.current[idx - 1]?.focus();
-    if (e.key === "ArrowRight" && idx < 5) inputRefs.current[idx + 1]?.focus();
-  }
-
-  function handlePaste(e: React.ClipboardEvent) {
-    const text = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6);
-    if (text.length === 6) {
-      e.preventDefault();
-      setDigits(text.split(""));
-      inputRefs.current[5]?.focus();
-    }
-  }
-
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    const code = digits.join("");
-    if (code.length < 6) {
-      setError("Introduza o código de 6 dígitos.");
-      return;
-    }
-
+  async function submit(value: string) {
+    if (loading) return;
     setLoading(true);
     setError("");
     try {
       const res = await fetch(`${API_URL}/api/auth/verify-email`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userId, code }),
+        body: JSON.stringify({ userId, code: value }),
       });
       const data = await res.json();
 
       if (!res.ok) {
         setError(data.message || "Código inválido ou expirado.");
-        setDigits(["", "", "", "", "", ""]);
-        inputRefs.current[0]?.focus();
+        setCode("");
+        inputRef.current?.focus();
         return;
       }
 
-      onVerified();
+      finish();
     } catch {
       setError("Erro de ligação. Tente novamente.");
+      setCode("");
     } finally {
       setLoading(false);
     }
@@ -105,10 +132,9 @@ export default function VerifyEmail({ userId, email, emailSent = true, onVerifie
         return;
       }
 
-      setResendMsg("Novo código enviado.");
+      setResendMsg("Enviámos um novo email.");
       setResendCooldown(60);
-      setDigits(["", "", "", "", "", ""]);
-      inputRefs.current[0]?.focus();
+      setCode("");
     } catch {
       setError("Erro de ligação. Tente novamente.");
     }
@@ -154,12 +180,15 @@ export default function VerifyEmail({ userId, email, emailSent = true, onVerifie
             </svg>
           </div>
 
-          <h1 className="verify-heading">Verificar email</h1>
+          <h1 className="verify-heading">Confirme o seu email</h1>
           <p className="verify-subheading">
             {emailSent
-              ? <>Enviámos um código de 6 dígitos para{" "}<strong>{email}</strong>. Introduza-o abaixo.</>
-              : <>Introduza o código de verificação para <strong>{email}</strong>.</>}
+              ? <>Toque em <strong>Confirmar a conta</strong> no email que enviámos para <strong>{email}</strong>.</>
+              : <>Escreva o código de verificação para <strong>{email}</strong>.</>}
           </p>
+          {emailSent && (
+            <p className="verify-waiting" role="status"><span aria-hidden="true" />À espera da confirmação…</p>
+          )}
 
           {!emailSent && (
             <div className="verify-warning" role="alert">
@@ -171,32 +200,23 @@ export default function VerifyEmail({ userId, email, emailSent = true, onVerifie
           {error && <div className="verify-error" role="alert">{error}</div>}
           {resendMsg && <div className="verify-success" role="status">{resendMsg}</div>}
 
-          <form onSubmit={handleSubmit} noValidate>
-            <div className="verify-code-row" onPaste={handlePaste}>
-              {digits.map((d, i) => (
-                <input
-                  key={i}
-                  ref={el => { inputRefs.current[i] = el; }}
-                  className={`verify-digit${hasError ? " is-error" : ""}`}
-                  type="text"
-                  inputMode="numeric"
-                  maxLength={1}
-                  value={d}
-                  onChange={e => handleDigitChange(i, e.target.value)}
-                  onKeyDown={e => handleKeyDown(i, e)}
-                  disabled={loading}
-                  aria-label={`Dígito ${i + 1} de 6`}
-                />
-              ))}
-            </div>
-
-            <button type="submit" className="verify-submit" disabled={loading || digits.join("").length < 6}>
-              {loading ? "A verificar…" : "Confirmar"}
-            </button>
-          </form>
+          <label className="verify-code">
+            <span>Ou escreva o código do email</span>
+            <input
+              ref={inputRef}
+              className={`verify-digit verify-code-input${hasError ? " is-error" : ""}`}
+              type="text"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              placeholder="······"
+              value={code}
+              onChange={(event) => handleCode(event.target.value)}
+              readOnly={loading}
+            />
+          </label>
 
           <div className="verify-resend">
-            Não recebeu o código?{" "}
+            Não recebeu o email?{" "}
             <button type="button" onClick={handleResend} disabled={resendCooldown > 0 || loading}>
               {resendCooldown > 0 ? `Reenviar (${resendCooldown}s)` : "Reenviar"}
             </button>

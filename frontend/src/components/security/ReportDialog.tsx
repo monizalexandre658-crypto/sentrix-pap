@@ -19,6 +19,8 @@ interface ReportDialogProps {
   onClose: () => void;
   theft?: TheftReportContext;
   onCreated?: () => void;
+  /** Aberto pela barra de baixo: painel do lado esquerdo. */
+  panel?: boolean;
 }
 
 // Na app Android a página corre em https://localhost: o link do QR usa o endereço do site (VITE_PUBLIC_URL).
@@ -37,7 +39,7 @@ const LEADS: Record<TheftReportContext["stage"], string> = {
   recovered: "Veículo recuperado. Gere o relatório completo do roubo para o seguro, da declaração até agora.",
 };
 
-export default function ReportDialog({ vehicle, onClose, theft, onCreated }: ReportDialogProps) {
+export default function ReportDialog({ vehicle, onClose, theft, onCreated, panel = false }: ReportDialogProps) {
   const [period, setPeriod] = useState<PeriodId>(theft ? "theft" : "24h");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -113,7 +115,7 @@ export default function ReportDialog({ vehicle, onClose, theft, onCreated }: Rep
   }
 
   return (
-    <Dialog title="Relatório de ocorrência" onClose={onClose} busy={busy}>
+    <Dialog title="Relatório de ocorrência" onClose={onClose} busy={busy} panel={panel}>
       <div className="cc-dialog-body">
         {theft && <p className="cc-dialog-lead rp-theft-lead">{LEADS[theft.stage]}</p>}
         <p className="cc-dialog-lead">
@@ -163,7 +165,7 @@ export default function ReportDialog({ vehicle, onClose, theft, onCreated }: Rep
         {error && <div className="cc-dialog-error" role="alert"><p>{error}</p></div>}
 
         <div className="cc-dialog-actions">
-          <button type="button" className="cc-button" onClick={onClose} disabled={busy}>Fechar</button>
+          {!panel && <button type="button" className="cc-button" onClick={onClose} disabled={busy}>Fechar</button>}
           {report ? (
             <>
               <button type="button" className="cc-button" onClick={() => void copy()}>{copied ? "Link copiado" : "Copiar link"}</button>

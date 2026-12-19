@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { useVehicleLocation } from "../../hooks/useVehicleLocation";
 import { useRouteGuard } from "../../hooks/useRouteGuard";
+import { useExit } from "../../hooks/useExit";
 import { useNow } from "../../hooks/useNow";
 import { COMPACT_QUERY, useMediaQuery } from "../../hooks/useMediaQuery";
 import { getLocationState } from "../../lib/locationStatus";
@@ -71,9 +72,9 @@ function DockButton({
   );
 }
 
-function DrawerPanel({ title, onClose, onBack, children }: { title: string; onClose: () => void; onBack?: () => void; children: ReactNode }) {
+function DrawerPanel({ title, onClose, onBack, leaving = false, children }: { title: string; onClose: () => void; onBack?: () => void; leaving?: boolean; children: ReactNode }) {
   return (
-    <aside className="tx-drawer" aria-label={title}>
+    <aside className={`tx-drawer${leaving ? " is-closing" : ""}`} aria-label={title} inert={leaving ? true : undefined}>
       <header className="tx-drawer-header">
         {onBack && (
           <button type="button" className="tx-drawer-back" onClick={onBack} aria-label="Voltar ao menu">
@@ -131,6 +132,11 @@ export default function ControlCenter({
   const [mapExpanded, setMapExpanded] = useState(false);
   const [editing, setEditing] = useState(false);
   const [drawer, setDrawer] = useState<Drawer | null>(null);
+  // O painel que está a sair continua desenhado até acabar de deslizar.
+  const [lastDrawer, setLastDrawer] = useState<Drawer | null>(null);
+  if (drawer && drawer !== lastDrawer) setLastDrawer(drawer);
+  const drawerExit = useExit(drawer !== null, 380);
+  const shownDrawer = drawer ?? (drawerExit.mounted ? lastDrawer : null);
   const [eventsKey, setEventsKey] = useState(0);
   // Histórico junta os eventos e os percursos num só painel, com dois separadores.
   const [historyTab, setHistoryTab] = useState<"events" | "trips">("events");
@@ -213,6 +219,10 @@ export default function ControlCenter({
   useEffect(() => {
     if (!menuOpen) setSheetClosing(false);
   }, [menuOpen]);
+  // Ao ampliar o mapa (ou abrir o painel), a barra e o botão "Veículo" saem a deslizar em vez de desaparecerem.
+  const panelButton = useExit(!mapExpanded && !menuOpen && !drawer, 420);
+  const bottomNav = useExit(!mapExpanded && ((!menuOpen && !drawer) || !phone), 420);
+  const startLocked = vehicle.immobilizerState === "LOCKED" || vehicle.immobilizerState === "LOCK_PENDING";
   function closeSheet() {
     if (sheetClosing) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -220,7 +230,7 @@ export default function ControlCenter({
       return;
     }
     setSheetClosing(true);
-    window.setTimeout(goBack, 220);
+    window.setTimeout(goBack, 360);
   }
   // Arrastar o painel para a esquerda fecha-o (pelo mesmo caminho por onde veio).
   function onGrabDown(event: ReactPointerEvent<HTMLElement>) {
@@ -318,6 +328,7 @@ export default function ControlCenter({
       return;
     }
 
+    if (compact && menuOpen) closeSheet();
     // Onde o navegador recusa (como no iPhone), o mapa ocupa só a janela.
     setMapExpanded(true);
     if (document.fullscreenEnabled) void rootRef.current?.requestFullscreen?.().catch(() => undefined);
@@ -369,7 +380,7 @@ export default function ControlCenter({
       <DockButton icon="wrench" label="Instalação" active={drawer === "booking"} onClick={() => toggleDrawer("booking")} />
       <DockButton icon="key" label="Chave" active={drawer === "phonekey"} onClick={() => toggleDrawer("phonekey")} />
       <DockButton icon="users" label="Ocupantes" active={drawer === "occupant"} onClick={() => toggleDrawer("occupant")} />
-      <DockButton icon="alert" label="Relatório" onClick={() => { setMenuOpen(false); setReportSignal((n) => n + 1); }} />
+      <DockButton icon="report" label="Relatório" onClick={() => { setMenuOpen(false); setDrawer(null); setReportSignal((n) => n + 1); }} />
       {onOpenAdmin && <DockButton icon="shield" label={adminLabel} onClick={onOpenAdmin} />}
     </>
   );
@@ -378,25 +389,29 @@ export default function ControlCenter({
     <div
       ref={rootRef}
       data-trust={vehicle.trustState ?? "NORMAL"}
-      className={`tx-root${mapExpanded ? " tx-root-expanded" : ""}${compact ? " tx-compact" : ""}${compact && menuOpen ? " tx-menu-open" : ""}`}
+      className={`tx-root${mapExpanded ? " tx-root-expanded" : ""}${compact ? " tx-compact" : ""}${compact && (menuOpen || drawer) ? " tx-menu-open" : ""}`}
     >
       {/* Telemóvel: o painel do veículo sai do lado esquerdo — pelo botão do carro no canto ou arrastando o dedo
           a partir da margem esquerda. Os botões das funções ficam numa barra em baixo, que desliza para o lado. */}
-      {compact && !mapExpanded && (
+      {compact && (
         <>
-          {!menuOpen && (<button
+          {panelButton.mounted && (<button
             type="button"
-            className="tx-panel-button"
+            className={`tx-panel-button${startLocked ? " is-locked" : ""}${panelButton.leaving ? " is-leaving" : ""}`}
             onClick={() => setMenuOpen(true)}
-            aria-label={`Abrir o painel do ${vehicle.brand} ${vehicle.model}`}
+            inert={panelButton.leaving ? true : undefined}
+            aria-label={`Abrir o painel do ${vehicle.brand} ${vehicle.model}${startLocked ? " (arranque bloqueado)" : ""}`}
             aria-expanded={menuOpen}
             aria-controls="tx-vehicle-menu"
           >
             <Icon name="car" size={20} />
+            <span className="tx-panel-button-text">Veículo</span>
           </button>)}
-          {!menuOpen && <div className="tx-edge-swipe" onPointerDown={onEdgeDown} onPointerMove={onEdgeMove} onPointerUp={onEdgeUp} onPointerCancel={onEdgeUp} aria-hidden="true" />}
+          {!menuOpen && !mapExpanded && <div className="tx-edge-swipe" onPointerDown={onEdgeDown} onPointerMove={onEdgeMove} onPointerUp={onEdgeUp} onPointerCancel={onEdgeUp} aria-hidden="true" />}
           {/* No computador a barra fica à vista mesmo com o painel aberto. */}
-          {(!menuOpen || !phone) && <nav className="tx-bottom-nav" aria-label="Opções">{dockButtons}</nav>}
+          {bottomNav.mounted && (
+            <nav className={`tx-bottom-nav${bottomNav.leaving ? " is-leaving" : ""}`} inert={bottomNav.leaving ? true : undefined} aria-label="Opções">{dockButtons}</nav>
+          )}
         </>
       )}
       <NotificationsPrompt />
@@ -424,7 +439,7 @@ export default function ControlCenter({
               <button
                 type="button"
                 className="tx-head-button tx-head-icon tx-theme-toggle"
-                onClick={() => setTheme(theme === "light" ? "dark" : "light")}
+                onClick={(event) => setTheme(theme === "light" ? "dark" : "light", event.currentTarget)}
                 aria-label={theme === "light" ? "Mudar para o modo escuro" : "Mudar para o modo claro"}
                 title={theme === "light" ? "Modo escuro" : "Modo claro"}
               >
@@ -447,6 +462,13 @@ export default function ControlCenter({
           </header>
 
           <VehicleViewerPanel vehicle={vehicle} device={device} show3d={!hide3d} onVehicleChanged={onVehicleChanged} />
+
+          {/* Páginas legais: discretas, no fim do painel. */}
+          <p className="tx-legal">
+            <a href="/termos/" target="_blank" rel="noopener">Termos de utilização</a>
+            <span aria-hidden="true">·</span>
+            <a href="/privacidade/" target="_blank" rel="noopener">Privacidade</a>
+          </p>
 
           {/* No telemóvel estes botões ficam na barra de baixo do mapa, sempre à vista. */}
           {!compact && (
@@ -485,8 +507,11 @@ export default function ControlCenter({
         </div>
       )}
 
-      {drawer === "vehicles" && (
-        <DrawerPanel title="Os meus veículos" onClose={closeDrawer} onBack={compact && fromMenu ? goBack : undefined}>
+      {/* Tocar fora do painel fecha-o, tal como no painel do veículo. */}
+      {phone && shownDrawer && <div className={`tx-sheet-backdrop tx-drawer-backdrop${drawerExit.leaving ? " is-closing" : ""}`} onClick={closeDrawer} aria-hidden="true" />}
+
+      {shownDrawer === "vehicles" && (
+        <DrawerPanel leaving={drawerExit.leaving} title="Os meus veículos" onClose={closeDrawer} onBack={compact && fromMenu ? goBack : undefined}>
           <VehicleMenu
             vehicles={vehicles}
             activeVehicleId={vehicle.id}
@@ -496,8 +521,8 @@ export default function ControlCenter({
         </DrawerPanel>
       )}
 
-      {drawer === "history" && (
-        <DrawerPanel title="Histórico" onClose={closeDrawer} onBack={compact && fromMenu ? goBack : undefined}>
+      {shownDrawer === "history" && (
+        <DrawerPanel leaving={drawerExit.leaving} title="Histórico" onClose={closeDrawer} onBack={compact && fromMenu ? goBack : undefined}>
           <div className="tx-tabs" role="tablist" aria-label="Histórico">
             <button type="button" role="tab" className="tx-tab" aria-selected={historyTab === "events"} onClick={() => setHistoryTab("events")}>Eventos</button>
             <button type="button" role="tab" className="tx-tab" aria-selected={historyTab === "trips"} onClick={() => setHistoryTab("trips")}>Percursos</button>
@@ -508,14 +533,14 @@ export default function ControlCenter({
         </DrawerPanel>
       )}
 
-      {drawer === "routeguard" && (
-        <DrawerPanel title="Rotas" onClose={closeDrawer} onBack={compact && fromMenu ? goBack : undefined}>
+      {shownDrawer === "routeguard" && (
+        <DrawerPanel leaving={drawerExit.leaving} title="Rotas" onClose={closeDrawer} onBack={compact && fromMenu ? goBack : undefined}>
           <RouteGuardPanel guard={routeGuard} accountId={accountId} onShowOnMap={compact ? closeDrawer : undefined} />
         </DrawerPanel>
       )}
 
-      {drawer === "documents" && (
-        <DrawerPanel title="Documentos" onClose={closeDrawer} onBack={compact && fromMenu ? goBack : undefined}>
+      {shownDrawer === "documents" && (
+        <DrawerPanel leaving={drawerExit.leaving} title="Documentos" onClose={closeDrawer} onBack={compact && fromMenu ? goBack : undefined}>
           <button type="button" className="cc-button tx-edit-vehicle" onClick={() => setEditing(true)}>
             <Icon name="edit" size={16} />
             Editar dados do veículo
@@ -525,26 +550,26 @@ export default function ControlCenter({
         </DrawerPanel>
       )}
 
-      {drawer === "booking" && (
-        <DrawerPanel title="Marcar instalação" onClose={closeDrawer} onBack={compact && fromMenu ? goBack : undefined}>
-          <BookingPanel />
+      {shownDrawer === "booking" && (
+        <DrawerPanel leaving={drawerExit.leaving} title="Marcar instalação" onClose={closeDrawer} onBack={compact && fromMenu ? goBack : undefined}>
+          <BookingPanel vehicle={vehicle} />
         </DrawerPanel>
       )}
 
-      {drawer === "phonekey" && (
-        <DrawerPanel title="Chave do telemóvel" onClose={closeDrawer} onBack={compact && fromMenu ? goBack : undefined}>
+      {shownDrawer === "phonekey" && (
+        <DrawerPanel leaving={drawerExit.leaving} title="Chave do telemóvel" onClose={closeDrawer} onBack={compact && fromMenu ? goBack : undefined}>
           <PhoneKeyPanel key={vehicle.id} vehicle={vehicle} />
         </DrawerPanel>
       )}
 
-      {drawer === "occupant" && (
-        <DrawerPanel title="Ninguém fica para trás" onClose={closeDrawer} onBack={compact && fromMenu ? goBack : undefined}>
+      {shownDrawer === "occupant" && (
+        <DrawerPanel leaving={drawerExit.leaving} title="Ninguém fica para trás" onClose={closeDrawer} onBack={compact && fromMenu ? goBack : undefined}>
           <OccupantProtectionPanel key={vehicle.id} vehicle={vehicle} />
         </DrawerPanel>
       )}
 
-      {drawer === "options" && (
-        <DrawerPanel title="Opções" onClose={closeDrawer} onBack={compact && fromMenu ? goBack : undefined}>
+      {shownDrawer === "options" && (
+        <DrawerPanel leaving={drawerExit.leaving} title="Opções" onClose={closeDrawer} onBack={compact && fromMenu ? goBack : undefined}>
           <OptionsPanel />
         </DrawerPanel>
       )}

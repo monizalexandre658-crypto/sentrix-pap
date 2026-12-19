@@ -1,6 +1,6 @@
 /* F7 — marcação online da instalação (painel do cliente). Usa os tokens --sx-* do tema e as classes cc-* comuns. */
 .bk-panel { display: flex; flex-direction: column; gap: 12px; min-width: 0; color: var(--sx-text, #e8eaf2); color: var(--sx-text, light-dark(#181b22, #e8eaf2)); }
-.bk-intro { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--sx-muted); }
+.bk-intro { margin: 0; font-size: 14px; line-height: 1.5; color: var(--sx-muted); }
 
 .bk-list { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .bk-card {
@@ -20,35 +20,35 @@
 .bk-card-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 10px; }
 .bk-when { font-size: 14px; font-weight: 600; color: #ffffff; color: light-dark(#0a0c0f, #ffffff); }
 .bk-when::first-letter { text-transform: uppercase; }
-.bk-status { font-size: 12px; font-weight: 600; }
+.bk-status { font-size: 13px; font-weight: 600; }
 .bk-status-info { color: #7dd3fc; color: light-dark(#0369a1, #7dd3fc); }
 .bk-status-ok { color: #3ecf8e; color: light-dark(#147046, #3ecf8e); }
 .bk-status-warn { color: #fbbf24; color: light-dark(#b45309, #fbbf24); }
 .bk-status-idle { color: #a3acbb; color: light-dark(#454e64, #a3acbb); }
-.bk-line { margin: 0; font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; }
+.bk-line { margin: 0; font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
 .bk-faint { color: var(--sx-muted); }
-.bk-ref { margin: 2px 0 0; font-family: var(--sx-mono, ui-monospace, monospace); font-size: 11.5px; color: var(--sx-faint); }
+.bk-ref { margin: 2px 0 0; font-family: var(--sx-mono, ui-monospace, monospace); font-size: 12.5px; color: var(--sx-faint); }
 
 .bk-tech { display: flex; align-items: center; gap: 10px; margin: 6px 0 2px; }
-.bk-tech p { display: flex; flex-direction: column; margin: 0; font-size: 12px; }
+.bk-tech p { display: flex; flex-direction: column; margin: 0; font-size: 13px; }
 .bk-tech strong { font-size: 14px; color: #ffffff; color: light-dark(#0a0c0f, #ffffff); }
 .bk-tech-photo { flex: none; width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 1px solid rgba(255, 255, 255, 0.25); border: 1px solid light-dark(rgba(16, 24, 40, 0.275), rgba(255, 255, 255, 0.25)); }
 .bk-tech-initial { display: grid; place-items: center; background: rgba(56, 189, 248, 0.1); color: #7dd3fc; color: light-dark(#0369a1, #7dd3fc); }
 
 .bk-cancel { align-self: flex-start; margin-top: 6px; }
 .bk-confirm { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; padding: 10px; border-radius: 8px; background: rgba(251, 191, 36, 0.08); }
-.bk-confirm p { margin: 0; font-size: 13px; }
+.bk-confirm p { margin: 0; font-size: 14px; }
 .bk-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .bk-danger { background: #dc2626; border-color: #dc2626; }
 .bk-new { align-self: flex-start; }
 
 .bk-notice { display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px; border: 1px solid rgba(62, 207, 142, 0.45); border: 1px solid light-dark(rgba(31, 126, 83, 0.45), rgba(62, 207, 142, 0.45)); border-radius: 10px; background: rgba(62, 207, 142, 0.08); color: #86efac; color: light-dark(#15803d, #86efac); }
 .bk-notice svg { flex: none; margin-top: 1px; }
-.bk-notice p { margin: 0; font-size: 13px; line-height: 1.45; }
+.bk-notice p { margin: 0; font-size: 14px; line-height: 1.45; }
 
 .bk-form { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .bk-step { display: flex; flex-direction: column; gap: 10px; min-width: 0; margin: 0; padding: 0; border: 0; }
-.bk-step legend { margin-bottom: 8px; padding: 0; font-size: 12.5px; font-weight: 600; color: #7dd3fc; color: light-dark(#0369a1, #7dd3fc); letter-spacing: 0.02em; }
+.bk-step legend { margin-bottom: 8px; padding: 0; font-size: 13.5px; font-weight: 600; color: #7dd3fc; color: light-dark(#0369a1, #7dd3fc); letter-spacing: 0.02em; }
 .bk-wide { grid-column: 1 / -1; }
 
 .bk-slots { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -63,7 +63,7 @@
   background: rgba(148, 190, 255, 0.05); background: light-dark(rgba(30, 107, 255, 0.05), rgba(148, 190, 255, 0.05));
   color: #e8eaf2; color: light-dark(#181b22, #e8eaf2);
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
   cursor: pointer;
 }
 .bk-chip:hover { border-color: rgba(125, 211, 252, 0.6); border-color: light-dark(rgba(2, 132, 199, 0.6), rgba(125, 211, 252, 0.6)); }
@@ -73,7 +73,7 @@
 
 .bk-pay { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid var(--sx-hair); border-radius: 10px; background: rgba(148, 190, 255, 0.04); background: light-dark(rgba(30, 107, 255, 0.04), rgba(148, 190, 255, 0.04)); color: #7dd3fc; color: light-dark(#0369a1, #7dd3fc); }
 .bk-pay svg { flex: none; margin-top: 2px; }
-.bk-pay p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--sx-muted); }
+.bk-pay p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--sx-muted); }
 .bk-pay strong { color: #ffffff; color: light-dark(#0a0c0f, #ffffff); }
 
 /* Encomenda da marcação e envio do comprovativo */
@@ -92,15 +92,15 @@
 /* Para onde pagar */
 .bk-payto { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border: 1px solid var(--sx-hair); border-radius: 10px; }
 .bk-payto-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.bk-payto-row > span { display: flex; flex-direction: column; min-width: 0; font-size: 12px; }
-.bk-payto-row strong { font-size: 13.5px; color: #ffffff; color: light-dark(#0a0c0f, #ffffff); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.bk-payto-row > span { display: flex; flex-direction: column; min-width: 0; font-size: 13px; }
+.bk-payto-row strong { font-size: 14px; color: #ffffff; color: light-dark(#0a0c0f, #ffffff); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .bk-payto-row .cc-button { flex: none; }
 
 /* ── Calendário das vagas (fase 4) ── */
 .bk-cal { display: flex; flex-direction: column; gap: 8px; }
-.bk-cal-month { margin: 0; font-size: 13px; font-weight: 600; color: #e8eaf2; color: light-dark(#181b22, #e8eaf2); }
+.bk-cal-month { margin: 0; font-size: 14px; font-weight: 600; color: #e8eaf2; color: light-dark(#181b22, #e8eaf2); }
 .bk-cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
-.bk-cal-head { padding-bottom: 2px; font-size: 10px; text-align: center; text-transform: uppercase; letter-spacing: 0.04em; color: var(--sx-faint); }
+.bk-cal-head { padding-bottom: 2px; font-size: 11.5px; text-align: center; text-transform: uppercase; letter-spacing: 0.04em; color: var(--sx-faint); }
 .bk-cal-day {
   display: flex;
   flex-direction: column;
@@ -114,7 +114,7 @@
   background: rgba(148, 190, 255, 0.05); background: light-dark(rgba(30, 107, 255, 0.05), rgba(148, 190, 255, 0.05));
   color: #e8eaf2; color: light-dark(#181b22, #e8eaf2);
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
   transition: border-color var(--sx-dur-small) var(--sx-ease-out), background-color var(--sx-dur-small) var(--sx-ease-out), transform var(--sx-dur-tap) var(--sx-ease-out);
@@ -129,22 +129,10 @@ button.bk-cal-day[aria-checked="true"] { border-color: #1e6bff; background: #1e6
 button.bk-cal-day[aria-checked="true"] .bk-cal-dots { color: #ffffff; }
 
 /* ── Raio-X da instalação (fase 4) ── */
-.bk-xray { border: 1px solid var(--sx-hair); border-radius: 12px; background: rgba(148, 190, 255, 0.04); background: light-dark(rgba(30, 107, 255, 0.04), rgba(148, 190, 255, 0.04)); }
-.bk-xray > summary { padding: 10px 12px; font-size: 13px; font-weight: 600; cursor: pointer; color: #e8eaf2; color: light-dark(#181b22, #e8eaf2); }
-.bk-xray > .cc-field-help { margin: 0; padding: 0 12px 10px; }
-.bk-xray-body { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; align-items: start; padding: 0 12px 8px; }
-.bk-xray-car { width: 96px; height: auto; }
-.bk-xray-shell { fill: rgba(91, 157, 255, 0.07); fill: light-dark(rgba(21, 87, 224, 0.07), rgba(91, 157, 255, 0.07)); stroke: rgba(147, 197, 253, 0.55); stroke: light-dark(rgba(21, 87, 224, 0.55), rgba(147, 197, 253, 0.55)); stroke-width: 1.2; }
-.bk-xray-glass { fill: rgba(147, 197, 253, 0.1); fill: light-dark(rgba(21, 87, 224, 0.1), rgba(147, 197, 253, 0.1)); stroke: rgba(147, 197, 253, 0.35); stroke: light-dark(rgba(21, 87, 224, 0.35), rgba(147, 197, 253, 0.35)); stroke-width: 1; }
-.bk-xray-line { fill: none; stroke: rgba(147, 197, 253, 0.18); stroke: light-dark(rgba(21, 87, 224, 0.18), rgba(147, 197, 253, 0.18)); stroke-width: 1; stroke-dasharray: 3 3; }
-.bk-xray-wheel { fill: rgba(9, 10, 12, 0.8); fill: light-dark(rgba(243, 244, 248, 0.8), rgba(9, 10, 12, 0.8)); stroke: rgba(147, 197, 253, 0.4); stroke: light-dark(rgba(21, 87, 224, 0.4), rgba(147, 197, 253, 0.4)); stroke-width: 1; }
-.bk-xray-front { font-size: 7px; letter-spacing: 0.08em; fill: var(--sx-faint); }
-.bk-xray-part circle { fill: #1e6bff; stroke: #ffffff; stroke-width: 1.5; }
-.bk-xray-part text { font-size: 10px; font-weight: 700; fill: #ffffff; }
-/* As peças aparecem uma a uma, pela ordem da lista, para ligar o número ao sítio. */
-.bk-xray[open] .bk-xray-part { animation: sx-xray-in var(--sx-dur-panel) var(--sx-ease-out) both; transform-box: fill-box; transform-origin: center; }
-@keyframes sx-xray-in { from { opacity: 0; transform: scale(0.4); } to { opacity: 1; transform: scale(1); } }
-.bk-xray-list { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: 12px; line-height: 1.4; color: var(--sx-muted); }
-.bk-xray-list li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 8px; }
-.bk-xray-list strong { color: #ffffff; color: light-dark(#0a0c0f, #ffffff); font-weight: 600; }
-.bk-xray-num { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #1e6bff; color: #ffffff; font-size: 11px; font-weight: 700; }
+.bk-xray { overflow: hidden; padding: 0 0 12px; border: 1px solid var(--sx-hair); border-radius: 22px; background: rgba(148, 190, 255, 0.04); background: light-dark(#ffffff, rgba(148, 190, 255, 0.04)); }
+.bk-xray-note { min-height: 2.8em; margin: 12px 14px 0; font-size: 13.5px; line-height: 1.4; text-align: center; color: var(--sx-muted); }
+
+/* As vagas não carregaram: aviso com o botão de repetir ao lado. */
+.bk-load-error { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.bk-load-error p { margin: 0; }
+.bk-load-error .cc-button { min-height: 44px; }

@@ -6,7 +6,7 @@ import PhoneInput from "../components/PhoneInput";
 import GoogleSignIn from "../components/GoogleSignIn";
 
 interface RegisterProps {
-  onRegistered: (userId: number, email: string, emailSent: boolean) => void;
+  onRegistered: (userId: number, email: string, emailSent: boolean, waitToken: string) => void;
   onLogin: () => void;
   onBack?: () => void;
   onPinRequired?: (token: string) => void;
@@ -141,7 +141,7 @@ export default function Register({ onRegistered, onLogin, onBack, onPinRequired,
         return;
       }
 
-      onRegistered(data.userId, email, data.emailSent !== false);
+      onRegistered(data.userId, email, data.emailSent !== false, data.waitToken ?? "");
     } catch {
       setError("Erro de ligação. Tente novamente.");
     } finally {
@@ -340,6 +340,12 @@ export default function Register({ onRegistered, onLogin, onBack, onPinRequired,
           {step === 0 && onPinRequired && onGoogleSuccess && (
             <GoogleSignIn onPinRequired={onPinRequired} onSuccess={onGoogleSuccess} disabled={loading} />
           )}
+
+          <p className="register-legal">
+            Ao criar conta aceita os{" "}
+            <a href="/termos/" target="_blank" rel="noopener">Termos de utilização</a> e a{" "}
+            <a href="/privacidade/" target="_blank" rel="noopener">Política de Privacidade</a>.
+          </p>
 
           <p className="register-footer">
             Já tem conta?{" "}

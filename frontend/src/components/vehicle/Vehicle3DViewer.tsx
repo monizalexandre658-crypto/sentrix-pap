@@ -15,6 +15,7 @@ import {
   PMREMGenerator,
   SRGBColorSpace,
   Scene,
+  Sprite,
   Vector3,
   WebGLRenderer,
   type Material,
@@ -22,8 +23,10 @@ import {
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { useTheme } from "../../lib/theme";
 import { buildVehicle } from "../../lib/vehicleGeometry";
 import type { VehicleShape } from "../../lib/vehicleShape";
+import { applyXray, createXrayFloor, tintXray, type XrayParts } from "../../lib/vehicleXray";
 
 const BODY_MATERIAL_NAME = "SentrixBody";
 const AUTO_ROTATE_SPEED = 1.1;
@@ -31,6 +34,7 @@ const RESUME_DELAY_MS = 3500;
 const SPEED_EASING = 0.03;
 const MAX_PIXEL_RATIO = 1.5;
 const BASE_CAMERA_DISTANCE = 8.4;
+const XRAY_CAMERA_DISTANCE = 8;
 
 function applyBodyColor(model: Group, color: string) {
   model.traverse((node) => {
@@ -91,6 +95,11 @@ function createFloorReflection(model: Group, floorY: number): Group {
 
 function disposeModel(model: Group) {
   model.traverse((node) => {
+    if (node instanceof Sprite) {
+      node.material.map?.dispose();
+      node.material.dispose();
+      return;
+    }
     if (!(node instanceof Mesh)) return;
     node.geometry.dispose();
     const materials: Material[] = Array.isArray(node.material) ? node.material : [node.material];
@@ -105,6 +114,8 @@ function disposeModel(model: Group) {
 export interface VehicleAnchor {
   id: string;
   at: [number, number, number];
+  /** No raio-X, a etiqueta liga-se à própria peça em vez deste ponto. */
+  part?: keyof XrayParts;
 }
 
 /** Onde esse ponto aparece no ecrã (coordenadas da janela), em cada imagem desenhada. */
@@ -121,15 +132,21 @@ interface Vehicle3DViewerProps {
   shape?: VehicleShape;
   label: string;
   color: string;
+  /** Carroçaria de vidro com a mecânica e as peças da SentriX à vista. */
+  xray?: boolean;
+  /** Parado de três quartos, mais perto e sem rodar sozinho (continua a poder rodar-se com o dedo). */
+  still?: boolean;
   onUnavailable: () => void;
   /** Pontos do carro a acompanhar; a posição de cada um no ecrã vai para onAnchors a cada imagem. */
   anchors?: VehicleAnchor[];
   onAnchors?: (points: VehicleAnchorPoint[]) => void;
 }
 
-export default function Vehicle3DViewer({ modelUrl, shape, label, color, onUnavailable, anchors, onAnchors }: Vehicle3DViewerProps) {
+export default function Vehicle3DViewer({ modelUrl, shape, label, color, xray = false, still = false, onUnavailable, anchors, onAnchors }: Vehicle3DViewerProps) {
   // Muda só quando as proporções mudam, não a cada nova renderização do componente.
   const shapeKey = shape ? JSON.stringify(shape) : "";
+  // O raio-X tem um estúdio para cada tema; mudar de tema volta a montar a cena.
+  const light = useTheme() === "light" && xray;
   const containerRef = useRef<HTMLDivElement>(null);
   const modelRef = useRef<Group | null>(null);
   const requestRenderRef = useRef<() => void>(() => undefined);
@@ -143,10 +160,11 @@ export default function Vehicle3DViewer({ modelUrl, shape, label, color, onUnava
   useEffect(() => {
     colorRef.current = color;
     if (modelRef.current) {
-      applyBodyColor(modelRef.current, color);
+      if (xray) tintXray(modelRef.current, color, light);
+      else applyBodyColor(modelRef.current, color);
       requestRenderRef.current();
     }
-  }, [color]);
+  }, [color, xray, light]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -160,7 +178,7 @@ export default function Vehicle3DViewer({ modelUrl, shape, label, color, onUnava
       return;
     }
 
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reducedMotion = still || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO));
     renderer.outputColorSpace = SRGBColorSpace;
@@ -174,19 +192,27 @@ export default function Vehicle3DViewer({ modelUrl, shape, label, color, onUnava
     const environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     pmrem.dispose();
     scene.environment = environment;
-    scene.environmentIntensity = 0.9;
+    scene.environmentIntensity = xray && !light ? 0.55 : 0.9;
     const camera = new PerspectiveCamera(32, 1, 0.1, 100);
-    camera.position.set(6.2, 2.5, 6.2);
+    // Tamanho do modelo já centrado na origem (fica conhecido quando o modelo aparece).
+    const modelSize = new Vector3();
+    if (still) camera.position.set(6.2, 2.8, -6);
+    else camera.position.set(6.2, 2.5, 6.2);
+    // Num espaço estreito a câmara recua para o carro não ficar cortado dos lados. Parado, enquadra o próprio carro.
+    function frameCamera() {
+      const base = still && modelSize.x > 0 ? Math.max(modelSize.x * 1.72, modelSize.y * 4) : xray ? XRAY_CAMERA_DISTANCE : BASE_CAMERA_DISTANCE;
+      camera.position.setLength(base * Math.max(1, (still ? 1.375 : 1.5) / camera.aspect));
+    }
 
-    scene.add(new AmbientLight(0xbfd4ff, 0.35));
-    const key = new DirectionalLight(0xffffff, 2.2);
+    scene.add(new AmbientLight(xray ? 0xffffff : 0xbfd4ff, 0.35));
+    const key = new DirectionalLight(0xffffff, xray ? 1 : 2.2);
     key.position.set(5, 8, 6);
-    const rim = new DirectionalLight(0x5b9dff, 2.4);
+    const rim = new DirectionalLight(xray ? 0xffffff : 0x5b9dff, xray ? 1.2 : 2.4);
     rim.position.set(-6, 3, -6);
     // Luzes de contorno: destacam os veículos escuros do fundo escuro.
-    const fillFront = new DirectionalLight(0xffffff, 0.8);
+    const fillFront = new DirectionalLight(0xffffff, xray ? 0.4 : 0.8);
     fillFront.position.set(7, 2.5, -2);
-    const fillBack = new DirectionalLight(0xffffff, 0.8);
+    const fillBack = new DirectionalLight(0xffffff, xray ? 0.4 : 0.8);
     fillBack.position.set(-7, 2.5, 3);
     scene.add(key, rim, fillFront, fillBack);
 
@@ -210,9 +236,8 @@ export default function Vehicle3DViewer({ modelUrl, shape, label, color, onUnava
     let visible = true;
     let settledFrames = 0;
     let disposed = false;
-    // Tamanho do modelo já centrado na origem (fica conhecido quando o modelo aparece).
-    const modelSize = new Vector3();
     const projected = new Vector3();
+    let parts: XrayParts | null = null;
 
     // As etiquetas seguem o carro enquanto ele roda: cada ponto é projetado com a mesma câmara da imagem.
     function reportAnchors() {
@@ -222,8 +247,10 @@ export default function Vehicle3DViewer({ modelUrl, shape, label, color, onUnava
       const rect = container.getBoundingClientRect();
       if (rect.width === 0 || rect.height === 0) return;
       report(
-        list.map(({ id, at }) => {
-          projected.set(at[0] * modelSize.x, at[1] * modelSize.y, at[2] * modelSize.z).project(camera);
+        list.map(({ id, at, part }) => {
+          if (part && parts && modelRef.current) projected.copy(parts[part]).add(modelRef.current.position);
+          else projected.set(at[0] * modelSize.x, at[1] * modelSize.y, at[2] * modelSize.z);
+          projected.project(camera);
           return {
             id,
             x: rect.left + ((projected.x + 1) / 2) * rect.width,
@@ -288,8 +315,7 @@ export default function Vehicle3DViewer({ modelUrl, shape, label, color, onUnava
       if (clientWidth === 0 || clientHeight === 0) return;
       renderer.setSize(clientWidth, clientHeight, false);
       camera.aspect = clientWidth / clientHeight;
-      // Num espaço estreito a câmara recua para o carro não ficar cortado dos lados.
-      camera.position.setLength(BASE_CAMERA_DISTANCE * Math.max(1, 1.5 / camera.aspect));
+      frameCamera();
       camera.updateProjectionMatrix();
       requestRenderRef.current();
     });
@@ -317,6 +343,17 @@ export default function Vehicle3DViewer({ modelUrl, shape, label, color, onUnava
         const center = bounds.getCenter(new Vector3());
         const size = bounds.getSize(new Vector3());
         modelSize.copy(size);
+        frameCamera();
+        if (xray) {
+          parts = applyXray(model, colorRef.current, shapeKey && !modelUrl ? (JSON.parse(shapeKey) as VehicleShape) : undefined, light);
+          model.add(createXrayFloor(model, bounds.min.y, size.x, light));
+          tintXray(model, colorRef.current, light);
+          model.position.sub(center);
+          scene.add(model);
+          modelRef.current = model;
+          requestRenderRef.current();
+          return;
+        }
         model.position.sub(center);
         // Reflexo (antes da sombra, para não a copiar); vai com o modelo, dentro do mesmo grupo.
         model.add(createFloorReflection(model, bounds.min.y));
@@ -374,12 +411,13 @@ export default function Vehicle3DViewer({ modelUrl, shape, label, color, onUnava
       renderer.domElement.remove();
       requestRenderRef.current = () => undefined;
     };
-  }, [modelUrl, shapeKey, onUnavailable]);
+  }, [modelUrl, shapeKey, xray, still, light, onUnavailable]);
 
   return (
     <div
       ref={containerRef}
       className="cc-vehicle-3d"
+      data-xray={xray ? "" : undefined}
       role="img"
       aria-label={`${label}. Arraste para rodar.`}
     />

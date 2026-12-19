@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { clearTheft } from "../../services/vehicles";
 import type { Vehicle } from "../../types/vehicle";
 import Dialog from "../common/Dialog";
+import { PinPrompt } from "../common/PinPad";
 
 interface ClearTheftDialogProps {
   vehicle: Vehicle;
@@ -10,57 +11,28 @@ interface ClearTheftDialogProps {
 }
 
 export default function ClearTheftDialog({ vehicle, onClose, onDone }: ClearTheftDialogProps) {
-  const [pin, setPin] = useState("");
-  const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState("");
+  const [askPin, setAskPin] = useState(false);
 
-  async function handleSubmit(event: FormEvent) {
+  function handleSubmit(event: FormEvent) {
     event.preventDefault();
-    setSubmitting(true);
-    setError("");
-
-    try {
-      await clearTheft(vehicle.id, pin);
-      onDone();
-    } catch (err) {
-      setPin("");
-      setError(err instanceof Error ? err.message : "Não foi possível terminar a declaração.");
-      setSubmitting(false);
-    }
+    setAskPin(true);
   }
 
   return (
-    <Dialog title="Terminar a declaração de roubo?" onClose={onClose} busy={submitting}>
+    <Dialog title="Terminar a declaração de roubo?" onClose={onClose}>
       <form className="cc-dialog-body" onSubmit={handleSubmit}>
         <p className="cc-dialog-lead">
           Confirme com o seu PIN que recuperou o veículo <strong>{vehicle.plate}</strong>. A declaração continua no histórico.
         </p>
 
-        <label className="cc-field">
-          <span>PIN de 6 dígitos</span>
-          <input
-            type="password"
-            inputMode="numeric"
-            autoComplete="off"
-            pattern="\d{6}"
-            maxLength={6}
-            required
-            autoFocus
-            value={pin}
-            onChange={(event) => setPin(event.target.value.replace(/\D/g, ""))}
-            disabled={submitting}
-          />
-        </label>
-
-        {error && <div className="cc-dialog-error" role="alert"><p>{error}</p></div>}
-
         <div className="cc-dialog-actions">
-          <button type="button" className="cc-button" onClick={onClose} disabled={submitting}>Cancelar</button>
-          <button type="submit" className="cc-primary-button" disabled={submitting || pin.length !== 6}>
-            {submitting ? "A confirmar..." : "Terminar declaração"}
+          <button type="button" className="cc-button" onClick={onClose}>Cancelar</button>
+          <button type="submit" className="cc-primary-button">
+            Terminar declaração
           </button>
         </div>
       </form>
+      {askPin && <PinPrompt hint="Para terminar a declaração de roubo." onPin={async (pin) => { await clearTheft(vehicle.id, pin); }} onDone={onDone} onCancel={() => setAskPin(false)} />}
     </Dialog>
   );
 }

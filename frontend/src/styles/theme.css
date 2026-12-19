@@ -87,3 +87,9 @@ html:root[data-sx-theme="light"] {
 
 /* Etiqueta "IA" do botão do assistente: sobre o fundo azul-claro ficava em 4,48:1; um azul um pouco mais fundo passa os 4,5:1. */
 html:root[data-sx-theme="light"] .sx-ai-fab span { color: #1148bf; }
+
+/* Tinta: o tema novo entra por uma mancha que cresce a partir do botão (lib/inkReveal.ts); o antigo fica parado por baixo. */
+html[data-ink]::view-transition-old(root),
+html[data-ink]::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+html[data-ink]::view-transition-old(root) { z-index: 0; }
+html[data-ink]::view-transition-new(root) { z-index: 1; }

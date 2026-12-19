@@ -169,6 +169,7 @@ export default function SecurityBar({ vehicle, emergencyPhone, onChanged, showMo
       {dialog === "report" && (
         <ReportDialog
           vehicle={vehicle}
+          panel
           theft={declaredAt ? { declaredAt, stage: "active" } : undefined}
           onClose={() => setDialog(null)}
           onCreated={() => void checkTheftQr(declaredAt)}

@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { getLatestLocation, setVehicleMode } from "../../services/vehicles";
 import {
   ABSENCE_DURATIONS,
@@ -13,6 +13,7 @@ import {
 } from "../../lib/vehicleMode";
 import type { Vehicle, VehicleModeName, VehicleModeView } from "../../types/vehicle";
 import Dialog from "../common/Dialog";
+import { PinPrompt } from "../common/PinPad";
 import { useNow } from "../../hooks/useNow";
 
 interface ModeDialogProps {
@@ -43,6 +44,8 @@ export default function ModeDialog({ vehicle, current, onClose, onDone, initial 
   // Aberto a partir do botão do mapa: o modo já foi escolhido, por isso o diálogo mostra só o que ele pede.
   const focused = initial !== undefined;
   const [submitting, setSubmitting] = useState(false);
+  const [askPin, setAskPin] = useState(false);
+  const changedRef = useRef<VehicleModeView | null>(null);
   const [error, setError] = useState("");
   const now = useNow(30_000);
 
@@ -89,18 +92,29 @@ export default function ModeDialog({ vehicle, current, onClose, onDone, initial 
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
+    setError("");
+    if (modeNeedsPin(form.mode)) {
+      // Confere o resto do formulário antes de pedir o PIN; o PIN vem do teclado.
+      const check = buildModeRequest({ ...form, pin: "000000" }, center);
+      if (check.ok) setAskPin(true);
+      else setError(check.message);
+      return;
+    }
     const req = buildModeRequest(form, center);
     if (!req.ok) { setError(req.message); return; }
     setSubmitting(true);
-    setError("");
     try {
-      const next = await setVehicleMode(vehicle.id, req.body);
-      onDone(next);
+      onDone(await setVehicleMode(vehicle.id, req.body));
     } catch (err) {
-      setForm((f) => ({ ...f, pin: "" }));
       setError(err instanceof Error ? err.message : "Não foi possível mudar o modo.");
       setSubmitting(false);
     }
+  }
+
+  async function submitWithPin(pin: string) {
+    const req = buildModeRequest({ ...form, pin }, center);
+    if (!req.ok) throw new Error(req.message);
+    changedRef.current = await setVehicleMode(vehicle.id, req.body);
   }
 
   const theftBlocksWorkshop = current?.theftActive === true;
@@ -191,19 +205,6 @@ export default function ModeDialog({ vehicle, current, onClose, onDone, initial 
               </label>
             )}
             <p className="cc-field-help">No fim do prazo o veículo volta sozinho a Protegido e recebe um email.</p>
-            <label className="cc-field">
-              <span>PIN de 6 dígitos</span>
-              <input
-                type="password"
-                inputMode="numeric"
-                autoComplete="off"
-                pattern="\d{6}"
-                maxLength={6}
-                value={form.pin}
-                onChange={(e) => setForm((f) => ({ ...f, pin: e.target.value.replace(/\D/g, "") }))}
-                disabled={submitting}
-              />
-            </label>
           </fieldset>
         )}
 
@@ -231,12 +232,20 @@ export default function ModeDialog({ vehicle, current, onClose, onDone, initial 
           <button
             type="submit"
             className="cc-primary-button"
-            disabled={submitting || (modeNeedsPin(form.mode) && form.pin.length !== 6)}
+            disabled={submitting}
           >
             {submitting ? "A guardar..." : `Mudar para ${MODE_INFO[form.mode].label}`}
           </button>
         </div>
       </form>
+      {askPin && (
+        <PinPrompt
+          hint={`Para mudar para o modo ${MODE_INFO[form.mode].label}.`}
+          onPin={submitWithPin}
+          onDone={() => { if (changedRef.current) onDone(changedRef.current); }}
+          onCancel={() => setAskPin(false)}
+        />
+      )}
     </Dialog>
   );
 }

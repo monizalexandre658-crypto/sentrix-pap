@@ -85,7 +85,7 @@
 }
 
 .setpin-brand-tagline {
-  font-size: 13px;
+  font-size: 14px;
   color: rgba(240, 237, 230, 0.55); color: light-dark(rgba(25, 28, 36, 0.632), rgba(240, 237, 230, 0.55));
   line-height: 1.6;
 }
@@ -129,7 +129,7 @@
 }
 
 .setpin-subheading {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--text-secondary);
   margin: 0 0 28px;
   line-height: 1.55;
@@ -141,7 +141,7 @@
   color: var(--error-text);
   border-radius: 5px;
   padding: 11px 14px;
-  font-size: 13px;
+  font-size: 14px;
   margin-bottom: 18px;
 }
 
@@ -153,7 +153,7 @@
 }
 
 .setpin-label {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.04em;
   color: var(--text-secondary);
@@ -192,7 +192,7 @@
 }
 
 .setpin-hint {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-secondary);
   opacity: 0.8;
 }
@@ -293,4 +293,43 @@
   background: rgba(6, 7, 9, 0.86); background: light-dark(rgba(238, 239, 245, 0.86), rgba(6, 7, 9, 0.86));
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
+}
+
+/* ── PIN no telemóvel: teclado da própria página, sempre à vista ── */
+.unlock-pad { display: flex; flex-direction: column; align-items: center; gap: 26px; margin-bottom: 18px; }
+.unlock-dots { display: flex; gap: 16px; }
+.unlock-dots span { width: 15px; height: 15px; border: 2px solid var(--text-secondary); border-radius: 50%; box-sizing: border-box; transition: background-color 120ms ease, border-color 120ms ease; }
+.unlock-dots span[data-on] { border-color: var(--brand-blue); background: var(--brand-blue); }
+.unlock-dots.is-error span { border-color: #ef4444; }
+.unlock-dots.is-loading { opacity: 0.5; }
+.unlock-keys { display: grid; grid-template-columns: repeat(3, 76px); gap: 12px 20px; justify-content: center; }
+.unlock-keys button {
+  display: grid; place-items: center; width: 76px; height: 76px; padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.16); border: 1px solid light-dark(rgba(16, 24, 40, 0.14), rgba(255, 255, 255, 0.16));
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1); background: light-dark(rgba(16, 24, 40, 0.06), rgba(255, 255, 255, 0.1));
+  color: #ffffff; color: light-dark(#0a0c0f, #ffffff);
+  font: 500 29px/1 'Inter', Arial, sans-serif;
+  cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+}
+.unlock-keys button:active { background: rgba(255, 255, 255, 0.32); background: light-dark(rgba(16, 24, 40, 0.2), rgba(255, 255, 255, 0.32)); }
+.unlock-keys button.unlock-key-back { border-color: transparent; background: transparent; }
+@media (prefers-reduced-motion: no-preference) {
+  .unlock-keys { animation: unlock-keys-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+  @keyframes unlock-keys-in { from { opacity: 0; transform: translateY(40px); } }
+}
+@media (pointer: coarse) {
+  .setpin-form-inner:has(.unlock-pad) { text-align: center; }
+  .setpin-form-inner:has(.unlock-pad) .setpin-icon-wrap { display: none; }
+  .setpin-form-inner:has(.unlock-pad) .setpin-subheading { margin-bottom: 20px; }
+}
+/* Telemóvel baixo ou deitado: teclas mais pequenas para caber tudo sem deslizar. */
+@media (max-height: 700px) { .unlock-keys { grid-template-columns: repeat(3, 62px); gap: 9px 18px; } .unlock-keys button { width: 62px; height: 62px; font-size: 25px; } .unlock-pad { gap: 18px; } }
+@media (max-height: 480px) {
+  .setpin-form-inner:has(.unlock-pad) { padding: 8px 20px; }
+  .setpin-form-inner:has(.unlock-pad) .setpin-heading { font-size: 20px; margin: 0; }
+  .setpin-form-inner:has(.unlock-pad) .setpin-subheading { margin-bottom: 8px; }
+  .unlock-pad { gap: 10px; margin-bottom: 4px; }
+  .unlock-keys { grid-template-columns: repeat(3, 72px); gap: 5px 12px; }
+  .unlock-keys button { width: 72px; height: 44px; border-radius: 999px; font-size: 20px; }
 }

@@ -9,6 +9,9 @@ import "../control-center/control-center.css";
 import PaymentProof from "./PaymentProof";
 import BookingCalendar from "./BookingCalendar";
 import InstallXray from "./InstallXray";
+import DrawnCheck from "../common/DrawnCheck";
+import SwipeRow from "../common/SwipeRow";
+import type { XrayVehicle } from "../common/XrayCar";
 import "./booking.css";
 import Skeleton from "../common/Skeleton";
 import { toast } from "../../lib/toast";
@@ -66,21 +69,23 @@ function BookingCard({ booking, onChanged }: { booking: Booking; onChanged: () =
     }
   }
 
-  async function remove() {
+  async function remove(): Promise<boolean> {
     setBusy(true);
     setError("");
     try {
       await removeBooking(booking.id);
       toast.success(`Pedido ${booking.number} eliminado da lista.`);
       onChanged();
+      return true;
     } catch (err) {
       setError(err instanceof Error ? err.message : "Não foi possível eliminar.");
       setBusy(false);
+      return false;
     }
   }
 
-  return (
-    <li className={`bk-card bk-tone-${st.tone}`}>
+  const card = (
+    <div className={`bk-card bk-tone-${st.tone}`}>
       <div className="bk-card-head">
         <strong className="bk-when">{when}</strong>
         <span className={`bk-status bk-status-${st.tone}`}>{st.label}</span>
@@ -132,14 +137,24 @@ function BookingCard({ booking, onChanged }: { booking: Booking; onChanged: () =
         </div>
       )}
       {error && <div className="cc-dialog-error" role="alert"><p>{error}</p></div>}
+    </div>
+  );
+  // Só os pedidos terminados se podem eliminar da lista: esses arrastam-se para o lado.
+  return (
+    <li>
+      {booking.canRemove
+        ? <SwipeRow action={{ label: "Eliminar", doneLabel: "Pedido eliminado", icon: "trash", tone: "danger", run: remove }} disabled={busy || confirmRemove}>{card}</SwipeRow>
+        : card}
     </li>
   );
 }
 
 const EMPTY: Omit<NewBooking, "slotStart"> = { plate: "", brand: "", model: "", address: "", postalCode: "", locality: "", phone: "", notes: "" };
 
-function BookingForm({ onDone, onCancel }: { onDone: (number: string) => void; onCancel: () => void }) {
+function BookingForm({ onDone, onCancel, onCar }: { onDone: (number: string) => void; onCancel: () => void; onCar: (car: XrayVehicle) => void }) {
   const [days, setDays] = useState<BookingDay[] | null>(null);
+  // Falhar a carregar não é o mesmo que não haver vagas.
+  const [loadFailed, setLoadFailed] = useState(false);
   const [prices, setPrices] = useState<BookingPrices | null>(null);
   const [day, setDay] = useState<string | null>(null);
   const [slot, setSlot] = useState<string | null>(null);
@@ -148,17 +163,21 @@ function BookingForm({ onDone, onCancel }: { onDone: (number: string) => void; o
   const [error, setError] = useState("");
 
   const loadSlots = useCallback(async () => {
+    setLoadFailed(false);
     try {
       const { days: list, prices: table } = await bookingSlots();
       setDays(list);
       setPrices(table);
       setDay((d) => (d && list.some((x) => x.date === d) ? d : list[0]?.date ?? null));
-    } catch (err) {
-      setDays([]);
-      setError(err instanceof Error ? err.message : "Não foi possível carregar as vagas.");
+    } catch {
+      setDays(null);
+      setLoadFailed(true);
     }
   }, []);
   useEffect(() => { void loadSlots(); }, [loadSlots]);
+
+  // O carro desenhado em cima acompanha a marca e o modelo escritos.
+  useEffect(() => { onCar({ brand: form.brand.trim(), model: form.model.trim() }); }, [form.brand, form.model, onCar]);
 
   const set = (key: keyof typeof EMPTY) => (event: { target: { value: string } }) => setForm((f) => ({ ...f, [key]: event.target.value }));
   const current = days?.find((d) => d.date === day) ?? null;
@@ -185,7 +204,13 @@ function BookingForm({ onDone, onCancel }: { onDone: (number: string) => void; o
     <form className="bk-form" onSubmit={submit}>
       <fieldset className="bk-step">
         <legend>1 · Dia e hora</legend>
-        {days === null && <Skeleton count={2} label="A procurar vagas…" />}
+        {days === null && !loadFailed && <Skeleton count={2} label="A procurar vagas…" />}
+        {loadFailed && (
+          <div className="cc-dialog-error bk-load-error" role="alert">
+            <p>Não foi possível carregar as vagas.</p>
+            <button type="button" className="cc-button" onClick={() => void loadSlots()}>Tentar de novo</button>
+          </div>
+        )}
         {days && days.length === 0 && (
           <p className="cc-muted">De momento não há vagas nas próximas 3 semanas. Tente mais tarde ou contacte a SentriX.</p>
         )}
@@ -245,7 +270,8 @@ function BookingForm({ onDone, onCancel }: { onDone: (number: string) => void; o
   );
 }
 
-export default function BookingPanel() {
+export default function BookingPanel({ vehicle }: { vehicle?: XrayVehicle }) {
+  const [car, setCar] = useState<XrayVehicle>({});
   const [bookings, setBookings] = useState<Booking[] | null>(null);
   const [mode, setMode] = useState<"list" | "new">("list");
   const [notice, setNotice] = useState("");
@@ -269,9 +295,10 @@ export default function BookingPanel() {
   if (mode === "new") {
     return (
       <div className="bk-panel">
-        <p className="bk-intro">Marque a instalação do SentriX sem sair de casa: um técnico vai ter consigo à hora marcada.</p>
-        <InstallXray />
+        <p className="bk-intro">Um técnico vai ter consigo à hora marcada.</p>
+        <InstallXray vehicle={car.brand && car.model ? car : vehicle} />
         <BookingForm
+          onCar={setCar}
           onCancel={() => setMode("list")}
           onDone={(number) => { toast.success(`Pedido ${number} enviado. Enviámos-lhe um email com os detalhes.`); setMode("list"); void load(); }}
         />
@@ -281,7 +308,7 @@ export default function BookingPanel() {
 
   return (
     <div className="bk-panel">
-      {notice && <div className="bk-notice" role="status"><Icon name="check" size={18} /><p>{notice}</p></div>}
+      {notice && <div className="bk-notice" role="status"><DrawnCheck size={22} /><p>{notice}</p></div>}
       {error && <div className="cc-dialog-error" role="alert"><p>{error}</p></div>}
       {!bookings && !error && <Skeleton variant="card" count={2} label="A carregar as marcações…" />}
       {bookings && bookings.length === 0 && <p className="cc-muted">Ainda não tem marcações.</p>}

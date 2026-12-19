@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { setStartLock } from "../../services/vehicles";
 import type { Vehicle } from "../../types/vehicle";
 import Dialog from "../common/Dialog";
+import { PinPrompt } from "../common/PinPad";
 import { toast } from "../../lib/toast";
 
 interface StartLockDialogProps {
@@ -13,28 +14,21 @@ interface StartLockDialogProps {
 
 // Imobilizador (só o arranque): pedir ou retirar o bloqueio, sempre com o PIN.
 export default function StartLockDialog({ vehicle, lock, onClose, onDone }: StartLockDialogProps) {
-  const [pin, setPin] = useState("");
-  const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState("");
+  const [askPin, setAskPin] = useState(false);
 
-  async function handleSubmit(event: FormEvent) {
+  function handleSubmit(event: FormEvent) {
     event.preventDefault();
-    setSubmitting(true);
-    setError("");
-    try {
-      await setStartLock(vehicle.id, lock, pin);
-      // Confirma que o pedido seguiu; o estado no painel só muda quando o dispositivo o aplicar.
-      toast.success(lock ? "Bloqueio do arranque pedido." : "Desbloqueio do arranque pedido.");
-      onDone();
-    } catch (err) {
-      setPin("");
-      setError(err instanceof Error ? err.message : "Não foi possível enviar o pedido.");
-      setSubmitting(false);
-    }
+    setAskPin(true);
+  }
+
+  function handleDone() {
+    // Confirma que o pedido seguiu; o estado no painel só muda quando o dispositivo o aplicar.
+    toast.success(lock ? "Bloqueio do arranque pedido." : "Desbloqueio do arranque pedido.");
+    onDone();
   }
 
   return (
-    <Dialog title={lock ? "Bloquear o arranque?" : "Desbloquear o arranque?"} onClose={onClose} busy={submitting}>
+    <Dialog title={lock ? "Bloquear o arranque?" : "Desbloquear o arranque?"} onClose={onClose}>
       <form className="cc-dialog-body" onSubmit={handleSubmit}>
         {lock ? (
           <>
@@ -56,31 +50,14 @@ export default function StartLockDialog({ vehicle, lock, onClose, onDone }: Star
           </p>
         )}
 
-        <label className="cc-field">
-          <span>PIN de 6 dígitos</span>
-          <input
-            type="password"
-            inputMode="numeric"
-            autoComplete="off"
-            pattern="\d{6}"
-            maxLength={6}
-            required
-            autoFocus
-            value={pin}
-            onChange={(event) => setPin(event.target.value.replace(/\D/g, ""))}
-            disabled={submitting}
-          />
-        </label>
-
-        {error && <div className="cc-dialog-error" role="alert"><p>{error}</p></div>}
-
         <div className="cc-dialog-actions">
-          <button type="button" className="cc-button" onClick={onClose} disabled={submitting}>Cancelar</button>
-          <button type="submit" className="cc-primary-button" disabled={submitting || pin.length !== 6}>
-            {submitting ? "A enviar..." : lock ? "Bloquear arranque" : "Desbloquear"}
+          <button type="button" className="cc-button" onClick={onClose}>Cancelar</button>
+          <button type="submit" className="cc-primary-button">
+            {lock ? "Bloquear arranque" : "Desbloquear"}
           </button>
         </div>
       </form>
+      {askPin && <PinPrompt hint={lock ? "Para bloquear o arranque." : "Para desbloquear o arranque."} onPin={async (pin) => { await setStartLock(vehicle.id, lock, pin); }} onDone={handleDone} onCancel={() => setAskPin(false)} />}
     </Dialog>
   );
 }

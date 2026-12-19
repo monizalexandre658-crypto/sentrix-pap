@@ -55,7 +55,7 @@
 }
 
 .sx-ai-header h2 { margin: 0; font-size: 15px; letter-spacing: 0.04em; color: #ffffff; color: light-dark(#0a0c0f, #ffffff); }
-.sx-ai-header p { margin: 2px 0 0; font-size: 12px; color: rgba(232, 234, 242, 0.72); color: light-dark(rgba(24, 27, 34, 0.828), rgba(232, 234, 242, 0.72)); }
+.sx-ai-header p { margin: 2px 0 0; font-size: 13px; color: rgba(232, 234, 242, 0.72); color: light-dark(rgba(24, 27, 34, 0.828), rgba(232, 234, 242, 0.72)); }
 
 .sx-ai-close {
   width: 40px;
@@ -104,7 +104,7 @@
   border-radius: 999px;
   background: transparent;
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
   color: #bcd4ff; color: light-dark(#1557e0, #bcd4ff);
   text-align: left;
   cursor: pointer;
@@ -112,7 +112,7 @@
 
 .sx-ai-suggestions button:hover:not(:disabled) { background: rgba(30, 107, 255, 0.18); }
 
-.sx-ai-thinking { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 13px; color: rgba(232, 234, 242, 0.72); color: light-dark(rgba(24, 27, 34, 0.828), rgba(232, 234, 242, 0.72)); }
+.sx-ai-thinking { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; color: rgba(232, 234, 242, 0.72); color: light-dark(rgba(24, 27, 34, 0.828), rgba(232, 234, 242, 0.72)); }
 
 .sx-ai-spinner {
   width: 14px;
@@ -131,7 +131,7 @@
   border: 1px solid rgba(239, 68, 68, 0.4); border: 1px solid light-dark(rgba(220, 38, 38, 0.4), rgba(239, 68, 68, 0.4));
   border-radius: 10px;
   background: rgba(239, 68, 68, 0.1);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.4;
 }
 
@@ -185,7 +185,7 @@
 
 .sx-ai-form button:disabled { opacity: 0.5; cursor: not-allowed; }
 
-.sx-ai-note { margin: 0; padding: 0 12px 10px; font-size: 11px; line-height: 1.35; color: rgba(232, 234, 242, 0.62); color: light-dark(rgba(24, 27, 34, 0.713), rgba(232, 234, 242, 0.62)); }
+.sx-ai-note { margin: 0; padding: 0 12px 10px; font-size: 12px; line-height: 1.35; color: rgba(232, 234, 242, 0.62); color: light-dark(rgba(24, 27, 34, 0.713), rgba(232, 234, 242, 0.62)); }
 
 /* O botão de IA ocupa o canto: os controlos do mapa sobem para não ficarem por baixo. */
 .tx-map .maplibregl-ctrl-bottom-right { bottom: 66px; }

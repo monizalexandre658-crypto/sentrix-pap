@@ -1,0 +1,51 @@
+/* Carro em raio-X com linhas até às peças: "Marcar instalação" e "Chave do telemóvel".
+   Sem fundo próprio: o carro assenta no fundo do cartão onde está, no modo claro e no escuro. */
+.xc-stage { position: relative; width: 100%; aspect-ratio: 1100 / 800; overflow: hidden; }
+.xc-car { position: absolute; inset: 0; transition: opacity 260ms ease; }
+.xc-car .cc-vehicle-3d { width: 100%; height: 100%; min-height: 0; }
+.xc-car[data-focus] {
+  -webkit-mask-image: radial-gradient(circle at var(--x, 50%) var(--y, 50%), #000 9%, rgba(0, 0, 0, 0.32) 30%);
+  mask-image: radial-gradient(circle at var(--x, 50%) var(--y, 50%), #000 9%, rgba(0, 0, 0, 0.32) 30%);
+}
+/* Reserva para quando o 3D não está disponível neste aparelho. */
+.xc-car-image { background: url("/xray/car-studio.webp") center / cover no-repeat; }
+:root[data-sx-theme="light"] .xc-car-image { background-image: url("/xray/car-studio-light.webp"); }
+.xc-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.xc-part path { fill: none; stroke: rgba(255, 255, 255, 0.8); stroke: light-dark(rgba(16, 32, 64, 0.75), rgba(255, 255, 255, 0.8)); stroke-width: 2.6; stroke-linejoin: round; }
+.xc-ring { fill: rgba(5, 9, 19, 0.25); fill: light-dark(rgba(255, 255, 255, 0.55), rgba(5, 9, 19, 0.25)); stroke: #ffffff; stroke: light-dark(#102040, #ffffff); stroke-width: 2.6; }
+.xc-dot { fill: #ffffff; fill: light-dark(#102040, #ffffff); }
+.xc-pulse { fill: none; stroke: #ffffff; stroke: light-dark(#102040, #ffffff); stroke-width: 2.6; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.xc-part[data-on] path, .xc-part[data-on] .xc-ring, .xc-part[data-on] .xc-pulse { stroke: #ff9a3c; stroke: light-dark(#d95f00, #ff9a3c); }
+.xc-part[data-on] path, .xc-part[data-on] .xc-ring { stroke-width: 4; }
+.xc-part[data-on] .xc-dot { fill: #ff9a3c; fill: light-dark(#d95f00, #ff9a3c); }
+.xc-label {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  min-height: 34px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 12px;
+  border: 1px solid rgba(255, 255, 255, 0.28); border: 1px solid light-dark(rgba(20, 60, 130, 0.22), rgba(255, 255, 255, 0.28));
+  border-radius: 999px;
+  background: rgba(14, 24, 46, 0.72); background: light-dark(rgba(255, 255, 255, 0.78), rgba(14, 24, 46, 0.72));
+  -webkit-backdrop-filter: blur(10px) saturate(1.5);
+  backdrop-filter: blur(10px) saturate(1.5);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 4px 14px rgba(0, 0, 0, 0.4); box-shadow: inset 0 1px 0 light-dark(#ffffff, rgba(255, 255, 255, 0.2)), 0 4px 14px light-dark(rgba(20, 50, 110, 0.16), rgba(0, 0, 0, 0.4));
+  color: #ffffff; color: light-dark(#0c1830, #ffffff);
+  font: 600 12.5px/1 'Inter', Arial, sans-serif;
+  white-space: nowrap;
+}
+button.xc-label { cursor: pointer; transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease; }
+button.xc-label::after { content: ""; position: absolute; inset: -5px 0; }
+button.xc-label[aria-pressed="true"] { border-color: #ffb066; background: #ff8a1e; color: #1a0f00; }
+button.xc-label:focus-visible { outline: 2px solid #7fb5ff; outline-offset: 2px; }
+/* A linha desenha-se da etiqueta até à peça; depois o anel pulsa devagar. */
+@media (prefers-reduced-motion: no-preference) {
+  .xc-part path { stroke-dasharray: 1; animation: xc-draw 620ms calc(150ms + var(--i) * 140ms) cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+  .xc-ring, .xc-dot { animation: xc-in 300ms calc(600ms + var(--i) * 140ms) ease-out backwards; }
+  .xc-pulse { animation: xc-pulse 2.8s calc(1.2s + var(--i) * 350ms) ease-out infinite; }
+  @keyframes xc-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes xc-in { from { opacity: 0; } }
+  @keyframes xc-pulse { 0% { opacity: 0.8; transform: scale(1); } 70%, 100% { opacity: 0; transform: scale(2.3); } }
+}
+@media (max-width: 380px) { .xc-label { min-height: 32px; padding: 0 9px; font-size: 11.5px; } }

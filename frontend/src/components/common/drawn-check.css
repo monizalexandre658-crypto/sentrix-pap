@@ -1,0 +1,7 @@
+.sx-check { display: block; flex: none; fill: none; stroke: #4ade80; stroke: light-dark(#15803d, #4ade80); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.sx-check circle, .sx-check path { stroke-dasharray: 1; stroke-dashoffset: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .sx-check circle { transform: rotate(-90deg); transform-origin: center; animation: sx-check-draw 420ms cubic-bezier(0.4, 0, 0.2, 1) backwards; }
+  .sx-check path { animation: sx-check-draw 300ms 340ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+  @keyframes sx-check-draw { from { stroke-dashoffset: 1; opacity: 0; } 12% { opacity: 1; } }
+}
