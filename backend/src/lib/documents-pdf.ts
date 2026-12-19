@@ -7,8 +7,8 @@ import QRCode from "qrcode";
 // Mesmo estilo do certificado de instalação: cabeçalho escuro, secções e um QR para a página de verificação.
 // Fontes padrão do PDF (WinAnsi): sem símbolos fora do Latin-1.
 
-const LOGO_PATH = path.join(__dirname, "..", "..", "assets", "sentrix-logo.png");
-const LOGO_RATIO = 1240 / 527;
+const LOGO_PATH = path.join(__dirname, "..", "..", "assets", "sentrix-marca-escuro.png");
+const LOGO_RATIO = 900 / 190;
 const MARGIN = 50;
 const INK = "#111827", MUTED = "#4b5563", LINE = "#d1d5db", DARK = "#0b0c0e", WARN = "#b45309";
 
@@ -29,7 +29,7 @@ async function base(title: string, c: Common, lead: string, body: (api: Api) => 
   const inner = W - 2 * MARGIN;
 
   doc.rect(0, 0, W, 110).fill(DARK);
-  if (fs.existsSync(LOGO_PATH)) doc.image(LOGO_PATH, MARGIN, 28, { height: 50, width: 50 * LOGO_RATIO });
+  if (fs.existsSync(LOGO_PATH)) doc.image(LOGO_PATH, MARGIN, 37, { height: 36, width: 36 * LOGO_RATIO });
   doc.font("Helvetica").fontSize(9).fillColor("#c7cbd1").text(title.toUpperCase(), W - MARGIN - 260, 38, { width: 260, align: "right", characterSpacing: 1.5 });
   doc.font("Helvetica-Bold").fontSize(18).fillColor("#ffffff").text(c.number, W - MARGIN - 260, 54, { width: 260, align: "right" });
 

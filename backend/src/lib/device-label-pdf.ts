@@ -12,8 +12,8 @@ const MM = 72 / 25.4;
 const W = 105 * MM;
 const H = 148 * MM;
 const PAD = 7 * MM;
-const LOGO_PATH = path.join(__dirname, "..", "..", "assets", "sentrix-logo.png");
-const LOGO_RATIO = 1240 / 527;
+const LOGO_PATH = path.join(__dirname, "..", "..", "assets", "sentrix-marca-escuro.png");
+const LOGO_RATIO = 900 / 190;
 const INK = "#111827", MUTED = "#4b5563", LINE = "#9ca3af", DARK = "#0b0c0e";
 
 export interface DeviceLabelInput {
@@ -43,7 +43,7 @@ export async function renderDeviceLabel(input: DeviceLabelInput): Promise<Buffer
   const outerH = 38 * MM;
   doc.rect(0, 0, W, outerH).fill(DARK);
   if (fs.existsSync(LOGO_PATH)) {
-    const lh = 9 * MM;
+    const lh = 7.5 * MM;
     doc.image(LOGO_PATH, PAD, PAD - 1 * MM, { height: lh, width: lh * LOGO_RATIO });
   } else {
     doc.font("Helvetica-Bold").fontSize(14).fillColor("#ffffff").text("SENTRIX", PAD, PAD);

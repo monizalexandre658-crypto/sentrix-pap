@@ -1,132 +1,141 @@
 import { useEffect, useRef, type CSSProperties } from "react";
-import emblem from "../../assets/sentrix-emblem.webp";
-import logo from "../../assets/sentrix-logo-intro.webp";
+import { LETTERS, LETTER_X, MARK } from "../common/sentrix-brand-paths";
 import "./intro-splash.css";
 
-/** Duração total (ms) — tem de bater com a linha do tempo em intro-splash.css. */
-const TOTAL_MS = 5400;
-const REDUCED_MS = 1600;
+/** Momento (ms) em que o logótipo parte para o seu lugar; tem de bater com a linha do tempo em intro-splash.css. */
+const EXIT_AT_MS = 2750;
+const EXIT_MS = 680;
+const SKIP_MS = 180;
+const REDUCED_MS = 1300;
 const SLOGAN = "Segurança, sempre consigo.";
 
-// Partículas que convergem para formar o símbolo (posições fixas: a abertura é sempre igual).
-const PARTICLES = Array.from({ length: 28 }, (_, i) => {
-  const angle = (i / 28) * Math.PI * 2 + (i % 3) * 0.35;
-  const dist = 34 + ((i * 37) % 26);           // vmin
-  return {
-    x: Math.cos(angle) * dist,
-    y: Math.sin(angle) * dist * 0.8,
-    delay: (i % 7) * 35,
-    size: 2 + (i % 3),
-  };
-});
+// O símbolo é um só traço: gancho de cima, arco, diagonal, arco de baixo e gancho. Este é o eixo por onde a luz passa.
+const STROKE = "M2.3 -2.3L7.071 -7.071A10 10 0 0 0 -7.071 -7.071L7.071 7.071A10 10 0 0 1 -7.071 7.071L-2.3 2.3";
 
-// Estrelas do céu (por cima do horizonte).
-const STARS = Array.from({ length: 46 }, (_, i) => ({
-  x: (i * 61.8) % 100,
-  y: ((i * 37.3) % 44) + 1,
-  s: i % 5 === 0 ? 2 : 1,
-  d: (i % 9) * 0.35,
-}));
+// As letras num só caminho: separa-as para entrarem uma a uma (o R tem dois pedaços).
+const PIECES = LETTERS.split(/(?=M)/);
+const WORD = [PIECES[0], PIECES[1], PIECES[2], PIECES[3], PIECES[4] + PIECES[5], PIECES[6]];
+// O X: a diagonal inteira e as duas metades da outra, que se encontram ao centro.
+const X_PIECES = LETTER_X.split(/(?=M)/);
+const X_FROM = ["-10px, -10px", "10px, -10px", "-10px, 10px"];
+
+// Onde o logótipo aterra: entrada (telemóvel) ou página inicial (computador). O desenho e a proporção são os mesmos.
+const TARGETS = ".login-form-logo-img, .landing-scope-logo";
+
+function findTarget(): SVGElement | null {
+  return Array.from(document.querySelectorAll<SVGElement>(TARGETS)).find((el) => {
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.top >= 0 && r.bottom <= window.innerHeight;
+  }) ?? null;
+}
 
 interface IntroSplashProps {
   onDone: () => void;
 }
 
 /**
- * Abertura da app (antes do login): partículas formam o símbolo, que gira 3 vezes com reflexo de luz, cai para
- * trás com uma onda de choque e torna-se uma estrada viva (rastos de faróis, olhos-de-gato, aurora); por fim o
- * logotipo sobe com um brilho a percorrer o metal e o slogan revela-se letra a letra.
+ * Abertura da app (antes do login): um traço de luz desenha o símbolo de uma só vez, um anel de proteção abre-se,
+ * o nome assenta por baixo com o X a fechar, e o logótipo segue até ao seu lugar no ecrã que está por trás.
  * Toque em qualquer sítio (ou Esc / Enter / "Saltar") para passar à frente.
  */
 export default function IntroSplash({ onDone }: IntroSplashProps) {
-  const doneRef = useRef(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const logoRef = useRef<HTMLDivElement>(null);
+  const skipRef = useRef<() => void>(() => {});
+  const onDoneRef = useRef(onDone);
+  onDoneRef.current = onDone;
 
   useEffect(() => {
-    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    const timer = window.setTimeout(finish, reduced ? REDUCED_MS : TOTAL_MS);
+    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+    let target: SVGElement | null = null;
+    let leaving = false;
+    let endTimer = 0;
+
+    const leave = (ms: number, fly: boolean) => {
+      if (leaving) return;
+      leaving = true;
+      window.clearTimeout(exitTimer);
+      const root = rootRef.current;
+      const logo = logoRef.current;
+      target = fly ? findTarget() : null;
+      if (root) {
+        root.style.setProperty("--sx-exit", `${ms}ms`);
+        root.classList.add(target ? "is-landing" : "is-leaving");
+      }
+      if (target && logo) {
+        // O logótipo verdadeiro espera escondido; o da abertura vai ter com ele, ao píxel.
+        const from = logo.getBoundingClientRect();
+        const to = target.getBoundingClientRect();
+        target.style.visibility = "hidden";
+        logo.animate?.(
+          [
+            { transform: "none" },
+            { transform: `translate(${to.left - from.left}px, ${to.top - from.top}px) scale(${to.width / from.width})` },
+          ],
+          { duration: ms, easing: "cubic-bezier(0.65, 0, 0.15, 1)", fill: "forwards" },
+        );
+      }
+      endTimer = window.setTimeout(() => {
+        if (target) target.style.visibility = "";
+        onDoneRef.current();
+      }, ms);
+    };
+
+    const exitTimer = window.setTimeout(() => leave(reduced ? SKIP_MS : EXIT_MS, !reduced), reduced ? REDUCED_MS : EXIT_AT_MS);
+    skipRef.current = () => leave(SKIP_MS, false);
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape" || event.key === "Enter" || event.key === " ") finish();
+      if (event.key === "Escape" || event.key === "Enter" || event.key === " ") skipRef.current();
     };
     window.addEventListener("keydown", onKey);
     return () => {
-      window.clearTimeout(timer);
+      window.clearTimeout(exitTimer);
+      window.clearTimeout(endTimer);
       window.removeEventListener("keydown", onKey);
+      if (target) target.style.visibility = "";
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  function finish() {
-    if (doneRef.current) return;
-    doneRef.current = true;
-    onDone();
-  }
-
-  const maskVars = { "--sx-emblem": `url(${emblem})`, "--sx-logo": `url(${logo})` } as CSSProperties;
-
   return (
-    <div className="sx-intro" onClick={finish} role="presentation" style={maskVars}>
-      <div className="sx-intro-camera" aria-hidden="true">
-        <div className="sx-intro-sky">
-          {STARS.map((s, i) => (
-            <span key={i} style={{ left: `${s.x}%`, top: `${s.y}%`, width: s.s, height: s.s, animationDelay: `${s.d}s` }} />
-          ))}
+    <div ref={rootRef} className="sx-intro" onClick={() => skipRef.current()} role="presentation">
+      <div className="sx-intro-bg" aria-hidden="true" />
+      <div className="sx-intro-stage" aria-hidden="true">
+        <div ref={logoRef} className="sx-intro-logo">
+          <svg viewBox="-21.386 -12 42.772 35.2">
+            <defs>
+              <clipPath id="sx-intro-mark"><path d={MARK} /></clipPath>
+              <clipPath id="sx-intro-word"><rect x="-1" y="-0.6" width="71" height="11.2" /></clipPath>
+              {/* O traço, um nada mais largo do que o símbolo, revela-o à medida que avança. */}
+              <mask id="sx-intro-reveal" maskUnits="userSpaceOnUse" x="-14" y="-14" width="28" height="28">
+                <path className="sx-intro-stroke sx-intro-stroke-follow" d={STROKE} pathLength={1} />
+              </mask>
+            </defs>
+            <g className="sx-intro-lift">
+              <circle className="sx-intro-ring" r="12" />
+              <g clipPath="url(#sx-intro-mark)">
+                <path className="sx-intro-stroke sx-intro-stroke-lead" d={STROKE} pathLength={1} />
+              </g>
+              <path className="sx-intro-mark" d={MARK} mask="url(#sx-intro-reveal)" />
+            </g>
+            <g transform="translate(-21.386 17) scale(0.62)">
+              <g clipPath="url(#sx-intro-word)">
+                {WORD.map((d, i) => (
+                  <path key={i} className="sx-intro-letter" d={d} style={{ animationDelay: `${1180 + i * 50}ms` }} />
+                ))}
+                {X_PIECES.map((d, i) => (
+                  <path key={i} className="sx-intro-x" d={d} style={{ "--sx-from": X_FROM[i], animationDelay: `${1500 + (i ? 110 : 0)}ms` } as CSSProperties} />
+                ))}
+              </g>
+            </g>
+          </svg>
         </div>
-        <div className="sx-intro-aurora" />
-        <div className="sx-intro-halo" />
-
-        <div className="sx-intro-stage">
-          <div className="sx-intro-road">
-            <div className="sx-intro-asphalt" />
-            <div className="sx-intro-trails sx-intro-trails-in" />
-            <div className="sx-intro-trails sx-intro-trails-out" />
-            <div className="sx-intro-dashes" />
-            <div className="sx-intro-cats" />
-            <div className="sx-intro-edges" />
-          </div>
-        </div>
-        <div className="sx-intro-horizon" />
-        <div className="sx-intro-shock" />
-
-        <div className="sx-intro-particles">
-          {PARTICLES.map((p, i) => (
-            <span
-              key={i}
-              style={{
-                "--px": `${p.x}vmin`, "--py": `${p.y}vmin`, width: p.size, height: p.size, animationDelay: `${p.delay}ms`,
-              } as CSSProperties}
-            />
-          ))}
-        </div>
-
-        <div className="sx-intro-emblem-wrap">
-          <div className="sx-intro-spin">
-            <img className="sx-intro-emblem sx-intro-ghost sx-intro-ghost-2" src={emblem} alt="" draggable={false} />
-            <img className="sx-intro-emblem sx-intro-ghost sx-intro-ghost-1" src={emblem} alt="" draggable={false} />
-            <img className="sx-intro-emblem" src={emblem} alt="" draggable={false} />
-            <div className="sx-intro-shine" />
-          </div>
-          <div className="sx-intro-flare" />
-        </div>
-
-        <div className="sx-intro-brand">
-          <div className="sx-intro-logo-wrap">
-            <img className="sx-intro-logo" src={logo} alt="" draggable={false} />
-            <div className="sx-intro-logo-shine" />
-          </div>
-          <p className="sx-intro-slogan">
-            {Array.from(SLOGAN).map((ch, i) => (
-              <span key={i} style={{ animationDelay: `${3.45 + i * 0.028}s` }}>{ch === " " ? " " : ch}</span>
-            ))}
-          </p>
-        </div>
-        <div className="sx-intro-vignette" />
+        <p className="sx-intro-slogan">{SLOGAN}</p>
       </div>
 
       <span className="sx-intro-sr" role="status">SentriX. {SLOGAN}</span>
       <button
         type="button"
         className="sx-intro-skip"
-        onClick={(event) => { event.stopPropagation(); finish(); }}
+        onClick={(event) => { event.stopPropagation(); skipRef.current(); }}
       >
         Saltar
       </button>

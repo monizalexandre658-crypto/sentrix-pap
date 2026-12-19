@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import emblem from "../assets/sentrix-emblem.webp";
+import { SentrixMark } from "../components/common/SentrixBrand";
 import AdminBackdrop from "../components/admin/AdminBackdrop";
 import { setAdminTheme, useAdminTheme } from "../lib/adminTheme";
 import AdminMfaSetup from "../components/admin/AdminMfaSetup";
@@ -191,7 +191,7 @@ export default function Admin(_props: { onExit: () => void }) {
     <div className={`adm-shell adm-v2${theme === "dark" ? " adm-night" : ""}${collapsed ? " adm-collapsed" : ""}${drawerOpen ? " adm-drawer-open" : ""}`}>
       <aside className="adm-side" id="adm-side" aria-label="Menu da administração">
         <div className="adm-side-brand">
-          <img src={emblem} alt="" width={30} height={30} />
+          <SentrixMark size={30} />
           <div className="adm-side-text">
             <span className="adm-brand-name">SENTRIX</span>
             <span className="adm-brand-tag">{role === "ADMIN" ? "Administração" : "Área técnica"}</span>

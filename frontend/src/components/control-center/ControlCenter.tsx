@@ -13,7 +13,7 @@ import BookingPanel from "../booking/BookingPanel";
 import InstallationAcceptance from "../documents/InstallationAcceptance";
 import DeviceAnomalyBanner from "../device-health/DeviceAnomalyBanner";
 import type { Vehicle } from "../../types/vehicle";
-import sentrixLogo from "../../assets/sentrix-logo.png";
+import { SentrixMark } from "../common/SentrixBrand";
 import OptionsPanel from "../options/OptionsPanel";
 import { setTheme, useTheme } from "../../lib/theme";
 import Icon, { type IconName } from "../common/Icon";
@@ -431,7 +431,7 @@ export default function ControlCenter({
             </div>
           )}
           <header className="tx-left-top">
-            <img src={sentrixLogo} alt="SENTRIX" className="tx-logo" />
+            <SentrixMark label="SENTRIX" className="tx-logo" />
             {isSimulated && <span className="tx-sim-chip">Dispositivo simulado</span>}
             {/* Opções de conta e de vista: pequenas, no topo, separadas das funções do veículo. */}
             <span className="tx-left-actions">
@@ -528,7 +528,7 @@ export default function ControlCenter({
             <button type="button" role="tab" className="tx-tab" aria-selected={historyTab === "trips"} onClick={() => setHistoryTab("trips")}>Percursos</button>
           </div>
           {historyTab === "events"
-            ? <EventsPanel vehicleId={vehicle.id} refreshKey={eventsKey} isSimulated={isSimulated} />
+            ? <EventsPanel vehicleId={vehicle.id} refreshKey={eventsKey} isSimulated={isSimulated} documentStatus={vehicle.verificationStatus} documentDate={vehicle.verificationDate} />
             : <HistoryPanel vehicleId={vehicle.id} />}
         </DrawerPanel>
       )}

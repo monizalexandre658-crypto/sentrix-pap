@@ -64,16 +64,6 @@ html:root[data-sx-theme="light"] {
   --success-text: #15803d;
 }
 
-/* Emblema: é metal prateado, feito para fundo escuro. Sobre branco o prata das letras quase desaparece, por isso
-   no claro o mesmo emblema passa a metal escuro (grafite): as letras ficam escuras e o arco mantém o azul da marca.
-   O desenho não muda; muda só o tom, como a mesma peça em aço escuro. No escuro algumas páginas usam a mistura
-   "screen", que sobre branco o desbota: no claro o emblema é desenhado normalmente (a imagem tem fundo transparente). */
-:root[data-sx-theme="light"] img[src*="sentrix-logo"],
-:root[data-sx-theme="light"] img[src*="sentrix-emblem"] {
-  mix-blend-mode: normal;
-  filter: brightness(0.42) contrast(1.35) saturate(1.6) drop-shadow(0 1px 1px rgba(16, 24, 40, 0.25));
-}
-
 /* Símbolos das marcas: são brancos; no claro, o mesmo símbolo em tinta. */
 :root[data-sx-theme="light"] img.cc-brand-logo { filter: brightness(0) opacity(0.82); }
 

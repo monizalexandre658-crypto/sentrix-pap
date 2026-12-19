@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import QRCode from "qrcode";
-import emblem from "../../assets/sentrix-emblem.webp";
+import { SentrixMark } from "../common/SentrixBrand";
 import { adminApi, type StaffUser } from "../../services/admin";
 import { ApiError } from "../../services/api";
 
@@ -54,7 +54,7 @@ export default function AdminMfaSetup({ user, onDone, onLeave }: { user: StaffUs
     return (
       <main className="adm-shell adm-shell-center">
         <section className="adm-gate adm-mfa" aria-label="Códigos de recuperação">
-          <img src={emblem} alt="" width={52} height={52} />
+          <SentrixMark size={52} />
           <span className="adm-crumb">Verificação em dois passos ativa</span>
           <h1>Guarde estes códigos</h1>
           <p className="adm-note">Se perder o telemóvel, cada código abre a administração uma vez. <strong>Só aparecem agora.</strong> Guarde-os num gestor de palavras-passe ou em papel, longe do computador.</p>
@@ -70,7 +70,7 @@ export default function AdminMfaSetup({ user, onDone, onLeave }: { user: StaffUs
   return (
     <main className="adm-shell adm-shell-center">
       <form className="adm-gate adm-mfa" onSubmit={enable}>
-        <img src={emblem} alt="" width={52} height={52} />
+        <SentrixMark size={52} />
         <span className="adm-crumb">Obrigatório para entrar</span>
         <h1>Verificação em dois passos</h1>
         <p className="adm-note">Olá, {user.name.split(" ")[0]}. Além da palavra-passe, a administração passa a pedir um código do telemóvel. Instale uma app autenticadora (Google Authenticator, Microsoft Authenticator ou outra) e leia este QR.</p>

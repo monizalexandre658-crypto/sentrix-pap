@@ -2002,7 +2002,7 @@ html body .tx-root.tx-compact .sx-ai-panel {
   html body .tx-root.tx-compact .tx-map .leaflet-bottom.leaflet-right { top: 82px; transform: none; }   /* abaixo das ferramentas e do modo */
 }
 
-/* Cartão da Documentação: só o estado e a data; o cartão inteiro abre a comparação do documento. */
+/* Cartão da Documentação: só o estado; o cartão inteiro abre a comparação do documento. */
 .tx-info-block.tx-info-doc {
   display: block;
   width: 100%;
@@ -3145,7 +3145,7 @@ button.tx-history-trip:focus-visible { outline: 2px solid #5b9dff; outline: 2px 
 }
 /* Cabeçalho do painel numa só linha: logótipo, opções e o ✕ à direita. */
 .tx-root.tx-compact .tx-sheet .tx-left-top { flex-wrap: nowrap; gap: 6px; padding-left: 12px; padding-right: 20px; }
-.tx-root.tx-compact .tx-sheet .tx-logo { height: 26px; flex: 0 0 auto; }
+.tx-root.tx-compact .tx-sheet .tx-logo { height: 32px; }
 .tx-root.tx-compact .tx-sheet .tx-left-actions { flex-wrap: nowrap; gap: 4px; min-width: 0; }
 .tx-root.tx-compact .tx-sheet .tx-head-button { padding: 4px 7px; white-space: nowrap; }
 .tx-root.tx-compact .tx-sheet-close { margin-left: 2px; width: 34px; height: 34px; }
@@ -3443,8 +3443,7 @@ button.tx-history-trip:focus-visible { outline: 2px solid #5b9dff; outline: 2px 
 }
 .tx-root.tx-compact .tx-theme-toggle { width: 44px; min-width: 44px; padding: 0; justify-content: center; }
 
-/* Painel do veículo: imobilizador e documentação sempre um por cima do outro, e letra mais contida. */
-.tx-root.tx-compact .tx-sheet .tx-info { grid-template-columns: minmax(0, 1fr); }
+/* Painel do veículo: letra mais contida. */
 .tx-root.tx-compact .tx-sheet .tx-callout-title { font-size: 11.5px; }
 .tx-root.tx-compact .tx-sheet .tx-callout-value { font-size: 14.5px; }
 .tx-root.tx-compact .tx-sheet .tx-info-value { font-size: 14px; }
@@ -3470,7 +3469,7 @@ button.tx-history-trip:focus-visible { outline: 2px solid #5b9dff; outline: 2px 
 /* Telemóvel estreito: tudo um pouco mais compacto para caber na linha. */
 @media (max-width: 420px) {
   .tx-root.tx-compact .tx-sheet .tx-left-top { gap: 6px; padding-left: 10px; padding-right: 10px; }
-  .tx-root.tx-compact .tx-sheet .tx-logo { width: 50px; height: auto; flex: none; }
+  .tx-root.tx-compact .tx-sheet .tx-logo { width: 30px; height: 30px; }
   .tx-root.tx-compact .tx-head-button { min-height: 38px; font-size: 12.5px; padding-inline: 8px; gap: 4px; }
   .tx-root.tx-compact .tx-theme-toggle { width: 38px; min-width: 38px; }
   .tx-root.tx-compact .tx-left-top .tx-sheet-close { width: 38px; height: 38px; }
@@ -3699,3 +3698,54 @@ dialog.cc-dialog.cc-dialog-panel :is(select, input) { background-color: rgba(14,
 @media (prefers-reduced-transparency: reduce) { dialog.cc-dialog.cc-dialog-panel { background: #101217; background: light-dark(#f8f9fc, #101217); } }
 .rg-manage-remove { flex: none; width: 44px; height: 44px; margin: -4px -10px -4px auto; border: 0; border-radius: 50%; background: none; color: var(--sx-muted); font-size: 22px; cursor: pointer; }
 .rg-manage-remove:hover { color: #f87171; color: light-dark(#b91c1c, #f87171); }
+
+/* ══ Painel do veículo (pedido de 19 dez.): imobilizador e documentação lado a lado, só com o título e o botão. ══ */
+.tx-root.tx-compact .tx-sheet .tx-info { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tx-root.tx-compact .tx-sheet .tx-info-block:not(.tx-info-wide) { padding: 10px 9px; }
+.tx-root.tx-compact .tx-sheet .tx-info-block:not(.tx-info-wide) .tx-info-action {
+  display: flex; align-items: center; justify-content: center;
+  box-sizing: border-box; width: 100%; min-height: 44px; margin: 6px 0 0; padding: 4px 6px;
+  font-size: 12.5px; font-weight: 600; line-height: 1.2; text-align: center;
+  border-radius: 999px;
+}
+.tx-root.tx-compact .tx-sheet .tx-info-doc.security-ok .tx-info-action { color: #86efac; color: light-dark(#116530, #86efac); background: rgba(34, 197, 94, 0.14); border-color: rgba(74, 222, 128, 0.5); border-color: light-dark(rgba(22, 130, 62, 0.55), rgba(74, 222, 128, 0.5)); }
+.tx-root.tx-compact .tx-sheet .tx-info-doc.security-warn .tx-info-action { color: #fcd34d; color: light-dark(#8a4208, #fcd34d); background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.55); }
+.tx-root.tx-compact .tx-sheet .tx-info-doc.security-alert .tx-info-action { color: #fca5a5; color: light-dark(#b91c1c, #fca5a5); background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.55); }
+.tx-root.tx-compact .tx-sheet .tx-info-block .tx-info-state { margin: 6px 0 0; font-size: 12px; text-align: center; }
+.tx-event-document { margin-bottom: 10px; }
+
+/* Painel com um desfoque ligeiro: o mapa continua a perceber-se por trás, e o texto lê-se melhor. */
+.tx-root.tx-compact .tx-left.tx-sheet {
+  background: rgba(12, 14, 18, 0.16); background: light-dark(rgba(250, 251, 254, 0.2), rgba(12, 14, 18, 0.16));
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+.tx-root.tx-compact .tx-left.tx-sheet .tx-identity.tx-identity,
+.tx-root.tx-compact .tx-left.tx-sheet .tx-info-block.tx-info-block {
+  background: rgba(12, 14, 18, 0.42); background: light-dark(rgba(255, 255, 255, 0.5), rgba(12, 14, 18, 0.42));
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+.tx-root.tx-compact .tx-left.tx-sheet :is(.tx-callout, .tx-model-note, .tx-identity, .tx-info-block) {
+  text-shadow: 0 0 3px rgba(0, 0, 0, 0.9), 0 0 8px rgba(0, 0, 0, 0.7); text-shadow: 0 0 3px light-dark(#ffffff, rgba(0, 0, 0, 0.9)), 0 0 8px light-dark(#ffffff, rgba(0, 0, 0, 0.7));
+}
+@media (prefers-reduced-transparency: reduce) {
+  .tx-root.tx-compact .tx-left.tx-sheet { background: #101217; background: light-dark(#f8f9fc, #101217); }
+}
+
+/* No telemóvel o painel tapa quase tudo: enquanto está aberto, os avisos e botões de baixo saem, e só se vê o mapa. */
+.tx-root.tx-compact :is(.tx-map-card, .tx-map-top, .tx-compact-security, .dc-banner-slot), .tx-root.tx-compact > .sx-ai-fab { transition: opacity 220ms ease, visibility 220ms, bottom 420ms var(--sx-ease-out); }
+@media (max-width: 760px), (max-height: 540px) {
+  .tx-root.tx-compact.tx-menu-open:has(.tx-left.tx-sheet:not(.is-closing)) :is(.tx-map-card, .tx-map-top, .tx-compact-security, .dc-banner-slot),
+  .tx-root.tx-compact.tx-menu-open:has(.tx-left.tx-sheet:not(.is-closing)) > .sx-ai-fab { opacity: 0; visibility: hidden; }
+}
+.tx-root.tx-compact .tx-sheet .tx-info-block.tx-info-doc { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; }
+.tx-root.tx-compact .tx-sheet .tx-info-block:not(.tx-info-wide) .tx-info-action { padding-inline: 2px; font-size: 12px; letter-spacing: -0.01em; }
+.tx-root.tx-compact .tx-sheet .tx-info-block:not(.tx-info-wide) h2 { margin: 0; }
+.tx-root.tx-compact .tx-left.tx-sheet :is(.tx-head-button, .tx-sheet-close) { background: rgba(12, 14, 18, 0.6); background: light-dark(rgba(255, 255, 255, 0.72), rgba(12, 14, 18, 0.6)); }
+.tx-root.tx-compact .tx-left.tx-sheet .tx-legal { text-shadow: 0 0 3px rgba(0, 0, 0, 0.9), 0 0 8px rgba(0, 0, 0, 0.7); text-shadow: 0 0 3px light-dark(#ffffff, rgba(0, 0, 0, 0.9)), 0 0 8px light-dark(#ffffff, rgba(0, 0, 0, 0.7)); }
+/* No computador o painel ocupa só a esquerda: o assistente sai e o aviso de baixo chega-se para a direita dele. */
+.tx-root.tx-compact.tx-menu-open:has(.tx-left.tx-sheet:not(.is-closing)) > .sx-ai-fab { opacity: 0; visibility: hidden; }
+@media (min-width: 761px) and (min-height: 541px) {
+  .tx-root.tx-compact.tx-menu-open:has(.tx-left.tx-sheet) .dc-banner-slot { left: calc(400px + (100% - 400px) / 2); max-width: calc(100% - 440px); }
+}

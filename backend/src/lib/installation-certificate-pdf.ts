@@ -6,8 +6,8 @@ import QRCode from "qrcode";
 // Certificado de instalação (A4). Fontes padrão do PDF (Helvetica, WinAnsi): acentos do português funcionam;
 // sem símbolos fora do Latin-1 (por isso "OK" em vez de um visto).
 
-const LOGO_PATH = path.join(__dirname, "..", "..", "assets", "sentrix-logo.png");
-const LOGO_RATIO = 1240 / 527;
+const LOGO_PATH = path.join(__dirname, "..", "..", "assets", "sentrix-marca-escuro.png");
+const LOGO_RATIO = 900 / 190;
 const MARGIN = 50;
 const INK = "#111827", MUTED = "#4b5563", LINE = "#d1d5db", OK = "#15803d", WARN = "#b45309", BAD = "#b91c1c", DARK = "#0b0c0e";
 
@@ -66,7 +66,7 @@ export async function renderInstallationCertificate(c: CertificateInput): Promis
 
   // Cabeçalho escuro com o logótipo.
   doc.rect(0, 0, W, 110).fill(DARK);
-  if (fs.existsSync(LOGO_PATH)) doc.image(LOGO_PATH, MARGIN, 28, { height: 50, width: 50 * LOGO_RATIO });
+  if (fs.existsSync(LOGO_PATH)) doc.image(LOGO_PATH, MARGIN, 37, { height: 36, width: 36 * LOGO_RATIO });
   doc.font("Helvetica").fontSize(9).fillColor("#c7cbd1").text("CERTIFICADO DE INSTALAÇÃO", W - MARGIN - 220, 38, { width: 220, align: "right", characterSpacing: 1.5 });
   doc.font("Helvetica-Bold").fontSize(18).fillColor("#ffffff").text(c.number, W - MARGIN - 220, 54, { width: 220, align: "right" });
 

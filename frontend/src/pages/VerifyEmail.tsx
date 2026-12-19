@@ -1,3 +1,4 @@
+import { SentrixMark } from "../components/common/SentrixBrand";
 import { useRef, useState, useEffect } from "react";
 import { API_URL } from "../services/api";
 import "./VerifyEmail.css";
@@ -146,13 +147,7 @@ export default function VerifyEmail({ userId, email, emailSent = true, waitToken
     <div className="verify-root">
       <div className="verify-brand" aria-hidden="true">
         <div className="verify-brand-logo">
-          <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path
-              d="M14 3L4 7.5V14C4 18.9 8.4 23.45 14 25C19.6 23.45 24 18.9 24 14V7.5L14 3Z"
-              fill="white" fillOpacity="0.15" stroke="white" strokeWidth="1.5" strokeLinejoin="round"
-            />
-            <path d="M10 14L12.8 16.8L18 11" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
+          <SentrixMark size={30} />
         </div>
         <div className="verify-brand-name">SentriX</div>
         <div className="verify-brand-tagline">
@@ -164,11 +159,7 @@ export default function VerifyEmail({ userId, email, emailSent = true, waitToken
         <div className="verify-form-inner">
           <div className="verify-mobile-brand">
             <div className="verify-mobile-brand-dot">
-              <svg viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M9 2L2 5V9C2 12.3 5 15.5 9 16.5C13 15.5 16 12.3 16 9V5L9 2Z"
-                  fill="white" fillOpacity="0.2" stroke="white" strokeWidth="1.2" strokeLinejoin="round" />
-                <path d="M6.5 9L8 10.5L11.5 7" stroke="white" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
+              <SentrixMark size={20} />
             </div>
             <span className="verify-mobile-brand-name">SentriX</span>
           </div>

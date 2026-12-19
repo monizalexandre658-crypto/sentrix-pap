@@ -6,13 +6,13 @@ import { verifyReportChain, type ReportPayload } from "./event-chain";
 import type { EmergencyReport } from "../services/report/emergency-report.service";
 
 // PDF dos relatórios: o relatório de roubo / SOS e o relatório verificável (QR).
-// Desenho de papel timbrado, como um documento de empresa: emblema em grafite no topo, título, um parágrafo em
+// Desenho de papel timbrado, como um documento de empresa: marca no topo, título, um parágrafo em
 // texto corrido a explicar o documento, secções simples e tabelas de formulário com linhas finas.
 // Fontes padrão do PDF (Helvetica, WinAnsi): os acentos do português funcionam; evitar símbolos fora do Latin-1.
 
-// Emblema para papel branco: a mesma imagem em tom grafite (a original é prateada, feita para fundo escuro).
-const LOGO_PATH = path.join(__dirname, "..", "..", "assets", "sentrix-logo-dark.png");
-const LOGO_RATIO = 360 / 153;
+// Marca para papel branco: símbolo e nome a escuro, com o X azul.
+const LOGO_PATH = path.join(__dirname, "..", "..", "assets", "sentrix-marca-claro.png");
+const LOGO_RATIO = 900 / 190;
 const M = 56;                     // margem lateral
 const FOOT_H = 44;                // rodapé
 
@@ -101,7 +101,7 @@ function ensure(doc: PDFKit.PDFDocument, h: number) {
 function letterhead(doc: PDFKit.PDFDocument, docType: string, issuedAt: string) {
   const logo = loadLogo();
   const top = 42, logoH = 34, w = contentW(doc);
-  if (logo) doc.image(logo, M - 4, top, { height: logoH });
+  if (logo) doc.image(logo, M, top, { height: logoH - 2 });
   else doc.font("Helvetica-Bold").fontSize(15).fillColor(INK).text("SentriX", M, top + 8, { lineBreak: false });
   doc.font("Helvetica-Bold").fontSize(10).fillColor(INK).text(docType, M + w - 240, top + 6, { width: 240, align: "right", lineBreak: false });
   doc.font("Helvetica").fontSize(9).fillColor(MUTED).text(`Emitido a ${formatPtDate(issuedAt)}`, M + w - 240, top + 20, { width: 240, align: "right", lineBreak: false });

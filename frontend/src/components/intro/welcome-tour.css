@@ -91,7 +91,7 @@
   background: radial-gradient(closest-side, rgba(56, 189, 248, 0.35), transparent 70%);
   animation: wt-breathe 3s ease-in-out infinite;
 }
-.wt-welcome img { position: relative; width: min(62%, 250px); height: auto; filter: drop-shadow(0 0 20px rgba(56, 189, 248, 0.45)); animation: wt-float 4s ease-in-out infinite; }
+.wt-welcome img { position: relative; width: min(38%, 140px); height: auto; filter: drop-shadow(0 0 20px rgba(56, 189, 248, 0.45)); animation: wt-float 4s ease-in-out infinite; }
 
 /* ── Texto ── */
 .wt-body { padding: 18px 26px 6px; animation: wt-in 0.45s ease 0.05s both; }

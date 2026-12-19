@@ -2,7 +2,7 @@
 import type { FormEvent } from "react";
 import "./Login.css";
 import { API_URL } from "../services/api";
-import sentrixLogo from "../assets/sentrix-logo.png";
+import { SentrixLogo } from "../components/common/SentrixBrand";
 import GoogleSignIn from "../components/GoogleSignIn";
 import PasswordRecovery from "../components/PasswordRecovery";
 
@@ -133,7 +133,7 @@ function Login({ onVerificationRequired, onPinRequired, onLoginSuccess, onRegist
         {/* O logótipo SENTRIX, como na página inicial; o radar do fundo animado centra-se nele. */}
         <div className="login-scope" data-radar-anchor aria-hidden="true">
           <div className="login-scope-glow" />
-          <img src={sentrixLogo} alt="" className="login-scope-logo" />
+          <SentrixLogo className="login-scope-logo" />
         </div>
 
         <div className="login-brand-bottom">
@@ -154,7 +154,7 @@ function Login({ onVerificationRequired, onPinRequired, onLoginSuccess, onRegist
           )}
 
           <div className="login-form-logo-wrap">
-            <img src={sentrixLogo} alt="SENTRIX" className="login-form-logo-img" />
+            <SentrixLogo label="SENTRIX" className="login-form-logo-img" />
           </div>
 
           {recovering ? (

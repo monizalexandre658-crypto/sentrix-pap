@@ -45,7 +45,7 @@ Trocar de veículo: abrir "Veículos" e escolher outro na lista.
 
 Editar um veículo: carregar em "Editar". O número de série não se altera. Se mudar dados já comparados com o documento, a documentação volta a "Verificação pendente".
 
-Documentação: o botão "Comparar documento" compara um PDF com os dados do veículo, campo a campo. "Dados coincidem com o documento" significa só isso: não prova que o PDF é autêntico. O PDF não fica guardado.
+Documentação: o botão "Comparar documento" compara um PDF com os dados do veículo, campo a campo. "Dados coincidem com o documento" significa só isso: não prova que o PDF é autêntico. O PDF não fica guardado. No painel do veículo, os cartões "Imobilizador" (com o botão "Bloquear arranque") e "Documentação" (com o estado, por exemplo "Documentação válida") estão lado a lado; tocar em "Documentação" abre a comparação. A data da validação está em "Histórico", "Eventos", no topo da lista.
 
 Eliminar um veículo: a interface ainda não tem esta opção.
 

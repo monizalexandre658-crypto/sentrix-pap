@@ -224,9 +224,8 @@
 
 .landing-scope-logo {
   position: relative;
-  width: 62%;
+  width: 46%;
   height: auto;
-  filter: drop-shadow(0 8px 34px rgba(30, 107, 255, 0.45));
 }
 
 .landing-scope-chip {

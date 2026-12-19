@@ -1,0 +1,8 @@
+/* Marca SentriX: uma só cor, escura no claro e branca no escuro; só o X do nome leva o azul. */
+.sx-brand {
+  display: block;
+  flex: none;
+  color: #ffffff; color: light-dark(#0b0e14, #ffffff);
+  fill: currentColor;
+}
+.sx-brand-x { fill: #1f6bff; }

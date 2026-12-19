@@ -1,4 +1,4 @@
-import sentrixLogo from "../assets/sentrix-logo.png";
+import { SentrixLogo } from "../components/common/SentrixBrand";
 import "./Landing.css";
 
 interface LandingProps {
@@ -74,7 +74,7 @@ export default function Landing({ onLogin, onRegister }: LandingProps) {
 
         <div className="landing-scope" data-radar-anchor>
           <div className="landing-scope-glow" aria-hidden="true" />
-          <img src={sentrixLogo} alt="" className="landing-scope-logo" />
+          <SentrixLogo className="landing-scope-logo" />
           <span className="landing-scope-chip landing-scope-chip-a">Localização</span>
           <span className="landing-scope-chip landing-scope-chip-b">Alertas</span>
           <span className="landing-scope-chip landing-scope-chip-c">Controlo</span>

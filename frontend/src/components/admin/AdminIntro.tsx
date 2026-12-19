@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import emblem from "../../assets/sentrix-emblem.webp";
+import { SentrixMark } from "../common/SentrixBrand";
 
 const INTRO_KEY = "sentrix_admin_intro_seen";
 const DURATION_MS = 2400;
@@ -49,7 +49,7 @@ export default function AdminIntro({ onDone }: { onDone: () => void }) {
         <span className="adm-intro-ring" />
         <span className="adm-intro-ring adm-intro-ring-2" />
         <span className="adm-intro-sweep" />
-        <img src={emblem} alt="" width={96} height={96} className="adm-intro-emblem" />
+        <SentrixMark size={96} className="adm-intro-emblem" />
       </div>
       <div className="adm-intro-text">
         <span className="adm-intro-name">SENTRIX</span>

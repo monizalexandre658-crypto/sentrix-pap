@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { API_URL } from "../services/api";
 import "./Register.css";
-import sentrixLogo from "../assets/sentrix-logo.png";
+import { SentrixLogo } from "../components/common/SentrixBrand";
 import PhoneInput from "../components/PhoneInput";
 import GoogleSignIn from "../components/GoogleSignIn";
 
@@ -182,7 +182,7 @@ export default function Register({ onRegistered, onLogin, onBack, onPinRequired,
           )}
 
           <div className="register-form-logo-wrap">
-            <img src={sentrixLogo} alt="SENTRIX" className="register-form-logo-img" />
+            <SentrixLogo layout="horizontal" label="SENTRIX" className="register-form-logo-img" />
           </div>
 
           {/* Progresso: três etapas ligadas por uma linha que se vai enchendo. */}

@@ -12,7 +12,7 @@ import Dialog from "../components/common/Dialog";
 import BookingPanel from "../components/booking/BookingPanel";
 import type { Vehicle } from "../types/vehicle";
 import "./Dashboard.css";
-import sentrixLogo from "../assets/sentrix-logo.png";
+import { SentrixLogo } from "../components/common/SentrixBrand";
 
 const ACTIVE_VEHICLE_KEY = "sentrix_active_vehicle";
 const VEHICLE_POLL_MS = 15_000;
@@ -183,7 +183,7 @@ function Dashboard() {
     <main className="dashboard-page">
       <header className="dashboard-header">
         <a className="dashboard-brand" href="#" aria-label="SentriX — página inicial">
-          <img src={sentrixLogo} alt="SENTRIX" className="dashboard-brand-logo" />
+          <SentrixLogo layout="horizontal" label="SENTRIX" className="dashboard-brand-logo" />
         </a>
 
         <div className="header-actions">

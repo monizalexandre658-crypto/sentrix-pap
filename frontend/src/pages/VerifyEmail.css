@@ -80,10 +80,7 @@
   margin-bottom: 28px;
 }
 
-.verify-brand-logo svg {
-  width: 28px;
-  height: 28px;
-}
+.verify-brand-logo svg { color: #fff; }
 
 .verify-brand-name {
   font-size: 22px;
@@ -292,10 +289,7 @@
   flex-shrink: 0;
 }
 
-.verify-mobile-brand-dot svg {
-  width: 18px;
-  height: 18px;
-}
+.verify-mobile-brand-dot svg { color: #fff; }
 
 .verify-mobile-brand-name {
   font-size: 14px;

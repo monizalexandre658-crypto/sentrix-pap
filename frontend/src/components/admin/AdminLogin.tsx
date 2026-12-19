@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import emblem from "../../assets/sentrix-emblem.webp";
+import { SentrixMark } from "../common/SentrixBrand";
 import { adminApi, installerApi, type StaffUser } from "../../services/admin";
 import { ApiError } from "../../services/api";
 
@@ -63,7 +63,7 @@ export default function AdminLogin({ area = "admin", onLoggedIn }: { area?: "adm
     return (
       <main className="adm-shell adm-shell-center">
         <form className="adm-gate" onSubmit={submitCode}>
-          <img src={emblem} alt="" width={52} height={52} />
+          <SentrixMark size={52} />
           <span className="adm-crumb">Verificação em dois passos</span>
           <h1>Código da app</h1>
           <p className="adm-note">Abra a app autenticadora e escreva o código de 6 dígitos da SentriX. Sem o telemóvel? Use um código de recuperação.</p>
@@ -83,7 +83,7 @@ export default function AdminLogin({ area = "admin", onLoggedIn }: { area?: "adm
   return (
     <main className="adm-shell adm-shell-center">
       <form className="adm-gate" onSubmit={submit}>
-        <img src={emblem} alt="" width={52} height={52} />
+        <SentrixMark size={52} />
         <span className="adm-crumb">{t.crumb}</span>
         <h1>{t.title}</h1>
         <label className="adm-field">

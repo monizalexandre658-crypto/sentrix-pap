@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import emblem from "../assets/sentrix-emblem.webp";
+import { SentrixMark } from "../components/common/SentrixBrand";
 import { installerApi, installerPhotoApi, getInstallerToken, INSTALLER_LOGGED_OUT_EVENT, STAFF_SETUP_REQUIRED_EVENT, type StaffUser } from "../services/admin";
 import AdminLogin from "../components/admin/AdminLogin";
 import AdminBackdrop from "../components/admin/AdminBackdrop";
@@ -102,7 +102,7 @@ export default function Installer() {
     <div className="adm-shell inst-shell">
       <header className="inst-bar">
         <div className="inst-brand">
-          <img src={emblem} alt="" width={28} height={28} />
+          <SentrixMark size={28} />
           <span>
             <span className="adm-brand-name">SENTRIX</span>
             <span className="adm-brand-tag">Instalador</span>

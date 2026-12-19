@@ -158,11 +158,8 @@
 }
 
 .register-form-logo-img {
-  height: 80px;
+  height: 44px;
   width: auto;
-  object-fit: contain;
-  mix-blend-mode: screen;
-  filter: brightness(1.1);
 }
 
 /* Mobile logo (kept for compatibility) */

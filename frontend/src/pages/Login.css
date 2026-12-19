@@ -165,9 +165,6 @@
 .login-form-logo-img {
   height: 80px;
   width: auto;
-  object-fit: contain;
-  mix-blend-mode: screen;
-  filter: brightness(1.1);
 }
 
 /* Heading */
@@ -507,9 +504,8 @@
 }
 .login-scope-logo {
   position: relative;
-  width: 70%;
+  width: 48%;
   height: auto;
-  filter: drop-shadow(0 8px 34px rgba(30, 107, 255, 0.45));
 }
 
 /* Login simples, igual no telemóvel e no computador: logótipo ao centro, os dois campos, o botão a toda a
@@ -534,7 +530,7 @@
 }
 .login-back-btn svg { width: 22px; height: 22px; }
 .login-form-logo-wrap { margin: 5vh 0 5vh; }
-.login-form-logo-img { height: 92px; }
+.login-form-logo-img { height: 124px; }
 .login-heading { display: none; }
 .login-field label {
   position: absolute;

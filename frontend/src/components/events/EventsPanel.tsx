@@ -6,6 +6,7 @@ import {
   formatDateTime,
   getEventLabel,
 } from "../../lib/eventLabels";
+import { getVerificationStatus } from "../../lib/deviceStatus";
 import type { VehicleEvent } from "../../types/vehicle";
 import { readArchived, setArchived } from "../../lib/archive";
 import Skeleton from "../common/Skeleton";
@@ -18,9 +19,12 @@ interface EventsPanelProps {
   vehicleId: number;
   refreshKey: number;
   isSimulated: boolean;
+  /** Estado e data da última comparação do documento (o painel do veículo só mostra o estado). */
+  documentStatus?: string | null;
+  documentDate?: string | null;
 }
 
-export default function EventsPanel({ vehicleId, refreshKey, isSimulated }: EventsPanelProps) {
+export default function EventsPanel({ vehicleId, refreshKey, isSimulated, documentStatus, documentDate }: EventsPanelProps) {
   const [events, setEvents] = useState<VehicleEvent[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -56,6 +60,12 @@ export default function EventsPanel({ vehicleId, refreshKey, isSimulated }: Even
 
   return (
     <div className="tx-events">
+      {documentDate && !inArchive && (
+        <div className="cc-event tx-event-document">
+          <span className="cc-event-type">{getVerificationStatus(documentStatus).label}</span>
+          <span className="cc-event-meta">{formatDateTime(documentDate)} · Documento do veículo</span>
+        </div>
+      )}
       {loading && <Skeleton count={4} label="A carregar eventos…" />}
       {!loading && error && <p className="cc-error-text" role="alert">{error}</p>}
       {!loading && !error && events.length === 0 && <p className="cc-muted">Ainda não há eventos registados.</p>}

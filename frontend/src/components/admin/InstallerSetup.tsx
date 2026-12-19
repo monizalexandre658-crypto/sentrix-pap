@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import emblem from "../../assets/sentrix-emblem.webp";
+import { SentrixMark } from "../common/SentrixBrand";
 import { installerApi, type StaffUser } from "../../services/admin";
 import { ApiError } from "../../services/api";
 
@@ -32,7 +32,7 @@ export default function InstallerSetup({ user, onDone, onLeave }: { user: StaffU
   return (
     <main className="adm-shell adm-shell-center">
       <form className="adm-gate inst-setup" onSubmit={submit}>
-        <img src={emblem} alt="" width={52} height={52} />
+        <SentrixMark size={52} />
         <span className="adm-crumb">Primeira entrada</span>
         <h1>Olá, {user.name.split(" ")[0]}</h1>
         <p className="adm-note">

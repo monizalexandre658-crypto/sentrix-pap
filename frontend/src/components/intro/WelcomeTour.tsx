@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type TouchEvent } from "react";
 import { Capacitor } from "@capacitor/core";
-import emblem from "../../assets/sentrix-emblem.webp";
+import emblem from "../../assets/sentrix-simbolo-volume.svg";
 import "./welcome-tour.css";
 
 type Spot = "welcome" | "map" | "tools" | "mode" | "security" | "menu" | "key" | "ai";
