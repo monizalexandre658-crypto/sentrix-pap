@@ -15,10 +15,11 @@ const char* motionKindStr(MotionKind k) {
 
 static const float RAD2DEG = 57.2957795f;
 
-float MotionMonitor::tiltFromRef(float x, float y, float z) const {
+// Ângulo (graus) entre o vetor (x,y,z) e a direção unitária (ux,uy,uz).
+static float angleDeg(float x, float y, float z, float ux, float uy, float uz) {
     const float n = sqrtf(x * x + y * y + z * z);
     if (n < 1.0f) return 0;
-    float c = (x * rx_ + y * ry_ + z * rz_) / n;
+    float c = (x * ux + y * uy + z * uz) / n;
     if (c > 1.0f) c = 1.0f;
     if (c < -1.0f) c = -1.0f;
     return acosf(c) * RAD2DEG;
@@ -74,36 +75,39 @@ MotionOutput MotionMonitor::update(uint32_t now, const Accel& a, int ign) {
         const float mx = (float)(sx_ / n_), my = (float)(sy_ / n_), mz = (float)(sz_ / n_);
         const float mn = sqrtf(mx * mx + my * my + mz * mz);
 
-        // Referência de estacionado: depois de 30 s quieto (só com a ignição desligada).
-        if (still && !ignitionOn) {
-            if (!stillRun_) { stillRun_ = true; stillSince_ = now; }
-            if ((uint32_t)(now - stillSince_) >= p_.settleMs && mn > 500.0f) {
-                rx_ = mx / mn; ry_ = my / mn; rz_ = mz / mn;
-                hasRef_ = true;
-                tiltOut_ = false; tiltRun_ = false;
+        // Inclinação face à referência.
+        if (hasRef_ && mn > 500.0f) {
+            lastTilt_ = angleDeg(mx, my, mz, rx_, ry_, rz_);
+            if (lastTilt_ >= p_.tiltDeg) {
+                if (!tiltRun_) { tiltRun_ = true; tiltSince_ = now; }
+                if ((uint32_t)(now - tiltSince_) >= p_.tiltHoldMs) tiltOut_ = true;
+            } else {
+                tiltRun_ = false;
+                if (lastTilt_ < p_.tiltDeg / 2) tiltOut_ = tiltTold_ = false;
+            }
+        }
+
+        // Referência de estacionado: depois de 30 s quieto na mesma posição (só com a ignição desligada).
+        if (still && !ignitionOn && mn > 500.0f) {
+            const bool untold = hasRef_ && lastTilt_ >= p_.tiltDeg && !tiltTold_;   // falta avisar: não a decorar
+            if (!stillRun_ || untold || angleDeg(mx, my, mz, cx_, cy_, cz_) > p_.settleDriftDeg) {
+                stillRun_ = true; stillSince_ = now;
+                cx_ = mx / mn; cy_ = my / mn; cz_ = mz / mn;
+            } else if ((uint32_t)(now - stillSince_) >= p_.settleMs) {
+                rx_ = cx_ = mx / mn; ry_ = cy_ = my / mn; rz_ = cz_ = mz / mn;
+                hasRef_ = true; lastTilt_ = 0;
+                tiltOut_ = false; tiltRun_ = false; tiltTold_ = false;
                 stillSince_ = now;      // revê a referência a cada 30 s quieto
             }
         } else {
             stillRun_ = false;
         }
 
-        // Inclinação face à referência.
-        if (hasRef_ && mn > 500.0f) {
-            lastTilt_ = tiltFromRef(mx, my, mz);
-            if (lastTilt_ >= p_.tiltDeg) {
-                if (!tiltRun_) { tiltRun_ = true; tiltSince_ = now; }
-                if ((uint32_t)(now - tiltSince_) >= p_.tiltHoldMs) tiltOut_ = true;
-            } else {
-                tiltRun_ = false;
-                if (lastTilt_ < p_.tiltDeg / 2) tiltOut_ = false;
-            }
-        }
-
         if (o.event == MotionKind::NONE && !ignitionOn) {
             if (moving_ && tiltOut_ && cooled(MotionKind::TOW, now)) {
-                mark(MotionKind::TOW, now); o.event = MotionKind::TOW;
+                mark(MotionKind::TOW, now); tiltTold_ = true; o.event = MotionKind::TOW;
             } else if (tiltOut_ && !moving_ && cooled(MotionKind::TILT, now)) {
-                mark(MotionKind::TILT, now); o.event = MotionKind::TILT;
+                mark(MotionKind::TILT, now); tiltTold_ = true; o.event = MotionKind::TILT;
             } else if (moving_ && !tiltOut_ && cooled(MotionKind::MOTION, now)) {
                 mark(MotionKind::MOTION, now); o.event = MotionKind::MOTION;
             }

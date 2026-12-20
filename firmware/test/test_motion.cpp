@@ -192,6 +192,55 @@ void test_A14_kind_names() {
     TEST_ASSERT_EQUAL_STRING("NONE", motionKindStr(MotionKind::NONE));
 }
 
+// A referência renovava-se a cada 30 s quieto: uma inclinação a meio do ciclo podia ser "decorada" antes do aviso.
+void test_A16_quiet_tilt_is_reported_at_any_moment() {
+    for (uint32_t off = 0; off < 60; ++off) {
+        MSim s;
+        s.still(120 * SEC + off * 500);
+        s.tiltDeg = 11.0f;
+        s.still(600 * SEC);
+        TEST_ASSERT_EQUAL_INT_MESSAGE(1, s.n(MotionKind::TILT), "inclinacao subita");
+    }
+}
+
+void test_A17_slow_quiet_lift_is_reported() {
+    const int secs[] = {10, 30, 60, 90, 180};
+    for (int d : secs) {
+        MSim s;
+        s.still(130 * SEC);
+        for (int i = 1; i <= d; ++i) { s.tiltDeg = 11.0f * (float)i / (float)d; s.still(1 * SEC); }
+        s.still(300 * SEC);
+        TEST_ASSERT_TRUE_MESSAGE(s.n(MotionKind::TILT) >= 1, "subida lenta");
+    }
+}
+
+void test_A18_second_tilt_waits_for_cooldown() {
+    MSim s;
+    s.still(40 * SEC);
+    s.tiltDeg = 8.0f; s.still(15 * SEC);
+    TEST_ASSERT_EQUAL_INT(1, s.n(MotionKind::TILT));
+    s.tiltDeg = 0.0f; s.still(10 * SEC);
+    s.tiltDeg = 8.0f; s.still(60 * SEC);
+    TEST_ASSERT_EQUAL_INT(1, s.n(MotionKind::TILT));            // ainda dentro dos 2 min
+    s.still(120 * SEC);
+    TEST_ASSERT_EQUAL_INT(2, s.n(MotionKind::TILT));            // não se perde
+    s.still(3600 * SEC);
+    TEST_ASSERT_EQUAL_INT(2, s.n(MotionKind::TILT));            // nem se repete
+}
+
+void test_A19_parking_on_a_slope_is_not_a_tilt() {
+    MSim s;
+    s.still(40 * SEC);
+    s.ign = 1;
+    s.vibrate(60 * SEC, 120);
+    s.tiltDeg = 8.0f; s.still(20 * SEC);                        // parou numa rampa, ainda ligado
+    s.ign = 0; s.m.resetReference();                            // como faz o sense_service
+    s.still(120 * SEC);
+    TEST_ASSERT_TRUE(s.m.hasReference());
+    TEST_ASSERT_EQUAL_INT(0, s.n(MotionKind::TILT));
+    TEST_ASSERT_EQUAL_INT(0, s.n(MotionKind::TOW));
+}
+
 void run_motion_tests() {
     RUN_TEST(test_A01_parked_still_no_events_and_reference_taken);
     RUN_TEST(test_A02_impact_with_cooldown);
@@ -208,6 +257,10 @@ void run_motion_tests() {
     RUN_TEST(test_A13_millis_wraparound);
     RUN_TEST(test_A14_kind_names);
     RUN_TEST(test_A15_brief_tilt_is_ignored);
+    RUN_TEST(test_A16_quiet_tilt_is_reported_at_any_moment);
+    RUN_TEST(test_A17_slow_quiet_lift_is_reported);
+    RUN_TEST(test_A18_second_tilt_waits_for_cooldown);
+    RUN_TEST(test_A19_parking_on_a_slope_is_not_a_tilt);
 }
 
 #endif

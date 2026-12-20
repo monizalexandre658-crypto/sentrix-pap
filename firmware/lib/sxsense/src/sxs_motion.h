@@ -14,10 +14,12 @@
 // Com a ignição ligada, movimento contínuo é "em andamento" (driving), não um evento.
 //
 // Cada tipo tem 2 min de espera entre eventos. A referência de estacionado é tirada depois de 30 s parado
-// (e de novo ao desligar a ignição), e acompanha devagar quando o carro está quieto noutra posição.
+// (e de novo ao desligar a ignição), e acompanha devagar quando o carro está quieto noutra posição. Só aceita
+// uma posição que não rodou mais de 1° nesses 30 s, e nunca uma inclinação que ainda está por avisar.
 //
 // LIMITES: os limiares não foram medidos num carro (camiões a passar, vento forte e chuva de granizo também
-// abanam o carro). Por isso cada tipo só gera aviso ao dono conforme o modo (motor de modos).
+// abanam o carro). Uma subida mais lenta do que ~1° em 30 s passa por assentamento e não dá aviso.
+// Por isso cada tipo só gera aviso ao dono conforme o modo (motor de modos).
 
 #include <stdint.h>
 #include <stddef.h>
@@ -34,6 +36,7 @@ struct MotionPolicy {
     uint8_t  motionWindows = 8;         // janelas de 1 s observadas
     uint8_t  motionMinActive = 5;       // destas, quantas com movimento
     uint32_t settleMs = 30000;          // parado este tempo → nova referência
+    float    settleDriftDeg = 1.0f;     // rodou mais do que isto enquanto "quieto" → ainda não assentou
     uint32_t cooldownMs = 120000;
     int32_t  stillStdMg = 15;           // abaixo disto a janela conta como "quieto"
 };
@@ -56,11 +59,14 @@ public:
     MotionOutput update(uint32_t nowMs, const Accel& a, int ignitionState);
     bool hasReference() const { return hasRef_; }
     // Ao desligar a ignição: a próxima referência é tirada logo que estabilizar.
-    void resetReference() { hasRef_ = false; stillSince_ = 0; stillRun_ = false; }
+    // Esquece também a inclinação da viagem: parar numa rampa não é um aviso.
+    void resetReference() {
+        hasRef_ = false; stillSince_ = 0; stillRun_ = false;
+        tiltRun_ = tiltOut_ = tiltTold_ = false;
+    }
     // Último movimento (ms do relógio do dispositivo), para a gestão de energia. 0 = nunca.
     uint32_t lastActivityMs() const { return lastActivityMs_; }
 private:
-    float tiltFromRef(float x, float y, float z) const;
     bool cooled(MotionKind k, uint32_t now) const;
     void mark(MotionKind k, uint32_t now);
     MotionPolicy p_;
@@ -76,6 +82,7 @@ private:
     bool moving_ = false;
     // quieto
     bool stillRun_ = false; uint32_t stillSince_ = 0;
+    float cx_ = 0, cy_ = 0, cz_ = 1;   // direção no início do período quieto
     // inclinação
     bool tiltRun_ = false; uint32_t tiltSince_ = 0; float lastTilt_ = -1;
     // espera entre eventos
@@ -83,6 +90,7 @@ private:
     bool fired_[5] = {false, false, false, false, false};
     uint32_t lastActivityMs_ = 0;
     bool tiltOut_ = false;      // inclinação fora da referência (já confirmada)
+    bool tiltTold_ = false;     // esta inclinação já deu aviso (TILT ou TOW)
 };
 
 // ── Interruptor da caixa (abertura/arranque do dispositivo) ──
