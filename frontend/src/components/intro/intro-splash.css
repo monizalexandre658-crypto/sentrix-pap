@@ -1,9 +1,9 @@
-/* SentriX — abertura (IntroSplash). Uma só ideia: o símbolo é um traço, e a luz desenha-o. Linha do tempo (3,4 s):
- *   0,15–1,25 s  um traço azul percorre o símbolo; a cor da marca segue-o logo atrás
- *   1,15–2,05 s  um anel de proteção abre-se e desaparece
- *   1,15–2,10 s  o símbolo sobe, as letras assentam uma a uma e o X fecha ao centro
- *   1,85–2,35 s  a frase aparece
- *   2,75–3,43 s  o fundo dissolve-se e o logótipo vai até ao seu lugar no ecrã (IntroSplash.tsx)
+/* SentriX — abertura (IntroSplash). Uma só ideia: o símbolo é um traço, e a luz desenha-o. Linha do tempo (1,95 s, a contar do momento em que a app de trás está montada):
+ *   0,00–0,66 s  um traço azul percorre o símbolo; a cor da marca segue-o logo atrás
+ *   0,54–1,10 s  um anel de proteção abre-se e desaparece
+ *   0,54–1,20 s  o símbolo sobe, as letras assentam uma a uma e o X fecha ao centro
+ *   0,90–1,20 s  a frase aparece
+ *   1,50–1,95 s  o fundo dissolve-se e o logótipo vai até ao seu lugar no ecrã (IntroSplash.tsx)
  */
 
 .sx-intro {
@@ -27,7 +27,7 @@
   position: absolute;
   inset: 0;
   background: radial-gradient(min(90vw, 620px) circle at 50% 46%, rgba(31, 107, 255, 0.16), transparent 70%); background: radial-gradient(min(90vw, 620px) circle at 50% 46%, light-dark(rgba(31, 107, 255, 0.1), rgba(31, 107, 255, 0.16)), transparent 70%);
-  animation: sx-intro-fade 1.4s ease 0.2s both;
+  animation: sx-intro-fade 0.7s ease both;
 }
 
 .sx-intro-stage {
@@ -50,40 +50,39 @@
 
 /* ── Símbolo ── */
 /* Começa ao centro do ecrã e sobe quando o nome entra (unidades do desenho). */
-.sx-intro-lift { animation: sx-intro-lift 0.85s var(--sx-settle) 1.15s both; }
-.sx-intro-mark { fill: currentColor; }
+.sx-intro-lift { animation: sx-intro-lift 0.6s var(--sx-settle) 0.54s both; }
 .sx-intro-stroke {
   fill: none;
   stroke-width: 4.4; /* o símbolo tem 4: cobre-o sem revelar a parte vizinha */
   stroke-linejoin: miter;
   stroke-dasharray: 1 2;
-  animation: sx-intro-draw 1s cubic-bezier(0.6, 0, 0.15, 1) both;
+  animation: sx-intro-draw 0.58s cubic-bezier(0.5, 0, 0.2, 1) both;
 }
-.sx-intro-stroke-lead { stroke: #1f6bff; animation-delay: 0.15s; }
-.sx-intro-stroke-follow { stroke: #ffffff; animation-delay: 0.27s; }
+.sx-intro-stroke-lead { stroke: #1f6bff; }
+.sx-intro-stroke-follow { stroke: currentColor; animation-delay: 0.08s; }
 .sx-intro-ring {
   fill: none;
   stroke: #1f6bff;
   stroke-width: 0.35;
   opacity: 0;
-  animation: sx-intro-ring 0.9s cubic-bezier(0.1, 0.7, 0.3, 1) 1.15s both;
+  animation: sx-intro-ring 0.56s cubic-bezier(0.1, 0.7, 0.3, 1) 0.54s both;
 }
 
 /* ── Nome ── */
-.sx-intro-letter { fill: currentColor; animation: sx-intro-letter 0.65s var(--sx-settle) both; }
-.sx-intro-x { fill: #1f6bff; animation: sx-intro-x 0.55s var(--sx-settle) both; }
+.sx-intro-letter { fill: currentColor; animation: sx-intro-letter 0.42s var(--sx-settle) both; }
+.sx-intro-x { fill: #1f6bff; animation: sx-intro-x 0.4s var(--sx-settle) both; }
 
 .sx-intro-slogan {
   margin: 0;
   font: 500 clamp(14px, 4vw, 16px)/1.4 'Inter', system-ui, sans-serif;
   color: #a9b2c3; color: light-dark(#4a5263, #a9b2c3);
-  animation: sx-intro-slogan 0.5s ease-out 1.85s both;
+  animation: sx-intro-slogan 0.3s ease-out 0.9s both;
 }
 
 /* ── Saída ── */
 .sx-intro.is-landing, .sx-intro.is-leaving { pointer-events: none; }
-.sx-intro.is-landing .sx-intro-bg { opacity: 0; transition: opacity var(--sx-exit, 680ms) cubic-bezier(0.4, 0, 0.6, 1); }
-.sx-intro.is-landing :is(.sx-intro-slogan, .sx-intro-skip) { animation: sx-intro-gone 0.2s ease-in forwards; }
+.sx-intro.is-landing .sx-intro-bg { opacity: 0; transition: opacity var(--sx-exit, 450ms) cubic-bezier(0.4, 0, 0.6, 1); }
+.sx-intro.is-landing :is(.sx-intro-slogan, .sx-intro-skip) { animation: sx-intro-gone 0.15s ease-in forwards; }
 .sx-intro.is-leaving { opacity: 0; transition: opacity var(--sx-exit, 180ms) ease-out; }
 
 .sx-intro-skip {

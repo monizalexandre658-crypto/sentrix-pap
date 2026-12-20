@@ -414,6 +414,8 @@ function TechBackground() {
     function loop(now: number) {
       frameId = requestAnimationFrame(loop);
       if (now - lastFrame < FRAME_MS) return;
+      // Tapado pela abertura: não vale a pena desenhar (ver IntroSplash).
+      if (document.documentElement.dataset.sxIntro && lastFrame !== 0) return;
       const deltaSeconds = lastFrame === 0 ? 0 : Math.min((now - lastFrame) / 1000, 0.1);
       lastFrame = now;
       draw(now, deltaSeconds);

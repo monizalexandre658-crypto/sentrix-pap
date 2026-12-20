@@ -60,6 +60,8 @@ app.{$DOMAIN} {
 		# de letra só dos fornecedores que a app usa. Testada com a app compilada (login, Google, mapas 2D/3D, frota).
 		# Um serviço externo novo tem de ser acrescentado aqui, ou o browser bloqueia-o.
 		header Content-Security-Policy "default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://tile.openstreetmap.org https://tiles.openfreemap.org https://flagcdn.com https://*.googleusercontent.com; connect-src 'self' https://api.{$DOMAIN} https://tiles.openfreemap.org https://accounts.google.com/gsi/; worker-src 'self' blob:; frame-src https://accounts.google.com/gsi/; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+		# Compressão: o código da app desce para cerca de um quarto (a abertura começa mais cedo em rede móvel).
+		encode zstd gzip
 		root * /srv/frontend
 		# /download/ tem a sua própria página; as outras rotas da app voltam ao index.html.
 		try_files {path} {path}/index.html /index.html
